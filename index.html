@@ -197,6 +197,53 @@ tfoot td { font-weight: 700; background: var(--sunk) }
 pre.promo { white-space: pre-wrap; background: var(--sunk); border-radius: 10px; padding: 12px; font-family: var(--body); font-size: 14px; margin: 0 }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; z-index: 60 }
 @media (prefers-reduced-motion: no-preference) { .card, .chip, .btn { transition: background .15s, box-shadow .15s, filter .15s } }
+
+/* editing */
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.chip.dragging { opacity: .4 }
+.chip[draggable="true"] { cursor: grab }
+.day.drop { background: var(--plum-soft); box-shadow: inset 0 0 0 2px var(--plum) }
+.chip .st { margin-right: 4px; font-weight: 800 }
+.chip .st.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px }
+#selHost { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none }
+.selbar { pointer-events: auto; margin: 0 auto calc(12px + env(safe-area-inset-bottom, 0px)); width: min(960px, calc(100% - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 40px rgba(20, 10, 40, .22); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.sel-t { display: flex; flex-direction: column; min-width: 0; font-size: 14px }
+.sel-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sel-move { flex-direction: row; align-items: center; gap: 6px }
+.sel-move input { width: auto }
+.toast { display: flex; gap: 12px; align-items: center }
+.toast .btn { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--bg) 40%, transparent) }
+.tabs.in-detail button[aria-selected="true"] { background: none; color: color-mix(in srgb, var(--plum-ink) 75%, transparent) }
+/* details page */
+.d-head { display: flex; flex-direction: column; gap: 10px }
+.d-head .seg { align-self: flex-start }
+.on-touch { display: none }
+@media (hover: none), (max-width: 720px) { .on-touch { display: inline } .on-mouse { display: none } }
+input.d-title, input.d-title[type=text] { font-family: var(--display); font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; border: 0; border-bottom: 2px dashed transparent; background: none; padding: 2px 0; width: 100%; color: var(--ink); border-radius: 0 }
+input.d-title:hover, input.d-title:focus { border-bottom-color: var(--line); outline: none }
+.d-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start }
+.d-col { display: flex; flex-direction: column; gap: 20px; min-width: 0 }
+.panel.start { background: var(--plum-soft); border-color: transparent }
+.qlist li { margin-bottom: 2px }
+.hint { margin: 0; font-size: 13px }
+.li { display: grid; gap: 6px; align-items: center }
+.li input, .li select { padding: 6px 8px; font-size: 14px }
+.budget-li { grid-template-columns: minmax(0, 1fr) 58px 76px 64px 110px 32px }
+.supply-li { grid-template-columns: 22px minmax(0, 1fr) 90px 130px 32px }
+.task-li { grid-template-columns: 22px minmax(0, 1fr) 100px 140px 32px }
+.li-head { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.li .r { text-align: right }
+.li .x { padding: 4px 6px }
+.li input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--plum) }
+.li.done input[type=text] { text-decoration: line-through; color: var(--muted) }
+.li.late input[type=date] { border-color: var(--warn); color: var(--warn) }
+@media (max-width: 560px) {
+  .budget-li { grid-template-columns: 1fr 1fr 1fr 32px } .budget-li > input:first-child { grid-column: 1 / -1 } .budget-li .r { text-align: left }
+  .budget-li select { grid-column: 1 / span 3 } .li-head { display: none }
+  .supply-li, .task-li { grid-template-columns: 22px 1fr 1fr 32px; grid-template-areas: "c a a x" ". b d ."; padding-bottom: 6px; border-bottom: 1px solid var(--line) }
+  .supply-li > :nth-child(1), .task-li > :nth-child(1) { grid-area: c } .supply-li > :nth-child(2), .task-li > :nth-child(2) { grid-area: a }
+  .supply-li > :nth-child(3), .task-li > :nth-child(3) { grid-area: b } .supply-li > :nth-child(4), .task-li > :nth-child(4) { grid-area: d } .supply-li > :nth-child(5), .task-li > :nth-child(5) { grid-area: x }
+}
 </style>
 
 </head>
@@ -214,7 +261,7 @@ pre.promo { white-space: pre-wrap; background: var(--sunk); border-radius: 10px;
   </nav>
 </div></header>
 <main><div class="wrap" id="view"></div></main>
-<div id="dialogHost"></div>
+<div id="selHost"></div>
 <script>
 /* ===== PURE LOGIC (testable in node) ===== */
 const DAY = 864e5;
@@ -347,7 +394,11 @@ function funding(e) {
   if (e.payer === 'social') return { f: 'partiful', why: 'Paid from the opt-in social fund' };
   return { f: 'sg', why: 'Alcohol-free and paid from the SLO budget' };
 }
-const sloCost = e => funding(e).f === 'sg' ? (Number(e.costPP) || 0) * (Number(e.headcount) || 0) : 0;
+const itemTotal = b => (Number(b.qty) || 0) * (Number(b.unit) || 0);
+const sloCost = e => {
+  if (e.budget && e.budget.length) return e.budget.filter(b => b.paidBy === 'slo').reduce((s, b) => s + itemTotal(b), 0);
+  return funding(e).f === 'sg' ? (Number(e.costPP) || 0) * (Number(e.headcount) || 0) : 0;
+};
 
 function periodOn(plan, s) { return plan.periods.find(p => inRange(s, p.start, p.end)); }
 
@@ -358,7 +409,8 @@ function warnings(plan, e) {
   const p = periodOn(plan, e.date);
   if (p && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
   if (TPL[e.tpl]?.retreat) { if (e.costPP > 750) w.push('Above the $500–750 most people said they’d spend on a retreat.'); }
-  else if (f === 'partiful' && e.costPP > 25 && e.kind === 'event' && e.tpl !== 'small_dinners') w.push('Above $25. About 40% of the cohort said under $20 for evening events.');
+  if (f === 'partiful' && e.budget && e.budget.some(b => b.paidBy === 'slo' && itemTotal(b) > 0)) w.push('Some budget lines are marked SLO, but this is a Partiful event. SLO money usually needs a Sloan Groups listing.');
+  if (!TPL[e.tpl]?.retreat && f === 'partiful' && e.costPP > 25 && e.kind === 'event' && e.tpl !== 'small_dinners') w.push('Above $25. About 40% of the cohort said under $20 for evening events.');
   return w;
 }
 
@@ -535,10 +587,10 @@ function promo(e, plan) {
 }
 
 function toCSV(plan) {
-  const rows = [['Date', 'End', 'Event', 'Type', 'Platform', 'Why', 'Alcohol', 'Cost per person', 'Headcount', 'SLO cost', 'Venue', 'Notes']];
+  const rows = [['Date', 'End', 'Start time', 'Event', 'Type', 'Status', 'Platform', 'Why', 'Alcohol', 'Cost per person', 'Headcount', 'SLO cost', 'Venue', 'Address', 'Open to-dos', 'Notes']];
   plan.events.filter(e => e.kind !== 'themed').forEach(e => {
     const fu = funding(e);
-    rows.push([e.date, e.end || '', e.title, e.kind, fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.notes || '']);
+    rows.push([e.date, e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '']);
   });
   return rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
@@ -623,10 +675,12 @@ function render() {
   ensurePlan(app.semId);
   document.querySelectorAll('.sem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sem === app.semId)));
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === app.tab)));
-  const v = { survey: viewSurvey, plan: viewPlan, calendar: viewCalendar, list: viewList }[app.tab]();
-  $('#view').innerHTML = v;
+  const de = app.detailId && plan().events.find(x => x.id === app.detailId);
+  if (app.detailId && !de) app.detailId = null;
+  document.querySelector('.tabs').classList.toggle('in-detail', !!de);
+  $('#view').innerHTML = de ? viewDetails(de, app.semId) : { survey: viewSurvey, plan: viewPlan, calendar: viewCalendar, list: viewList }[app.tab]();
   renderSave();
-  renderDialog();
+  renderSelBar();
 }
 
 function viewSurvey() {
@@ -750,7 +804,8 @@ function chip(e, p) {
   const f = funding(e).f; const w = warnings(p, e).length;
   const label = e.kind === 'themed' ? `Themed Thursday: <b>${esc(e.theme)}</b>` : esc(e.title);
   const tag = f ? `<span class="tag ${f}">${f === 'sg' ? 'SG' : 'P'}</span>` : '';
-  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-edit="${e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''}">${tag}${label}${e.end ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
+  const st = e.status === 'confirmed' ? '<span class="st" aria-label="Confirmed">✓</span>' : e.status === 'done' ? '<span class="st" aria-label="Done">✓✓</span>' : isPlanned(e) ? '<span class="st dot" aria-label="Has a plan"></span>' : '';
+  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · double-click for details">${tag}${st}${label}${e.end ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
 }
 
 function viewCalendar() {
@@ -765,8 +820,8 @@ function viewCalendar() {
   const cell = (d, inMonth) => {
     const per = periodOn(p, d); const inSem = inRange(d, p.start, p.end);
     const list = (byDate[d] || []).sort((a, b) => kindOrder(a) - kindOrder(b));
-    const chips = list.map(e => e.cont ? `<button class="chip event ghost-chip" data-edit="${e.id}">${esc(e.title)} cont.</button>` : chip(e, p)).join('');
-    return `<div class="day ${!inMonth || !inSem ? 'out' : ''} ${per && inMonth ? 'blk' : ''} ${d === TODAY ? 'today' : ''}">
+    const chips = list.map(e => e.cont ? `<button class="chip event ghost-chip" data-ev="${e.id}" data-off="${diffDays(e.date, d)}" draggable="true" aria-pressed="${app.selected === e.id}">${esc(e.title)} cont.</button>` : chip(e, p)).join('');
+    return `<div ${inMonth && inSem ? `data-day="${d}"` : ''} class="day ${!inMonth || !inSem ? 'out' : ''} ${per && inMonth ? 'blk' : ''} ${d === TODAY ? 'today' : ''}">
       ${inMonth ? `<div class="dn"><span class="num">${+d.slice(8)}</span>${inSem ? `<button data-add="${d}" aria-label="Add event on ${fmt(d)}">+</button>` : ''}</div>
       ${per && (per.start === d || dow(d) === 0 || d === p.start) ? `<span class="pchip ${per.kind === 'soft' ? 'soft' : ''}">${esc(per.name)}</span>` : ''}${chips}` : ''}</div>`;
   };
@@ -786,7 +841,7 @@ function viewCalendar() {
     <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="pchip">Break / Finals</span>
       <span class="plat partiful">P = Partiful</span><span class="plat sg">SG = Sloan Groups</span></div>
       <span class="row"><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
-    <p class="muted" style="margin:0">Click any event to edit, change its platform, or copy a WhatsApp promo. Click + on a day to add one.</p>
+    <p class="muted" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
     ${months.map(monthHtml).join('')}
   </section>`;
 }
@@ -797,7 +852,7 @@ function viewList() {
   const rows = ev.map(e => {
     const fu = funding(e); const w = warnings(p, e);
     return `<tr><td class="num" style="white-space:nowrap">${fmt(e.date)}${e.end ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
-      <td><button class="linkish" data-edit="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
+      <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
       <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div></td>
       <td class="r num">${e.kind === 'sloan' ? '' : e.costPP ? money(e.costPP) : 'Free'}</td><td class="r num">${e.headcount ?? ''}</td><td class="r num">${sloCost(e) ? money(sloCost(e)) : ''}</td>
       <td>${e.kind === 'sloan' ? '' : `<button class="btn small" data-promo="${e.id}">Copy promo</button>`}</td></tr>`;
@@ -831,69 +886,267 @@ function weeklyDigest(p, from) {
   return `🌴 *This week in the Caribbean* (${fmtShort(from)} – ${fmtShort(to)})\n\n${lines.join('\n')}\n\nQuestions? Reply here or ping the social committee.`;
 }
 
-/* ---------- Editor dialog ---------- */
-function renderDialog() {
-  const host = $('#dialogHost');
-  if (!app.editing) { host.innerHTML = ''; return; }
-  const p = plan(); const e = app.editing;
-  const fu = funding(e); const w = warnings(p, e);
+/* ---------- Event details page ---------- */
+const STATUS = [['idea', 'Idea'], ['planning', 'Planning'], ['confirmed', 'Confirmed'], ['done', 'Done']];
+const BOOKING = [['', 'Not started'], ['asked', 'Asked / waiting'], ['booked', 'Booked'], ['na', 'Not needed']];
+const PAYERS = [['slo', 'SLO budget'], ['attendees', 'Attendees'], ['social', 'Social fund']];
+const nid = () => 'i' + Math.random().toString(36).slice(2, 9);
+
+const findEvent = id => { for (const k of Object.keys(app.plans)) { const e = app.plans[k].events.find(x => x.id === id); if (e) return [k, e]; } return [null, null]; };
+const isPlanned = e => !!((e.budget && e.budget.length) || (e.supplies && e.supplies.length) || (e.tasks && e.tasks.length) || e.address || e.startTime || e.contact || (e.notes && e.notes !== DIET_NOTE));
+const budgetTotals = e => {
+  const items = e.budget || [];
+  const total = items.reduce((s, b) => s + itemTotal(b), 0);
+  const by = k => items.filter(b => b.paidBy === k).reduce((s, b) => s + itemTotal(b), 0);
+  const hc = Math.max(1, Number(e.headcount) || 1);
+  return { total, slo: by('slo'), att: by('attendees'), social: by('social'), pp: total / hc, attPP: by('attendees') / hc };
+};
+
+/* Suggested budget lines, supplies and to-dos. qty 'hc' = headcount, unit 'pp' = cost per person. Tasks: [text, days before (-) / after (+) the event] */
+const SUGGEST = {
+  holiday_party: { b: [['Cookie dough, frosting & sprinkles', 1, 60], ['Hot cocoa & toppings', 1, 40], ['Plates, cups & napkins', 1, 25], ['Movie snacks', 1, 35]], s: ['Icing bags & cookie cutters', 'Mugs or cups', 'TV or projector + HDMI', 'Speaker', 'White elephant rules ($15 cap)'], t: [['Confirm host home', -21], ['Set the white elephant price cap', -14]] },
+  friendsgiving: { b: [['Turkey or main dish', 1, 80], ['Non-alcoholic drinks', 1, 40], ['Plates, utensils & foil', 1, 30]], s: ['Potluck sign-up sheet', 'Serving utensils', 'Allergen labels for dishes', 'Extra chairs', 'To-go containers'], t: [['Share the potluck sign-up', -14], ['Label dishes for allergens', 0]] },
+  pregame: { b: [['Mixers & snacks', 1, 60], ['Cups & ice', 1, 20]], s: ['Speaker', 'Cups', 'Ice', 'Trash bags'], t: [['Confirm host apartment', -10], ['Plan the group walk or rides to the venue', -1]] },
+  mixer: { b: [['Bar deposit or minimum spend', 1, 300], ['Shared appetizers', 1, 150]], s: ['Name tags & markers', 'CBC sign'], t: [['Reach out to the other group’s social chairs', -21], ['Reserve the space and confirm the minimum spend', -14]] },
+  boston_hh: { b: [['Food & drinks', 'hc', 'pp']], s: ['Blankets or folding chairs', 'CBC sign so people can find us'], t: [['Pick a meeting spot', -7]] },
+  small_dinners: { b: [['Dinner', 'hc', 'pp']], s: ['Sign-up list (cap at 10)'], t: [['Open sign-ups', -14], ['Book the reservation', -10]] },
+  retreat: { b: [['Lodging', 1, 6000], ['Groceries', 1, 800], ['Activities', 'hc', 60]], s: ['Room assignments', 'Carpool or flight list', 'Games & speaker', 'First-aid kit', 'Packing list'], t: [['Collect interest and confirm dates', -60], ['Book lodging and collect deposits', -45], ['Assign rooms and cars', -14], ['Share the packing list', -7]] },
+  slafe: { b: [['Coffee & pastries', 'hc', 'pp']], s: ['Cups & napkins', 'Small sign'], t: [['Place the catering order', -7]] },
+  cultural: { b: [['Food from the featured culture', 'hc', 8], ['Decorations', 1, 30]], s: ['Music playlist', 'Short slides or display from the hosts'], t: [['Recruit members to share their traditions', -21]] },
+  outing: { b: [['Tickets or entry', 'hc', 'pp'], ['Snacks & water', 1, 40]], s: ['Carpool list', 'Water bottles'], t: [['Check hours and book tickets', -14], ['Assign drivers', -3], ['Check the weather', -1]] },
+  polar: { b: [['Hot cocoa & thermoses', 1, 40], ['Hand warmers', 1, 20]], s: ['Towels', 'Blankets', 'Dry clothes bag', 'Water shoes'], t: [['Check tide and weather', -2], ['Arrange rides', -3]] },
+  games: { b: [['Snacks', 1, 80], ['Game kit or printables', 1, 40]], s: ['Board games & cards', 'Character assignments (for murder mystery)'], t: [['Confirm host home', -14]] },
+  party: { b: [['Decorations', 1, 60], ['Snacks & drinks', 'hc', 10]], s: ['Speaker', 'Costume contest prize', 'Trash bags', 'Cups'], t: [['Confirm host home', -21]] },
+  workout: { b: [['Class fee', 'hc', 'pp']], s: ['Water', 'Mats if needed'], t: [['Book the class', -14]] },
+  book_club: { b: [], s: ['Discussion questions'], t: [['Pick the book', -30]] },
+  generic: { b: [['Food & drinks', 'hc', 'pp']], s: ['Cups, plates & napkins', 'Speaker'], t: [['Confirm the venue', -14]] }
+};
+const SUGGEST_FOR = { holiday_party: 'holiday_party', friendsgiving: 'friendsgiving', pregame: 'pregame', ocean_mix: 'mixer', hbs_mix: 'mixer', term_end: 'mixer', karaoke: 'mixer', bar_crawl: 'mixer', boston_hh: 'boston_hh', small_dinners: 'small_dinners', fall_retreat: 'retreat', spring_retreat: 'retreat', other_retreat: 'retreat', slafe: 'slafe', cultural: 'cultural', field_trips: 'outing', apple: 'outing', ski: 'outing', picnic: 'outing', run: 'outing', polar: 'polar', game_night: 'games', murder: 'games', halloween: 'party', house_party: 'party', workout: 'workout', book_club: 'book_club' };
+
+function applySuggestions(e) {
+  const key = SUGGEST_FOR[e.tpl] || (e.kind === 'pre' ? 'pregame' : 'generic');
+  const sg = SUGGEST[key]; const hc = Number(e.headcount) || 0; const f = funding(e).f;
+  const paidBy = e.payer === 'slo' ? 'slo' : e.payer === 'social' ? 'social' : 'attendees';
+  e.budget = e.budget || []; e.supplies = e.supplies || []; e.tasks = e.tasks || [];
+  if (!e.budget.length) e.budget = sg.b.map(([item, q, u]) => ({ id: nid(), item, qty: q === 'hc' ? hc : q, unit: u === 'pp' ? (Number(e.costPP) || 0) : u, paidBy: e.alcohol && /drink|bar|mixer|cups & ice/i.test(item) ? 'attendees' : paidBy }));
+  const haveS = new Set(e.supplies.map(x => x.item));
+  sg.s.forEach(item => { if (!haveS.has(item)) e.supplies.push({ id: nid(), item, qty: '', owner: '', done: false }); });
+  const base = [...sg.t];
+  if (f === 'sg') base.push(['Post on Sloan Groups and request SLO funds (check the SLO deadline)', -21], ['Buy supplies and keep every receipt', -3], ['Submit receipts for reimbursement', 3]);
+  if (f === 'partiful') base.push(['Create the Partiful invite', -14], ['Collect payment or deposits (Venmo)', -10]);
+  base.push(['Post the WhatsApp promo', -10], ['Send a WhatsApp reminder', -1], ['Share photos and a thank-you', 1]);
+  const haveT = new Set(e.tasks.map(x => x.text));
+  base.forEach(([text, d]) => { if (!haveT.has(text)) e.tasks.push({ id: nid(), text, owner: '', due: addDays(e.date, d), done: false }); });
+  e.tasks.sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
+  if (!e.status || e.status === 'idea') e.status = 'planning';
+  syncCost(e);
+}
+function syncCost(e) { if (e.budget && e.budget.length) e.costPP = Math.round(budgetTotals(e).pp); }
+
+function viewDetails(e, semId) {
+  const p = app.plans[semId]; const fu = funding(e); const w = warnings(p, e);
   const money_ = e.kind === 'event' || e.kind === 'pre';
-  host.innerHTML = `<div class="scrim" data-act="closeDlg"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
-    <div class="panel-head"><h2 id="dlgTitle">${e._new ? 'Add event' : 'Edit event'}</h2>${platBadge(fu.f)}</div>
-    <label class="field">Name<input type="text" id="ed-title" data-ed="title" value="${esc(e.title)}"></label>
-    <div class="row"><label class="field">Date<input type="date" id="ed-date" data-ed="date" value="${e.date}"></label>
-      <label class="field">Ends (multi-day)<input type="date" id="ed-end" data-ed="end" value="${e.end || ''}"></label>
-      <label class="field">Type<select id="ed-kind" data-ed="kind">${[['event', 'Event'], ['pre', 'Pre-event'], ['themed', 'Themed Thursday'], ['sloan', 'Sloan-wide event']].map(([v, l]) => `<option value="${v}" ${e.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-    ${money_ ? `<div class="row">
-      <div class="field">Serve alcohol?<span class="seg"><button type="button" data-ed="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-ed="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div>
-      <label class="field">Who pays?<select id="ed-payer" data-ed="payer"><option value="slo" ${e.payer === 'slo' ? 'selected' : ''}>CBC's SLO budget</option><option value="attendees" ${e.payer === 'attendees' ? 'selected' : ''}>Attendees pay</option><option value="social" ${e.payer === 'social' ? 'selected' : ''}>Opt-in social fund</option></select></label>
-      <label class="field">Platform<select id="ed-ov" data-ed="fundingOverride"><option value="">Decide for me</option><option value="partiful" ${e.fundingOverride === 'partiful' ? 'selected' : ''}>Partiful</option><option value="sg" ${e.fundingOverride === 'sg' ? 'selected' : ''}>Sloan Groups</option></select></label></div>
-    <div class="row"><label class="field">Cost per person ($)<input type="number" min="0" id="ed-cost" data-ed="costPP" value="${e.costPP ?? 0}"></label><label class="field">Headcount<input type="number" min="0" id="ed-hc" data-ed="headcount" value="${e.headcount ?? 0}"></label></div>
-    <div class="verdict">${platBadge(fu.f)}<span>${esc(fu.why)}${fu.f === 'sg' ? ` · <b class="num">${money(sloCost(e))}</b> from SLO` : ''}</span></div>
-    ${w.map(x => `<span class="warnchip">${esc(x)}</span>`).join('')}` : ''}
-    ${e.kind !== 'themed' ? `<label class="field">Venue<input type="text" id="ed-venue" data-ed="venue" value="${esc(e.venue || '')}"></label>
-    <label class="field">Notes (logistics, vendor contacts, food plan)<textarea rows="3" id="ed-notes" data-ed="notes">${esc(e.notes || '')}</textarea></label>` : `<label class="field">Theme<input type="text" id="ed-theme" data-ed="theme" value="${esc(e.theme || '')}"></label>`}
-    ${money_ ? `<details><summary style="cursor:pointer;font-weight:600">WhatsApp promo</summary><pre class="promo" id="promoText" style="margin-top:8px">${esc(promo(e, p))}</pre><button class="btn small" data-act="copyPromo" style="margin-top:8px">Copy promo</button></details>` : ''}
-    <div class="actions">${e._new ? '<span></span>' : app.confirmDel ? `<span class="row"><span class="muted">Delete this event?</span><button class="btn small danger" data-act="delEvent">Delete</button><button class="btn small ghost" data-act="cancelDel">Keep</button></span>` : '<button class="btn small danger" data-act="askDel">Delete</button>'}
-      <span class="row"><button class="btn" data-act="closeDlg">Cancel</button><button class="btn primary" data-act="saveEvent">${e._new ? 'Add to calendar' : 'Save'}</button></span></div>
-  </div></div>`;
+  const planned = isPlanned(e) || app.startedBlank === e.id;
+  const bt = budgetTotals(e);
+  const sel = (f, opts, v) => opts.map(([val, l]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''}>${l}</option>`).join('');
+  const back = `<button class="btn small" data-act="back">← Back to ${app.tab === 'list' ? 'budget & promos' : 'calendar'}</button>`;
+  const head = `<div class="d-head">
+    <div class="row" style="justify-content:space-between">${back}<span class="row">${money_ ? platBadge(fu.f) : ''}<button class="btn small danger" data-act="delDetail">Delete event</button></span></div>
+    <span class="eyebrow">${esc(p.label)} · ${fmt(e.date)}${e.end ? ' to ' + fmt(e.end) : ''}</span>
+    <input class="d-title" type="text" aria-label="Event name" data-d="title" value="${esc(e.title)}" placeholder="Name this event">
+    ${money_ ? `<div class="seg" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-d="status" data-v="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
+  </div>`;
+
+  if (e.kind === 'themed' || e.kind === 'sloan') {
+    return `${head}<section class="panel">
+      <div class="row">${e.kind === 'themed' ? `<label class="field">Theme<input type="text" data-d="theme" value="${esc(e.theme || '')}"></label>` : ''}
+        <label class="field">Date<input type="date" data-d="date" value="${e.date}"></label></div>
+      <label class="field">Notes<textarea rows="4" data-d="notes" placeholder="Dress code ideas, who's organizing, links">${esc(e.notes || '')}</textarea></label>
+      ${e.kind === 'sloan' && !p.events.some(x => x.kind === 'pre' && x.anchor === e.title) ? `<div><button class="btn" data-act="addPregame">Add a CBC pregame for this</button></div>` : ''}
+    </section>`;
+  }
+
+  const start = !planned ? `<section class="panel start">
+      <h2>This event doesn’t have a plan yet</h2>
+      <p class="muted" style="margin:0">Think it through here. Everything saves as you type.</p>
+      <ul class="plain qlist">
+        <li><b>Location:</b> Whose home or which venue? Does it fit ${e.headcount || 'everyone'}? Who do we contact to book it?</li>
+        <li><b>Budget:</b> What will it cost in total, and who pays: the SLO budget, attendees, or the social fund?</li>
+        <li><b>Supplies:</b> What do we need to buy or borrow, and who’s bringing it?</li>
+        <li><b>People:</b> Who owns each to-do? Any dietary needs or rides to arrange?</li>
+      </ul>
+      <div class="row"><button class="btn primary" data-act="suggest">Start with suggestions</button><button class="btn" data-act="blank">Start from scratch</button></div>
+    </section>` : '';
+
+  const budgetRows = (e.budget || []).map((b, i) => `<div class="li budget-li">
+      <input type="text" aria-label="Item" data-list="budget" data-i="${i}" data-f="item" value="${esc(b.item)}" placeholder="Item">
+      <input type="number" min="0" aria-label="Quantity" data-list="budget" data-i="${i}" data-f="qty" value="${b.qty}">
+      <input type="number" min="0" step="0.01" aria-label="Unit cost" data-list="budget" data-i="${i}" data-f="unit" value="${b.unit}">
+      <span class="num r">${money(itemTotal(b))}</span>
+      <select aria-label="Paid by" data-list="budget" data-i="${i}" data-f="paidBy">${sel('', PAYERS, b.paidBy)}</select>
+      <button class="btn ghost small x" data-act="delItem" data-list="budget" data-i="${i}" aria-label="Remove ${esc(b.item)}">✕</button></div>`).join('');
+  const supplyRows = (e.supplies || []).map((s, i) => `<div class="li supply-li ${s.done ? 'done' : ''}">
+      <input type="checkbox" aria-label="Got it" data-list="supplies" data-i="${i}" data-f="done" ${s.done ? 'checked' : ''}>
+      <input type="text" aria-label="Supply" data-list="supplies" data-i="${i}" data-f="item" value="${esc(s.item)}" placeholder="Supply">
+      <input type="text" aria-label="Quantity" data-list="supplies" data-i="${i}" data-f="qty" value="${esc(s.qty)}" placeholder="How many">
+      <input type="text" aria-label="Who's bringing it" data-list="supplies" data-i="${i}" data-f="owner" value="${esc(s.owner)}" placeholder="Who’s bringing it">
+      <button class="btn ghost small x" data-act="delItem" data-list="supplies" data-i="${i}" aria-label="Remove ${esc(s.item)}">✕</button></div>`).join('');
+  const taskRows = (e.tasks || []).map((t, i) => `<div class="li task-li ${t.done ? 'done' : ''} ${!t.done && t.due && t.due < TODAY ? 'late' : ''}">
+      <input type="checkbox" aria-label="Done" data-list="tasks" data-i="${i}" data-f="done" ${t.done ? 'checked' : ''}>
+      <input type="text" aria-label="To-do" data-list="tasks" data-i="${i}" data-f="text" value="${esc(t.text)}" placeholder="To-do">
+      <input type="text" aria-label="Owner" data-list="tasks" data-i="${i}" data-f="owner" value="${esc(t.owner)}" placeholder="Owner">
+      <input type="date" aria-label="Due" data-list="tasks" data-i="${i}" data-f="due" value="${t.due || ''}">
+      <button class="btn ghost small x" data-act="delItem" data-list="tasks" data-i="${i}" aria-label="Remove to-do">✕</button></div>`).join('');
+  const openTasks = (e.tasks || []).filter(t => !t.done).length;
+  const gotSupplies = (e.supplies || []).filter(s => s.done).length;
+  const food = TPL[e.tpl]?.food || /food|dinner|potluck|snack|cocoa|coffee/i.test(JSON.stringify(e.budget || []));
+
+  return `${head}${w.length ? `<div class="row">${w.map(x => `<span class="warnchip">${esc(x)}</span>`).join('')}</div>` : ''}${start}
+  <div class="d-grid">
+    <div class="d-col">
+      <section class="panel"><h3>When & who</h3>
+        <div class="row"><label class="field">Date<input type="date" data-d="date" value="${e.date}"></label><label class="field">Ends (multi-day)<input type="date" data-d="end" value="${e.end || ''}"></label></div>
+        <div class="row"><label class="field">Start time<input type="time" data-d="startTime" value="${e.startTime || ''}"></label><label class="field">End time<input type="time" data-d="endTime" value="${e.endTime || ''}"></label><label class="field">Headcount<input type="number" min="0" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
+        <div class="row"><label class="field">Type<select data-d="kind">${sel('', [['event', 'Event'], ['pre', 'Pre-event'], ['themed', 'Themed Thursday'], ['sloan', 'Sloan-wide event']], e.kind)}</select></label>
+          <div class="field">Serve alcohol?<span class="seg"><button type="button" data-d="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-d="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div></div>
+        <div class="row"><label class="field">Who pays?<select data-d="payer">${sel('', [['slo', 'CBC’s SLO budget'], ['attendees', 'Attendees pay'], ['social', 'Opt-in social fund']], e.payer)}</select></label>
+          <label class="field">Platform<select data-d="fundingOverride">${sel('', [['', 'Decide for me'], ['partiful', 'Partiful'], ['sg', 'Sloan Groups']], e.fundingOverride || '')}</select></label></div>
+        <div class="verdict">${platBadge(fu.f)}<span>${esc(fu.why)}</span></div>
+      </section>
+      <section class="panel"><h3>Location</h3>
+        <div class="row"><label class="field">Venue<input type="text" data-d="venue" value="${esc(e.venue || '')}" placeholder="Whose home, which bar or room"></label><label class="field" style="flex:0 1 110px">Capacity<input type="number" min="0" data-d="capacity" value="${e.capacity ?? ''}"></label></div>
+        <label class="field">Address<input type="text" data-d="address" value="${esc(e.address || '')}"></label>
+        <div class="row"><label class="field">Booking contact<input type="text" data-d="contact" value="${esc(e.contact || '')}" placeholder="Name, phone or email"></label><label class="field">Booking<select data-d="booking">${sel('', BOOKING, e.booking || '')}</select></label></div>
+        ${e.capacity && e.headcount > e.capacity ? `<span class="warnchip">Headcount (${e.headcount}) is over capacity (${e.capacity}).</span>` : ''}
+        <p class="muted hint">From the census: 23 members offered to host (spaces for 8–80 people). 12 have cars (about 52 seats) and 28 more would drive a rental.</p>
+      </section>
+      <section class="panel"><h3>Notes & open questions</h3>
+        <textarea rows="5" data-d="notes" aria-label="Notes" placeholder="Ideas, vendor quotes, decisions still to make">${esc(e.notes || '')}</textarea>
+        ${food && !(e.notes || '').includes('vegetarian') ? `<p class="muted hint">${esc(DIET_NOTE)}</p>` : ''}
+      </section>
+    </div>
+    <div class="d-col">
+      <section class="panel"><div class="panel-head"><h3>Budget</h3><span class="muted num">${(e.budget || []).length ? `${money(bt.total)} total · ${money(bt.pp)} per person` : 'No line items yet'}</span></div>
+        ${(e.budget || []).length ? `<div class="li budget-li li-head"><span>Item</span><span>Qty</span><span>Unit $</span><span class="r">Total</span><span>Paid by</span><span></span></div>${budgetRows}` : `<p class="muted" style="margin:0">Using ${e.costPP ? money(e.costPP) + ' per person' : 'no cost'} × ${e.headcount || 0} people. Add line items to build a real budget.</p>`}
+        <div class="row" style="justify-content:space-between"><button class="btn small" data-act="addItem" data-list="budget">Add a line</button>
+          ${(e.budget || []).length ? `<span class="muted num" style="font-size:13px">SLO ${money(bt.slo)} · Attendees ${money(bt.att)} (${money(bt.attPP)} each)${bt.social ? ` · Social fund ${money(bt.social)}` : ''}</span>` : ''}</div>
+      </section>
+      <section class="panel"><div class="panel-head"><h3>Supplies</h3><span class="muted num">${(e.supplies || []).length ? `${gotSupplies} of ${e.supplies.length} sorted` : ''}</span></div>
+        ${supplyRows || '<p class="muted" style="margin:0">What do we need to buy or borrow?</p>'}
+        <div><button class="btn small" data-act="addItem" data-list="supplies">Add a supply</button></div>
+      </section>
+      <section class="panel"><div class="panel-head"><h3>To-dos</h3><span class="muted num">${(e.tasks || []).length ? `${openTasks} open` : ''}</span></div>
+        ${taskRows || '<p class="muted" style="margin:0">Booking, invites, shopping, reminders.</p>'}
+        <div class="row"><button class="btn small" data-act="addItem" data-list="tasks">Add a to-do</button>${planned ? '<button class="btn small ghost" data-act="suggest">Add suggested items</button>' : ''}</div>
+      </section>
+      <section class="panel"><h3>WhatsApp promo</h3><pre class="promo" id="promoText">${esc(promo(e, p))}</pre><div><button class="btn small" data-act="copyPromo">Copy promo</button></div></section>
+    </div>
+  </div>`;
+}
+
+/* ---------- Selection, moving, undo ---------- */
+function snapshot(msg) { const p = plan(); app.undo = { sem: p.id, events: JSON.stringify(p.events), msg }; }
+function toastUndo(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `<span>${esc(msg)}</span><button class="btn small" data-act="undo">Undo</button>`;
+  document.body.appendChild(t); clearTimeout(app.toastT); app.toastT = setTimeout(() => t.remove(), 7000);
+}
+function doUndo() {
+  if (!app.undo) return; const p = app.plans[app.undo.sem]; p.events = JSON.parse(app.undo.events); app.undo = null;
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  save(); render(); toast('Undone');
+}
+function moveEvent(e, date) {
+  if (!date || date === e.date) return;
+  const delta = diffDays(e.date, date); e.date = date; if (e.end) e.end = addDays(e.end, delta);
+  (e.tasks || []).forEach(t => { if (t.due) t.due = addDays(t.due, delta); });
+  e.locked = true; plan().events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+}
+function deleteEvent(id) {
+  const p = plan(); const e = p.events.find(x => x.id === id); if (!e) return;
+  snapshot(); p.events = p.events.filter(x => x.id !== id);
+  if (app.selected === id) app.selected = null;
+  save(); toastUndo(`Deleted ${e.title}`);
+}
+function select(id) {
+  app.selected = id;
+  document.querySelectorAll('[data-ev]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.ev === id)));
+  renderSelBar();
+}
+function renderSelBar() {
+  const host = $('#selHost'); if (!host) return;
+  const e = app.selected && !app.detailId && app.tab === 'calendar' ? plan().events.find(x => x.id === app.selected) : null;
+  if (!e) { host.innerHTML = ''; return; }
+  host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
+    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}</span></div>
+    <div class="row">
+      <button class="btn small primary" data-open="${e.id}">Open details</button>
+      <label class="field sel-move">Move to<input type="date" id="selMove" value="${e.date}"></label>
+      <button class="btn small" data-act="dup">Duplicate</button>
+      <button class="btn small danger" data-act="delSel">Delete</button>
+      <button class="btn small ghost" data-act="desel" aria-label="Clear selection">✕</button>
+    </div></div>`;
+}
+function openDetails(id) { app.selected = id; app.cameFromApp = true; location.hash = 'event-' + id; }
+function routeFromHash() {
+  const m = location.hash.match(/^#event-(.+)$/);
+  if (m) { const [sem, e] = findEvent(m[1]); if (e) { app.semId = sem; app.detailId = e.id; render(); window.scrollTo({ top: 0 }); return; } }
+  const wasDetail = app.detailId; app.detailId = null; render();
+  if (wasDetail) { const c = document.querySelector(`[data-ev="${wasDetail}"]`); if (c) { c.scrollIntoView({ block: 'center' }); select(wasDetail); } }
 }
 
 /* ---------- Events ---------- */
+const inField = el => el && (el.matches?.('input, textarea, select, [contenteditable]'));
+const currentDetail = () => app.detailId ? plan().events.find(x => x.id === app.detailId) : null;
+function touched(e) { e.locked = true; save(); }
+
 document.addEventListener('click', async ev => {
-  const t = ev.target.closest('button, [data-act]');
-  if (!t) return;
+  const t = ev.target.closest('button, [data-act], [data-ev]');
+  if (!t) { if (app.selected && !ev.target.closest('.selbar') && ev.target.closest('#view')) select(null); return; }
   const p = plan();
-  if (t.dataset.sem) { app.semId = t.dataset.sem; app.skipped = []; ensurePlan(app.semId); render(); loadRemote(app.semId); return; }
-  if (t.dataset.tab) { app.tab = t.dataset.tab; render(); window.scrollTo({ top: 0 }); return; }
-  if (t.dataset.edit) { const e = p.events.find(x => x.id === t.dataset.edit); if (e) { app.editing = { ...e }; app.confirmDel = false; renderDialog(); } return; }
-  if (t.dataset.add) { app.editing = { id: uid(), _new: true, kind: 'event', title: '', date: t.dataset.add, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '' }; renderDialog(); setTimeout(() => $('#ed-title')?.focus(), 0); return; }
+  if (t.dataset.ev) { select(t.dataset.ev); return; }
+  if (t.dataset.open) { openDetails(t.dataset.open); return; }
+  if (t.dataset.sem) { app.semId = t.dataset.sem; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
+  if (t.dataset.tab) { app.tab = t.dataset.tab; app.selected = null; if (app.detailId) { app.detailId = null; history.replaceState(null, '', location.pathname); } render(); window.scrollTo({ top: 0 }); return; }
+  if (t.dataset.add) {
+    const e = { id: uid(), kind: 'event', title: 'New event', date: t.dataset.add, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true };
+    p.events.push(e); p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)); save();
+    openDetails(e.id); setTimeout(() => { const i = $('.d-title'); if (i) { i.focus(); i.select(); } }, 50); return;
+  }
   if (t.dataset.promo) { const e = p.events.find(x => x.id === t.dataset.promo); if (e) copy(promo(e, p)); return; }
   if (t.dataset.pick && t.dataset.v) { p.picks[t.dataset.pick][t.dataset.f] = t.dataset.v === 'true'; save(); render(); return; }
-  if (t.dataset.ed && t.dataset.v) { app.editing[t.dataset.ed] = t.dataset.v === 'true'; renderDialog(); return; }
+  if (t.dataset.d && t.dataset.v) { const e = currentDetail(); if (!e) return; e[t.dataset.d] = t.dataset.v === 'true' ? true : t.dataset.v === 'false' ? false : t.dataset.v; touched(e); render(); return; }
   const act = t.dataset.act;
-  if (act === 'closeDlg') { if (ev.target !== t) return; app.editing = null; renderDialog(); return; }
-  if (act === 'build') {
-    const r = generate(p); p.events = r.events; p.generatedAt = TODAY; app.skipped = r.skipped;
-    save(); app.tab = 'calendar'; render(); window.scrollTo({ top: 0 }); toast('Draft calendar built'); return;
+  if (act === 'undo') { doUndo(); return; }
+  if (act === 'back') { if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; return; }
+  if (act === 'desel') { select(null); return; }
+  if (act === 'delSel') { const id = app.selected; deleteEvent(id); render(); return; }
+  if (act === 'dup') {
+    const e = p.events.find(x => x.id === app.selected); if (!e) return;
+    snapshot(); const c = JSON.parse(JSON.stringify(e)); c.id = uid(); c.title = e.title + ' (copy)'; c.locked = true;
+    p.events.push(c); moveEvent(c, addDays(e.date, 7)); save(); app.selected = c.id; render(); toastUndo(`Copied to ${fmt(c.date)}`); return;
   }
-  if (act === 'loadFall') { p.events = currentFallEvents(); app.skipped = []; save(); app.tab = 'calendar'; render(); toast('Loaded the shared Fall 2026 calendar'); return; }
+  if (act === 'delDetail') { const id = app.detailId; history.replaceState(null, '', location.pathname); app.detailId = null; deleteEvent(id); render(); return; }
+  if (act === 'suggest') { const e = currentDetail(); if (!e) return; applySuggestions(e); touched(e); render(); toast('Added suggestions. Edit or remove anything.'); return; }
+  if (act === 'blank') { app.startedBlank = app.detailId; render(); return; }
+  if (act === 'addPregame') { const e = currentDetail(); if (!e) return; p.events.push({ id: uid(), kind: 'pre', anchor: e.title, tpl: 'pregame', title: `Pregame: ${e.title}`, date: e.date, alcohol: true, payer: 'attendees', costPP: 10, headcount: 40, venue: "Member's apartment", locked: true }); save(); render(); toast('Pregame added'); return; }
+  if (act === 'addItem') {
+    const e = currentDetail(); if (!e) return; const L = t.dataset.list; e[L] = e[L] || [];
+    e[L].push(L === 'budget' ? { id: nid(), item: '', qty: 1, unit: 0, paidBy: e.payer === 'slo' ? 'slo' : 'attendees' } : L === 'supplies' ? { id: nid(), item: '', qty: '', owner: '', done: false } : { id: nid(), text: '', owner: '', due: addDays(e.date, -7), done: false });
+    app.startedBlank = e.id; touched(e); render();
+    const rows = document.querySelectorAll(`[data-list="${L}"][data-f="${L === 'tasks' ? 'text' : 'item'}"]`); rows[rows.length - 1]?.focus(); return;
+  }
+  if (act === 'delItem') { const e = currentDetail(); if (!e) return; e[t.dataset.list].splice(+t.dataset.i, 1); syncCost(e); touched(e); render(); return; }
+  if (act === 'build') {
+    snapshot(); const r = generate(p); p.events = r.events; p.generatedAt = TODAY; app.skipped = r.skipped;
+    save(); app.tab = 'calendar'; render(); window.scrollTo({ top: 0 }); toastUndo('Draft calendar rebuilt'); return;
+  }
+  if (act === 'loadFall') { snapshot(); p.events = currentFallEvents(); app.skipped = []; save(); app.tab = 'calendar'; render(); toastUndo('Loaded the shared Fall 2026 calendar'); return; }
   if (act === 'addPeriod') { p.periods.push({ name: 'Busy week', start: p.start, end: p.start, kind: 'soft' }); save(); render(); return; }
   if (act === 'delPeriod') { p.periods.splice(+t.dataset.i, 1); save(); render(); return; }
   if (act === 'addAnchor') { p.anchors.push({ date: p.start, name: '', pre: true }); save(); render(); return; }
   if (act === 'delAnchor') { p.anchors.splice(+t.dataset.i, 1); save(); render(); return; }
-  if (act === 'askDel') { app.confirmDel = true; renderDialog(); return; }
-  if (act === 'cancelDel') { app.confirmDel = false; renderDialog(); return; }
-  if (act === 'delEvent') { p.events = p.events.filter(x => x.id !== app.editing.id); app.editing = null; save(); render(); toast('Event deleted'); return; }
-  if (act === 'saveEvent') {
-    const e = app.editing; if (!e.title.trim()) { $('#ed-title').focus(); toast('Give the event a name'); return; }
-    if (e.end && e.end < e.date) e.end = null;
-    delete e._new; e.locked = true;
-    const i = p.events.findIndex(x => x.id === e.id);
-    if (i >= 0) p.events[i] = e; else p.events.push(e);
-    p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
-    app.editing = null; save(); render(); toast('Saved'); return;
-  }
   if (act === 'copyPromo') { copy($('#promoText').textContent, $('#promoText')); return; }
   if (act === 'copyDigest') { copy($('#digestText').textContent, $('#digestText')); return; }
   if (act === 'csv' || act === 'ics') {
@@ -907,9 +1160,51 @@ document.addEventListener('click', async ev => {
   }
 });
 
+document.addEventListener('dblclick', ev => {
+  const c = ev.target.closest('[data-ev]'); if (!c) return;
+  ev.preventDefault(); getSelection()?.removeAllRanges(); openDetails(c.dataset.ev);
+});
+
+/* Drag and drop on the month grid */
+document.addEventListener('dragstart', ev => {
+  const c = ev.target.closest?.('[data-ev]'); if (!c) return;
+  app.drag = { id: c.dataset.ev, off: Number(c.dataset.off || 0) };
+  ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', c.dataset.ev);
+  requestAnimationFrame(() => c.classList.add('dragging')); select(c.dataset.ev);
+});
+document.addEventListener('dragover', ev => {
+  if (!app.drag) return; const d = ev.target.closest?.('[data-day]'); if (!d) return;
+  ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
+  if (app.dropEl !== d) { app.dropEl?.classList.remove('drop'); d.classList.add('drop'); app.dropEl = d; }
+});
+document.addEventListener('drop', ev => {
+  const d = ev.target.closest?.('[data-day]'); if (!d || !app.drag) return; ev.preventDefault();
+  const { id, off } = app.drag; const e = plan().events.find(x => x.id === id); app.drag = null; app.dropEl?.classList.remove('drop');
+  if (!e) return; const target = addDays(d.dataset.day, -off);
+  if (target === e.date) return render();
+  snapshot(); moveEvent(e, target); save(); render(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`);
+});
+document.addEventListener('dragend', () => { app.drag = null; app.dropEl?.classList.remove('drop'); app.dropEl = null; document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
+
 document.addEventListener('change', ev => {
   const t = ev.target; const p = plan();
   if (t.id === 'digestFrom') { app.digestFrom = t.value; render(); return; }
+  if (t.id === 'selMove') { const e = p.events.find(x => x.id === app.selected); if (e && t.value) { snapshot(); moveEvent(e, t.value); save(); render(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); } return; }
+  if (t.dataset.d) {
+    const e = currentDetail(); if (!e) return; const f = t.dataset.d;
+    if (f === 'date') { if (t.value) moveEvent(e, t.value); }
+    else if (['headcount', 'capacity'].includes(f)) { e[f] = t.value === '' ? null : Number(t.value); syncCost(e); }
+    else if (f === 'fundingOverride') e[f] = t.value || null;
+    else if (f === 'end') e.end = t.value && t.value > e.date ? t.value : null;
+    else e[f] = t.value;
+    if (f === 'theme') e.title = `Themed Thursday: ${t.value}`;
+    touched(e); render(); return;
+  }
+  if (t.dataset.list) {
+    const e = currentDetail(); if (!e) return; const row = e[t.dataset.list][+t.dataset.i]; const f = t.dataset.f;
+    row[f] = t.type === 'checkbox' ? t.checked : (f === 'qty' && t.dataset.list === 'budget') || f === 'unit' ? Number(t.value) || 0 : t.value;
+    syncCost(e); touched(e); render(); return;
+  }
   if (t.dataset.pick) {
     const k = p.picks[t.dataset.pick]; const f = t.dataset.f;
     k[f] = f === 'on' ? t.checked : (f === 'costPP' || f === 'headcount') ? Number(t.value) || 0 : t.value;
@@ -925,19 +1220,28 @@ document.addEventListener('change', ev => {
   }
   if (t.dataset.period) { p.periods[+t.dataset.period][t.dataset.f] = t.value; save(); return; }
   if (t.dataset.anchor) { const a = p.anchors[+t.dataset.anchor]; a[t.dataset.f] = t.dataset.f === 'pre' ? t.checked : t.value; save(); return; }
-  if (t.dataset.ed) {
-    const f = t.dataset.ed; const e = app.editing;
-    e[f] = (f === 'costPP' || f === 'headcount') ? Number(t.value) || 0 : f === 'fundingOverride' ? (t.value || null) : t.value;
-    if (f === 'theme') e.title = `Themed Thursday: ${t.value}`;
-    if (f === 'end' && !t.value) e.end = null;
-    if (['kind', 'payer', 'fundingOverride', 'costPP', 'headcount', 'date'].includes(f)) renderDialog();
-  }
 });
-document.addEventListener('input', ev => { const t = ev.target; if (t.dataset.ed && ['title', 'venue', 'notes'].includes(t.dataset.ed)) app.editing[t.dataset.ed] = t.value; });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && app.editing) { app.editing = null; renderDialog(); } });
+/* Text typed on the details page saves as you go, without redrawing the page */
+document.addEventListener('input', ev => {
+  const t = ev.target; const e = currentDetail(); if (!e) return;
+  if (t.dataset.d && (t.type === 'text' || t.tagName === 'TEXTAREA')) { e[t.dataset.d] = t.value; touched(e); }
+  else if (t.dataset.list && t.type === 'text') { e[t.dataset.list][+t.dataset.i][t.dataset.f] = t.value; touched(e); }
+});
+document.addEventListener('keydown', ev => {
+  if (inField(ev.target)) { if (ev.key === 'Enter' && ev.target.matches('.d-title')) ev.target.blur(); return; }
+  if (ev.key === 'Escape') { if (app.detailId) location.hash = ''; else if (app.selected) select(null); return; }
+  if (!app.selected || app.detailId || app.tab !== 'calendar') return;
+  const e = plan().events.find(x => x.id === app.selected); if (!e) return;
+  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteEvent(e.id); render(); return; }
+  if (ev.key === 'Enter') { ev.preventDefault(); openDetails(e.id); return; }
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
+  if (step) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
+});
+window.addEventListener('hashchange', routeFromHash);
 
 /* ---------- Boot ---------- */
-render();
+ensurePlan('fall-2026'); ensurePlan('spring-2027');
+if (location.hash.startsWith('#event-')) routeFromHash(); else render();
 (async () => {
   const db = await Promise.resolve(window.claude?.use?.('db')).catch(() => null);
   if (db) { app.db = db; app.store = 'db'; await loadRemote(app.semId); }
