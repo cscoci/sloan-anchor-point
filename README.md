@@ -15,6 +15,9 @@ A planning tool for the Caribbean Ocean social committee (MIT Sloan MBA).
 - **Drag** an event to another day to move it. Multi-day events move together.
 - **Click** an event to select it, then use the arrow keys to move it, or Delete to remove it. Every move and delete can be undone.
 - **Double-click** an event (or tap it, then **Open details** on a phone) to open its planning page: location, budget lines, supplies, to-dos with owners and due dates, notes, and a WhatsApp promo.
+- The planning page can open in its own browser tab (**Open in new tab**). Tabs stay in sync.
+- **Location** tab: a venue finder with ~40 researched Cambridge/Boston venues (bars, restaurants with private rooms, karaoke, games, museums, parks, orchards, ski, MIT spaces, coffee catering, and member-hosted spaces from the census), each with its public events contact. Venues marked "Confirm details" need a quick check. You can add your own venues.
+- **Budget** tab: tick what the event needs (food, drinks, alcohol, venue, activities, supplies…), get an estimate, the SLO vs. attendee split, a recommended price per person checked against the census, and one-click budget lines and shopping list.
 - A new event starts with guiding questions and a **Start with suggestions** button that fills in typical supplies, budget lines and to-dos.
 
 Plans save in your browser. Use **Download spreadsheet** to share a plan with the committee.

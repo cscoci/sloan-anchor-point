@@ -244,6 +244,58 @@ input.d-title:hover, input.d-title:focus { border-bottom-color: var(--line); out
   .supply-li > :nth-child(1), .task-li > :nth-child(1) { grid-area: c } .supply-li > :nth-child(2), .task-li > :nth-child(2) { grid-area: a }
   .supply-li > :nth-child(3), .task-li > :nth-child(3) { grid-area: b } .supply-li > :nth-child(4), .task-li > :nth-child(4) { grid-area: d } .supply-li > :nth-child(5), .task-li > :nth-child(5) { grid-area: x }
 }
+
+/* event page sections */
+a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center }
+.dtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none }
+.dtabs button { border: 0; background: none; padding: 9px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap }
+.dtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--plum) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dtabs button[aria-selected="true"] { border-bottom-color: var(--bar1) } }
+:root[data-theme="dark"] .dtabs button[aria-selected="true"] { border-bottom-color: var(--bar1) }
+.cnt { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--plum-soft); color: var(--ink); font-size: 11px; text-align: center }
+.sumcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 760px) { .sumcards { grid-template-columns: 1fr 1fr } }
+.sumcard { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0 }
+.sumcard:hover { border-color: color-mix(in srgb, var(--plum) 45%, var(--line)) }
+.sumcard b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sumcard span:last-child { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.loc-grid { grid-template-columns: minmax(280px, 1fr) minmax(0, 1.6fr) }
+@media (max-width: 900px) { .loc-grid { grid-template-columns: 1fr } }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px }
+.fchips button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 600; cursor: pointer }
+.fchips button[aria-pressed="true"] { background: var(--plum-soft); border-color: transparent }
+.vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px }
+.vcard { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.vcard.chosen { border-color: var(--ev-fg); box-shadow: 0 0 0 1px var(--ev-fg) }
+.vtop { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start }
+.vcard h4 { margin: 0; font-size: 15px; font-family: var(--body) }
+.vtop .muted { font-size: 12px }
+.vline { display: grid; grid-template-columns: 62px 1fr; gap: 6px; font-size: 13px }
+.vk { color: var(--muted); font-weight: 600; font-size: 12px }
+.vcontact { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0 }
+.vcontact .sel { user-select: all; overflow-wrap: anywhere }
+.vcontact a { color: var(--sg); font-weight: 600 }
+.vnote { margin: 0; font-size: 13px }
+.pill.warnpill { background: var(--warn-bg); color: var(--warn) }
+.addvenue summary { cursor: pointer; font-weight: 600 }
+.bb { display: flex; flex-direction: column }
+.bb-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 150px 70px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line) }
+.bb-row:last-child { border-bottom: 0 }
+.bb-row:not(.on) .check { color: var(--muted); font-weight: 500 }
+.bb-row select, .bb-row input { padding: 5px 7px; font-size: 14px }
+.bb-cost { display: flex; align-items: center; gap: 4px; font-size: 12px }
+.bb-cost input { width: 70px }
+.bb-row .r { text-align: right }
+@media (max-width: 560px) { .bb-row { grid-template-columns: minmax(0, 1fr) auto 56px; row-gap: 4px } .bb-row .check { grid-column: 1 / -1 } .bb-row:not(.on) > :not(.check) { display: none } }
+.est { background: var(--sunk); border-color: transparent }
+.est-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.est-total b { font-family: var(--display); font-size: 30px; font-weight: 800 }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px }
+.split > div { background: var(--surface); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; font-size: 13px }
+.split b { font-size: 18px }
+.charge { background: var(--plum); color: var(--plum-ink); border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px }
+.charge .eyebrow { width: 100%; color: color-mix(in srgb, var(--plum-ink) 70%, transparent) }
+.charge b { font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1 }
 </style>
 
 </head>
@@ -582,8 +634,10 @@ function promo(e, plan) {
   const f = funding(e).f;
   const when = e.end ? `${fmt(e.date)} – ${fmt(e.end)}` : fmt(e.date);
   const cost = f === 'sg' ? (e.costPP ? 'Free for you (covered by CBC funds)' : 'Free') : (e.costPP ? `~$${e.costPP} per person` : 'Free');
+  const price = e.chargePP != null ? (e.chargePP ? `$${e.chargePP} per person` : (f === 'sg' ? 'Free for you (covered by CBC funds)' : 'Free')) : cost;
+  const time = e.startTime ? ` · ${e.startTime}${e.endTime ? '–' + e.endTime : ''}` : '';
   const rsvp = f === 'sg' ? 'RSVP on Sloan Groups (spots are limited)' : 'RSVP on Partiful: [paste link]';
-  return `*${e.title}*\n🗓 ${when}\n📍 ${e.venue || 'Location TBA'}\n💸 ${cost}\n✅ ${rsvp}\n\nBring a friend from the Caribbean and come hang!`;
+  return `*${e.title}*\n🗓 ${when}${time}\n📍 ${e.venue || 'Location TBA'}${e.address ? ' (' + e.address + ')' : ''}\n💸 ${price}\n✅ ${rsvp}\n\nBring a friend from the Caribbean and come hang!`;
 }
 
 function toCSV(plan) {
@@ -886,14 +940,78 @@ function weeklyDigest(p, from) {
   return `🌴 *This week in the Caribbean* (${fmtShort(from)} – ${fmtShort(to)})\n\n${lines.join('\n')}\n\nQuestions? Reply here or ping the social committee.`;
 }
 
+/* ---------- Venue directory (public info, researched Oct 2026; "check" = confirm details before booking) ---------- */
+const VENUE_CATS = { bar: 'Bar / brewery', restaurant: 'Restaurant', karaoke: 'Karaoke', activity: 'Games & activities', museum: 'Museum', outdoor: 'Outdoor', orchard: 'Orchard', ski: 'Ski', campus: 'MIT campus', catering: 'Coffee & catering', home: 'Member-hosted' };
+const VENUES = [
+  { id: 'lamp-bway', name: 'Lamplighter Brewing – Broadway Taproom', cat: 'bar', area: 'The Port, Cambridge', address: '284 Broadway, Cambridge, MA', phone: '617-945-0450', web: 'https://lamplighterbrewing.com', events: 'https://lamplighterbrewing.com/pages/private-events', email: 'events@lamplighterbrewing.com', cap: 'Private back taproom 40–100', capMax: 100, alcohol: true, price: '$$', tags: ['mixer', 'pregame', 'happy_hour', 'party'], note: 'About 12 min walk from Sloan. Fits the whole cohort.' },
+  { id: 'lamp-cx', name: 'Lamplighter Brewing – CX Taproom', cat: 'bar', area: 'Cambridge Crossing', address: '110 N First St, Cambridge, MA', phone: '617-945-2743', web: 'https://lamplighterbrewing.com', events: 'https://lamplighterbrewing.com/pages/private-events', email: 'events@lamplighterbrewing.com', cap: 'Upstairs 60–160; patio 25–50; shuffleboard lounge 15–30', capMax: 160, alcohol: true, price: '$$', tags: ['mixer', 'pregame', 'happy_hour', 'games', 'party'], note: 'Lawn games and trivia add-ons. About 20 min walk.' },
+  { id: 'glasshouse', name: 'Glass House', cat: 'bar', area: 'Kendall Square', address: '450 Kendall St, Cambridge, MA 02142', phone: '617-945-9450', web: 'https://www.glasshousecambridge.com', events: 'https://www.glasshousecambridge.com/private-events/', email: '', cap: 'Up to 125 reception / 60 seated; patio with fireplace', capMax: 125, alcohol: true, price: '$$', tags: ['mixer', 'happy_hour', 'party', 'dinner'], note: 'About 8 min walk from Sloan.' },
+  { id: 'shybird', name: 'Shy Bird – Kendall Square', cat: 'bar', area: 'Kendall Square', address: '390 Third St, Cambridge, MA 02142', phone: '', web: 'https://www.shybird.com/location/shy-bird-kendall-square/', events: 'https://www.shybird.com/events/', email: '', cap: 'Semi-private for 20+; full buyout available', capMax: 80, alcohol: true, price: '$$', tags: ['happy_hour', 'mixer', 'dinner'], note: 'About 10 min walk. Call the restaurant for groups under 20.' },
+  { id: 'nightshift', name: 'Night Shift Brewing – Lovejoy Wharf', cat: 'bar', area: 'North Station, Boston', address: '1 Lovejoy Wharf #101, Boston, MA 02114', phone: '617-456-7687', web: 'https://nightshiftbrewing.com/locations/lovejoy-wharf/', events: 'https://nightshiftbrewing.com/private-events/', email: '', cap: 'Private parties (ask for size)', capMax: null, alcohol: true, price: '$$', tags: ['mixer', 'happy_hour', 'party'], note: 'Inquiry form; replies within 24 hours.' },
+  { id: 'camcommon', name: 'Cambridge Common', cat: 'bar', area: 'Harvard / Porter', address: '1667 Massachusetts Ave, Cambridge, MA 02138', phone: '617-547-1228', web: 'https://cambridgecommonrestaurant.com/', events: 'https://cambridgecommonrestaurant.com/contact/#plan-an-event', email: '', cap: '', capMax: null, alcohol: true, price: '$', tags: ['happy_hour', 'pregame'], note: 'Casual pub; good for an HBS mixer halfway point.' },
+  { id: 'muddy', name: 'Muddy Charles Pub', cat: 'campus', area: 'MIT campus (Walker, Bldg 50)', address: '142 Memorial Dr, Cambridge, MA 02139', phone: '', web: 'https://muddy.mit.edu', events: 'https://muddy.mit.edu', email: '', cap: 'Weekend private rentals for MIT organizers (2+ weeks ahead)', capMax: null, alcohol: true, price: '$, cash only', tags: ['happy_hour', 'pregame', 'mixer'], note: 'MIT affiliates and guests, 21+. Bring your own food.' },
+  { id: 'areafour', name: 'Area Four', cat: 'restaurant', area: 'Kendall Square', address: '500 Technology Square, Cambridge, MA 02139', phone: '617-758-4444', web: 'https://www.areafour.com/', events: 'https://www.areafour.com/order-catering/', email: '', cap: '', capMax: null, alcohol: true, price: '$$', tags: ['dinner', 'happy_hour', 'coffee', 'party'], note: 'Pizza catering by phone; good for home parties.' },
+  { id: 'row34', name: 'Row 34 Cambridge', cat: 'restaurant', area: 'Kendall Square', address: '314 Main St, Cambridge, MA 02142', phone: '617-819-1120', web: 'https://www.row34.com/location/row34-cambridge/', events: 'https://www.row34.com/private-events/', email: '', cap: 'Three private rooms; buyout up to 150', capMax: 150, alcohol: true, price: '$$$', tags: ['dinner', 'party'], note: '5 min from Sloan. Seafood-heavy: check the shellfish allergies.' },
+  { id: 'legal', name: 'Legal Sea Foods – Kendall', cat: 'restaurant', area: 'Kendall Square', address: '355 Main St, Cambridge, MA 02142', phone: '617-864-3400', web: 'https://legalseafoods.com/locations/cambridge-kendall-square', events: 'https://party-request.tripleseat.com/venues/8tLJeRbI', email: '', cap: 'Private room 35 seated / 45 standing; lounge 50', capMax: 50, alcohol: true, price: '$$–$$$', tags: ['dinner', 'happy_hour', 'mixer'], note: '5 min from Sloan.' },
+  { id: 'sumiao', name: 'Sumiao Hunan Kitchen', cat: 'restaurant', area: 'Kendall Square', address: '270 Third St, Cambridge, MA 02142', phone: '617-945-0907', web: 'https://www.sumiaohunan.com/', events: 'https://www.sumiaohunan.com/private-events/', email: '', cap: 'Private spaces, seated or standing', capMax: null, alcohol: true, price: '$$', tags: ['dinner', 'party', 'cultural'], note: '8 min from Sloan.' },
+  { id: 'littledonkey', name: 'Little Donkey', cat: 'restaurant', area: 'Central Square', address: '505 Massachusetts Ave, Cambridge, MA 02139', phone: '617-945-1008', web: 'https://www.littledonkeycambridge.com/', events: 'https://www.littledonkeycambridge.com/events', email: '', cap: 'Private patio 25 seated; buyout 70 seated / 100 standing', capMax: 100, alcohol: true, price: '$$$', tags: ['dinner', 'party'], note: 'Small plates, good for 10–25.' },
+  { id: 'harvest', name: 'Harvest', cat: 'restaurant', area: 'Harvard Square', address: '44 Brattle St, Cambridge, MA 02138', phone: '617-868-2255', web: 'https://www.harvestcambridge.com/', events: 'https://www.harvestcambridge.com/private-dining-harvest', email: 'info@harvestcambridge.com', cap: 'Fireplace Room 28 seated; Brattle Room 58 seated / 70 reception', capMax: 70, alcohol: true, price: '$$$', tags: ['dinner', 'party'], note: 'Nice pick for an HBS dinner.' },
+  { id: 'viva', name: 'Viva Karaoke & Studios', cat: 'karaoke', area: 'Theatre District, Boston', address: '204 Tremont St, Boston, MA 02116', phone: '617-208-8302', web: 'https://www.vivakaraoke.com', events: 'https://www.vivakaraoke.com/book-now', email: 'info@vivakaraoke.com', cap: '23 private rooms (~9–20 each) + main stage', capMax: 113, alcohol: true, price: 'Hourly room rental', tags: ['karaoke', 'party'], note: 'Room rates were about $75–125/hr in 2024.', check: true },
+  { id: 'flightclub', name: 'Flight Club Darts', cat: 'activity', area: 'Seaport, Boston', address: '60 Seaport Blvd, Suite 215, Boston, MA 02210', phone: '617-855-9888', web: 'https://flightclubdartsusa.com/boston/seaport/venue', events: 'https://www.flightclubdartsusa.com/boston/events', email: '', cap: 'Harbor Room 75–80; main room 200', capMax: 200, alcohol: true, price: '$$', tags: ['games', 'mixer', 'party'], note: 'Groups of 13+ book through events.' },
+  { id: 'puttshack', name: 'Puttshack', cat: 'activity', area: 'Seaport, Boston', address: '58 Pier 4 Blvd, Boston, MA 02210', phone: '', web: 'https://www.puttshack.com/locations/boston', events: 'https://www.puttshack.com/parties/boston/', email: '', cap: 'Events 13–18; buyouts up to 500', capMax: 500, alcohol: true, price: 'From $36/guest', tags: ['games', 'party', 'mixer'], note: 'Mini golf + bar. Online inquiry form.' },
+  { id: 'luckystrike', name: 'Lucky Strike Fenway', cat: 'activity', area: 'Fenway, Boston', address: '145 Ipswich St, Boston, MA 02215', phone: '617-437-0300', web: 'https://www.luckystrikeent.com/location/lucky-strike-boston', events: 'https://www.luckystrikeent.com/en/location/lucky-strike-fenway/parties', email: '', cap: '16 lanes, 8 per lane; packages 10–25 and 26+', capMax: 128, alcohol: true, price: '$$', tags: ['games', 'party'], note: '21+ after 7pm.' },
+  { id: 'kings', name: 'Kings – Back Bay', cat: 'activity', area: 'Back Bay, Boston', address: '50 Dalton St, Boston, MA 02115', phone: '617-266-2695', web: 'https://www.kings-de.com/boston', events: '', email: '', cap: 'Bowling plus a karaoke bar for events', capMax: null, alcohol: true, price: '$$', tags: ['games', 'karaoke', 'party'], note: 'Confirm it’s open before booking.', check: true },
+  { id: 'roxys', name: 'Roxy’s Arcade', cat: 'activity', area: 'Central Square', address: '292 Massachusetts Ave, Cambridge, MA 02139', phone: '617-714-4858', web: 'https://www.roxysgrilledcheese.com/roxys-arcade', events: '', email: '', cap: 'Private daytime buyouts possible', capMax: null, alcohol: true, price: '$', tags: ['games', 'pregame', 'happy_hour'], note: 'Bar arcade behind Roxy’s. Closed Sundays.' },
+  { id: 'saccos', name: 'Sacco’s Bowl Haven', cat: 'activity', area: 'Davis Square, Somerville', address: '45 Day St, Somerville, MA', phone: '', web: 'http://www.afbsaccos.com', events: 'https://party-request.tripleseat.com/venues/SeBeCEM9/', email: '', cap: 'Lanes + dining room for groups', capMax: null, alcohol: true, price: '$', tags: ['games', 'party', 'dinner'], note: 'Candlepin bowling + flatbread pizza.', check: true },
+  { id: 'crg', name: 'Central Rock Gym – Cambridge', cat: 'activity', area: 'Alewife', address: '170 Alewife Brook Pkwy, Cambridge, MA 02138', phone: '617-714-5254', web: 'https://centralrockgym.com/cambridge', events: 'https://centralrockgym.com/host-your-event/', email: '', cap: 'Group events (ask for size)', capMax: null, alcohol: false, price: 'Day pass or group rate', tags: ['workout', 'outing'], note: 'Red Line to Alewife.' },
+  { id: 'mitmuseum', name: 'MIT Museum', cat: 'museum', area: 'Kendall Square', address: '314 Main St, Bldg E28, Cambridge, MA 02142', phone: '', web: 'https://mitmuseum.mit.edu/visit/hours-admission-directions', events: '', email: '', cap: '', capMax: null, alcohol: false, price: 'Free with MIT ID + 1 guest', tags: ['cultural', 'outing'], note: 'Steps from Sloan. Free tours Wednesdays 11am.' },
+  { id: 'mos', name: 'Museum of Science', cat: 'museum', area: 'Science Park', address: '1 Science Park, Boston, MA 02114', phone: '617-723-2500', web: 'https://www.mos.org/', events: 'https://www.mos.org/visit', email: '', cap: '', capMax: null, alcohol: false, price: 'Paid admission', tags: ['cultural', 'outing'], note: 'Exhibit halls daily 9–5.' },
+  { id: 'danehy', name: 'Danehy Park', cat: 'outdoor', area: 'North Cambridge', address: '99 Sherman St, Cambridge, MA 02140', phone: '617-349-6200', web: 'https://www.cambridgema.gov/Departments/HumanServicePrograms/Recreation/DanehyPark', events: 'https://cambridgema.gov/iwantto/obtainadanehyparkbbqpermit', email: '', cap: 'Picnic permits for 30–100 (May–Nov)', capMax: 100, alcohol: false, price: 'Free; permit needed', tags: ['picnic', 'outing', 'workout'], note: 'A Cambridge resident must request the permit.' },
+  { id: 'esplanade', name: 'Charles River Esplanade', cat: 'outdoor', area: 'Back Bay riverfront', address: 'Storrow Dr riverfront, Boston', phone: '617-227-0365', web: 'https://esplanade.org/', events: 'https://esplanade.org/the-esplanade/esplanade-faqs/', email: 'info@esplanade.org', cap: '', capMax: null, alcohol: false, price: 'Free', tags: ['picnic', 'outing', 'workout'], note: 'No alcohol or grilling.', check: true },
+  { id: 'lstreet', name: 'L Street Beach', cat: 'outdoor', area: 'South Boston', address: '1663 Columbia Rd, Boston, MA 02127', phone: '617-635-5104', web: 'https://www.boston.gov/departments/boston-centers-youth-families/bcyf-curley', events: '', email: '', cap: '', capMax: null, alcohol: false, price: 'Free', tags: ['polar_plunge', 'outing'], note: 'Home of the L Street Brownies plunge.' },
+  { id: 'honeypot', name: 'Honey Pot Hill Orchards', cat: 'orchard', area: 'Stow, MA (~40 min)', address: '138 Sudbury Rd, Stow, MA 01775', phone: '978-562-5666', web: 'https://www.honeypothill.com', events: '', email: '', cap: '', capMax: null, alcohol: true, price: 'Pay per bag', tags: ['apple_picking', 'outing'], note: 'Picking 9–5; hard cider tent.' },
+  { id: 'shelburne', name: 'Shelburne Farm', cat: 'orchard', area: 'Stow, MA (~40 min)', address: '106 West Acton Rd, Stow, MA', phone: '978-897-9287', web: 'https://www.shelburnefarm.com/', events: '', email: '', cap: 'Group rates available', capMax: null, alcohol: true, price: 'Card only', tags: ['apple_picking', 'outing'], note: 'Hard Cider Barn on site.' },
+  { id: 'carlson', name: 'Carlson Orchards', cat: 'orchard', area: 'Harvard, MA (~45 min)', address: '115 Oak Hill Rd, Harvard, MA 01451', phone: '800-286-3916', web: 'https://www.carlsonorchards.com/', events: '', email: 'info@carlsonorchards.com', cap: '', capMax: null, alcohol: true, price: '', tags: ['apple_picking', 'outing'], note: 'Cider Barn taproom.' },
+  { id: 'wachusett', name: 'Wachusett Mountain', cat: 'ski', area: 'Princeton, MA (~1 hr)', address: '499 Mountain Rd, Princeton, MA 01541', phone: '978-464-2300', web: 'https://www.wachusett.com/', events: 'https://www.wachusett.com/tickets-passes/group-season-passes/group-trips/', email: '', cap: 'Group trip program', capMax: null, alcohol: true, price: 'Group lift rates', tags: ['ski', 'outing'], note: 'Check opening date for the season.' },
+  { id: 'cac', name: 'MIT Campus Activities Complex (CAC)', cat: 'campus', area: 'MIT campus', address: '77 Massachusetts Ave, Cambridge, MA', phone: '617-253-3913', web: 'https://studentlife.mit.edu/campus-communities/events/host-an-event/', events: 'https://mymazevo.com/main-home', email: 'cacscheduling@mit.edu', cap: 'Bookable rooms for student groups', capMax: null, alcohol: 'rules', price: 'Free or low cost', tags: ['mixer', 'party', 'dinner', 'cultural', 'games'], note: 'Book in Mazevo. Alcohol follows MIT event rules.' },
+  { id: 'sloanspace', name: 'MIT Sloan rooms (Sloan Educational Services)', cat: 'campus', area: 'Sloan E52/E62', address: 'E52-133, MIT Sloan', phone: '', web: 'https://mbapolicyhandbook.mit.edu/mit-sloan-facilities', events: 'https://sloanspace.mit.edu/', email: '', cap: 'Classrooms; 3+ business days notice', capMax: null, alcohol: false, price: 'Free', tags: ['coffee', 'mixer', 'cultural', 'games', 'book_club'], note: 'Only approved signatories can book.' },
+  { id: 'tatte', name: 'Tatte Bakery – Third Street (catering)', cat: 'catering', area: 'Kendall Square', address: '318 Third St, Cambridge, MA 02142', phone: '617-945-1205', web: 'http://tattebakery.com/locations/cambridge-third-st', events: 'https://www.toasttab.com/catering/tatte-boston-catering-kitchen/', email: 'catering@tattebakery.com', cap: '$100 catering minimum', capMax: null, alcohol: false, price: '$$', tags: ['coffee'], note: 'Pastries + coffee for a ~30-person morning.' },
+  { id: 'flour', name: 'Flour Bakery – Central Square (catering)', cat: 'catering', area: 'Central Square', address: '190 Massachusetts Ave, Cambridge, MA 02139', phone: '617-225-2525', web: 'https://www.flourbakery.com/catering', events: 'https://www.flourbakery.com/catering', email: 'catering@flourbakery.com', cap: 'Coffee box ~$37 serves 8–10; 24–48h notice', capMax: null, alcohol: false, price: '$', tags: ['coffee'], note: 'Close to MIT.', check: true },
+  /* Member-hosted spaces offered in the census (no names here; ask in the cohort chat who offered) */
+  { id: 'h-site4', name: 'Site 4 common kitchen / common areas', cat: 'home', area: 'MIT grad housing', address: '', phone: '', web: '', events: '', email: '', cap: '30–40', capMax: 40, alcohol: 'rules', price: 'Free', tags: ['party', 'pregame', 'cultural', 'games', 'dinner'], note: 'Offered by a member in the census. Check building rules.' },
+  { id: 'h-gj', name: 'Graduate Junction common spaces', cat: 'home', area: 'Cambridge', address: '', phone: '', web: '', events: '', email: '', cap: 'Several spaces', capMax: null, alcohol: 'rules', price: 'Free', tags: ['party', 'pregame', 'cultural', 'games'], note: 'Offered by a member in the census.' },
+  { id: 'h-watermark', name: 'Watermark outdoor grilling area', cat: 'home', area: 'Kendall Square', address: '', phone: '', web: '', events: '', email: '', cap: 'Ask the host', capMax: null, alcohol: 'rules', price: 'Free', tags: ['picnic', 'party', 'pregame'], note: 'Offered by a member in the census. Warm months.' },
+  { id: 'h-market', name: 'Market Central roof deck', cat: 'home', area: 'Central Square', address: '', phone: '', web: '', events: '', email: '', cap: 'Ask the host', capMax: null, alcohol: 'rules', price: 'Free', tags: ['party', 'pregame', 'happy_hour'], note: 'Offered by a member in the census.' },
+  { id: 'h-outdoor80', name: 'Member building outdoor common space', cat: 'home', area: 'Cambridge', address: '', phone: '', web: '', events: '', email: '', cap: 'Up to 80; done by 10pm', capMax: 80, alcohol: 'rules', price: 'Free', tags: ['party', 'picnic', 'mixer'], note: 'Needs about 21 days notice. Keep music low.' },
+  { id: 'h-apt', name: 'Member apartment (several offered)', cat: 'home', area: 'Cambridge / Boston', address: '', phone: '', web: '', events: '', email: '', cap: 'Most fit 30–50; one fits ~77', capMax: 50, alcohol: 'rules', price: 'Free', tags: ['party', 'pregame', 'dinner', 'cultural', 'games'], note: '23 members offered to host in the census.' }
+];
+const EVENT_TAGS = { ocean_mix: ['mixer'], hbs_mix: ['mixer', 'happy_hour'], boston_hh: ['happy_hour'], small_dinners: ['dinner'], holiday_party: ['party'], friendsgiving: ['party', 'dinner'], fall_retreat: ['retreat'], spring_retreat: ['retreat'], other_retreat: ['retreat'], slafe: ['coffee'], cultural: ['cultural'], field_trips: ['outing'], apple: ['apple_picking'], polar: ['polar_plunge'], workout: ['workout'], book_club: ['book_club'], game_night: ['games'], murder: ['games', 'party'], karaoke: ['karaoke'], bar_crawl: ['happy_hour'], ski: ['ski'], picnic: ['picnic'], run: ['workout'], house_party: ['party'], halloween: ['party'], term_end: ['happy_hour', 'mixer'], pregame: ['pregame'] };
+function customVenues() { try { return JSON.parse(lsGet('cbc-venues') || '[]'); } catch { return []; } }
+function allVenues() { return [...customVenues(), ...VENUES]; }
+function venueMatches(e) {
+  const tags = EVENT_TAGS[e.tpl] || (e.kind === 'pre' ? ['pregame'] : []);
+  const hc = Number(e.headcount) || 0;
+  return allVenues().map(v => {
+    let s = 0; const why = [];
+    const hit = (v.tags || []).filter(t => tags.includes(t));
+    if (hit.length) { s += 3; why.push('Fits this kind of event'); }
+    if (v.capMax && hc) { if (v.capMax >= hc) { s += 1; why.push(`Fits ${hc}`); } else { s -= 2; why.push(`May be small for ${hc}`); } }
+    if (e.alcohol && v.alcohol === false) { s -= 2; why.push('No alcohol here'); }
+    if (v.custom) s += 0.5;
+    return { v, s, why };
+  }).sort((a, b) => b.s - a.s);
+}
+
 /* ---------- Event details page ---------- */
 const STATUS = [['idea', 'Idea'], ['planning', 'Planning'], ['confirmed', 'Confirmed'], ['done', 'Done']];
 const BOOKING = [['', 'Not started'], ['asked', 'Asked / waiting'], ['booked', 'Booked'], ['na', 'Not needed']];
 const PAYERS = [['slo', 'SLO budget'], ['attendees', 'Attendees'], ['social', 'Social fund']];
+const DSECS = [['overview', 'Overview'], ['location', 'Location'], ['budget', 'Budget'], ['shopping', 'Shopping & to-dos'], ['promo', 'Promo']];
 const nid = () => 'i' + Math.random().toString(36).slice(2, 9);
+const ceil = Math.ceil;
 
 const findEvent = id => { for (const k of Object.keys(app.plans)) { const e = app.plans[k].events.find(x => x.id === id); if (e) return [k, e]; } return [null, null]; };
-const isPlanned = e => !!((e.budget && e.budget.length) || (e.supplies && e.supplies.length) || (e.tasks && e.tasks.length) || e.address || e.startTime || e.contact || (e.notes && e.notes !== DIET_NOTE));
+const isPlanned = e => !!((e.budget && e.budget.length) || (e.supplies && e.supplies.length) || (e.tasks && e.tasks.length) || e.address || e.startTime || e.contact || e.builder || (e.notes && e.notes !== DIET_NOTE));
 const budgetTotals = e => {
   const items = e.budget || [];
   const total = items.reduce((s, b) => s + itemTotal(b), 0);
@@ -901,63 +1019,159 @@ const budgetTotals = e => {
   const hc = Math.max(1, Number(e.headcount) || 1);
   return { total, slo: by('slo'), att: by('attendees'), social: by('social'), pp: total / hc, attPP: by('attendees') / hc };
 };
+function syncCost(e) { if (e.budget && e.budget.length) e.costPP = Math.round(budgetTotals(e).pp); }
 
-/* Suggested budget lines, supplies and to-dos. qty 'hc' = headcount, unit 'pp' = cost per person. Tasks: [text, days before (-) / after (+) the event] */
-const SUGGEST = {
-  holiday_party: { b: [['Cookie dough, frosting & sprinkles', 1, 60], ['Hot cocoa & toppings', 1, 40], ['Plates, cups & napkins', 1, 25], ['Movie snacks', 1, 35]], s: ['Icing bags & cookie cutters', 'Mugs or cups', 'TV or projector + HDMI', 'Speaker', 'White elephant rules ($15 cap)'], t: [['Confirm host home', -21], ['Set the white elephant price cap', -14]] },
-  friendsgiving: { b: [['Turkey or main dish', 1, 80], ['Non-alcoholic drinks', 1, 40], ['Plates, utensils & foil', 1, 30]], s: ['Potluck sign-up sheet', 'Serving utensils', 'Allergen labels for dishes', 'Extra chairs', 'To-go containers'], t: [['Share the potluck sign-up', -14], ['Label dishes for allergens', 0]] },
-  pregame: { b: [['Mixers & snacks', 1, 60], ['Cups & ice', 1, 20]], s: ['Speaker', 'Cups', 'Ice', 'Trash bags'], t: [['Confirm host apartment', -10], ['Plan the group walk or rides to the venue', -1]] },
-  mixer: { b: [['Bar deposit or minimum spend', 1, 300], ['Shared appetizers', 1, 150]], s: ['Name tags & markers', 'CBC sign'], t: [['Reach out to the other group’s social chairs', -21], ['Reserve the space and confirm the minimum spend', -14]] },
-  boston_hh: { b: [['Food & drinks', 'hc', 'pp']], s: ['Blankets or folding chairs', 'CBC sign so people can find us'], t: [['Pick a meeting spot', -7]] },
-  small_dinners: { b: [['Dinner', 'hc', 'pp']], s: ['Sign-up list (cap at 10)'], t: [['Open sign-ups', -14], ['Book the reservation', -10]] },
-  retreat: { b: [['Lodging', 1, 6000], ['Groceries', 1, 800], ['Activities', 'hc', 60]], s: ['Room assignments', 'Carpool or flight list', 'Games & speaker', 'First-aid kit', 'Packing list'], t: [['Collect interest and confirm dates', -60], ['Book lodging and collect deposits', -45], ['Assign rooms and cars', -14], ['Share the packing list', -7]] },
-  slafe: { b: [['Coffee & pastries', 'hc', 'pp']], s: ['Cups & napkins', 'Small sign'], t: [['Place the catering order', -7]] },
-  cultural: { b: [['Food from the featured culture', 'hc', 8], ['Decorations', 1, 30]], s: ['Music playlist', 'Short slides or display from the hosts'], t: [['Recruit members to share their traditions', -21]] },
-  outing: { b: [['Tickets or entry', 'hc', 'pp'], ['Snacks & water', 1, 40]], s: ['Carpool list', 'Water bottles'], t: [['Check hours and book tickets', -14], ['Assign drivers', -3], ['Check the weather', -1]] },
-  polar: { b: [['Hot cocoa & thermoses', 1, 40], ['Hand warmers', 1, 20]], s: ['Towels', 'Blankets', 'Dry clothes bag', 'Water shoes'], t: [['Check tide and weather', -2], ['Arrange rides', -3]] },
-  games: { b: [['Snacks', 1, 80], ['Game kit or printables', 1, 40]], s: ['Board games & cards', 'Character assignments (for murder mystery)'], t: [['Confirm host home', -14]] },
-  party: { b: [['Decorations', 1, 60], ['Snacks & drinks', 'hc', 10]], s: ['Speaker', 'Costume contest prize', 'Trash bags', 'Cups'], t: [['Confirm host home', -21]] },
-  workout: { b: [['Class fee', 'hc', 'pp']], s: ['Water', 'Mats if needed'], t: [['Book the class', -14]] },
-  book_club: { b: [], s: ['Discussion questions'], t: [['Pick the book', -30]] },
-  generic: { b: [['Food & drinks', 'hc', 'pp']], s: ['Cups, plates & napkins', 'Speaker'], t: [['Confirm the venue', -14]] }
+/* ---- Budget builder ---- */
+// mode: 'pp' = per person, 'flat' = one amount. opts: choices with their own default cost.
+const BB = [
+  { k: 'food', label: 'Food', mode: 'pp', opts: [['snacks', 'Snacks', 5], ['bites', 'Appetizers / light bites', 12], ['meal', 'Full meal or catering', 25], ['potluck', 'Potluck (we buy the staples)', 3]] },
+  { k: 'soft', label: 'Non-alcoholic drinks', mode: 'pp', cost: 2 },
+  { k: 'hot', label: 'Coffee, tea or cocoa', mode: 'pp', cost: 3 },
+  { k: 'alcohol', label: 'Alcohol', mode: 'pp', alc: true, opts: [['beerwine', 'Beer, seltzer & wine', 10], ['bar', 'Cocktails / full bar', 18], ['byob', 'BYOB', 0]] },
+  { k: 'venue', label: 'Venue fee or deposit (a minimum spend is usually covered by food & drinks)', mode: 'flat', cost: 0 },
+  { k: 'activity', label: 'Tickets or activity', mode: 'pp', cost: 15 },
+  { k: 'transport', label: 'Transportation (rental, gas, rides)', mode: 'flat', cost: 0 },
+  { k: 'paper', label: 'Cups, plates, napkins & ice', mode: 'pp', cost: 1.5 },
+  { k: 'decor', label: 'Decorations', mode: 'flat', cost: 40 },
+  { k: 'prizes', label: 'Prizes or gifts', mode: 'flat', cost: 30 },
+  { k: 'other', label: 'Other', mode: 'flat', cost: 0 }
+];
+const BB_DEFAULT = {
+  holiday_party: { food: 'snacks', soft: 1, hot: 1, paper: 1, decor: 1 }, friendsgiving: { food: 'potluck', soft: 1, paper: 1, decor: 1 },
+  pregame: { food: 'snacks', soft: 1, alcohol: 'beerwine', paper: 1 }, mixer: { food: 'bites', alcohol: 'beerwine' },
+  boston_hh: { food: 'snacks', alcohol: 'beerwine' }, small_dinners: { food: 'meal' }, retreat: { food: 'meal', soft: 1, alcohol: 'beerwine', venue: 1, transport: 1, activity: 1 },
+  slafe: { food: 'snacks', hot: 1, paper: 1 }, cultural: { food: 'bites', soft: 1, paper: 1, decor: 1 }, outing: { activity: 1, food: 'snacks', transport: 1 },
+  polar: { hot: 1, food: 'snacks' }, games: { food: 'snacks', soft: 1, paper: 1, prizes: 1 }, party: { food: 'snacks', soft: 1, alcohol: 'beerwine', paper: 1, decor: 1 },
+  workout: { activity: 1 }, book_club: { food: 'snacks', hot: 1 }, generic: { food: 'snacks', soft: 1, paper: 1 }
+};
+const suggestKey = e => SUGGEST_FOR[e.tpl] || (e.kind === 'pre' ? 'pregame' : 'generic');
+function initBuilder(e) {
+  if (e.builder) return e.builder;
+  const d = { ...BB_DEFAULT[suggestKey(e)] };
+  if (!e.alcohol) delete d.alcohol; else if (!d.alcohol) d.alcohol = 'beerwine';
+  const rows = {};
+  BB.forEach(c => {
+    const on = !!d[c.k];
+    const opt = c.opts ? (typeof d[c.k] === 'string' ? d[c.k] : c.opts[0][0]) : null;
+    let cost = c.opts ? c.opts.find(o => o[0] === opt)[2] : c.cost;
+    if (c.k === 'activity' && e.costPP && suggestKey(e) !== 'retreat') cost = e.costPP;
+    if (c.k === 'venue' && suggestKey(e) === 'retreat') cost = 6000;
+    rows[c.k] = { on, opt, cost };
+  });
+  return { rows, buffer: 10 };
+}
+function builderCalc(e, p) {
+  const b = e.builder; const hc = Math.max(1, Number(e.headcount) || 1);
+  const lines = BB.filter(c => b.rows[c.k]?.on).map(c => {
+    const r = b.rows[c.k]; const amt = c.mode === 'pp' ? r.cost * hc : r.cost;
+    const optLabel = c.opts ? c.opts.find(o => o[0] === r.opt)?.[1] : '';
+    return { c, r, amt, label: c.opts ? `${c.label}: ${optLabel}` : c.label };
+  });
+  const sum = lines.reduce((s, l) => s + l.amt, 0);
+  const total = sum * (1 + (b.buffer || 0) / 100);
+  const fu = funding(e).f;
+  const usedElsewhere = p.events.filter(x => x.id !== e.id).reduce((s, x) => s + sloCost(x), 0);
+  const sloLeft = Math.max(0, p.sloBudget - usedElsewhere);
+  const k = 1 + (b.buffer || 0) / 100;
+  let slo = 0, social = 0, att = 0;
+  lines.forEach(l => {
+    const a = l.amt * k;
+    if (l.c.alc) { if (e.payer === 'social') social += a; else att += a; }
+    else if (e.payer === 'slo' && fu === 'sg') slo += a;
+    else if (e.payer === 'social') social += a;
+    else att += a;
+  });
+  let over = 0; if (slo > sloLeft) { over = slo - sloLeft; att += over; slo = sloLeft; }
+  const raw = att / hc;
+  const charge = raw <= 0 ? 0 : raw <= 10 ? ceil(raw) : ceil(raw / 5) * 5;
+  const retreat = suggestKey(e) === 'retreat';
+  const willing = retreat
+    ? (charge <= 500 ? 100 : charge <= 750 ? 68 : charge <= 1000 ? 34 : charge <= 1250 ? 20 : 14)
+    : (charge <= 15 ? 100 : charge <= 20 ? 90 : charge <= 25 ? 56 : 42);
+  return { lines, sum, total, slo, social, att, over, sloLeft, charge, willing, retreat, hc };
+}
+function builderToBudget(e) {
+  const hc = Math.max(1, Number(e.headcount) || 1); const fu = funding(e).f;
+  e.budget = BB.filter(c => e.builder.rows[c.k]?.on).map(c => {
+    const r = e.builder.rows[c.k]; const optLabel = c.opts ? c.opts.find(o => o[0] === r.opt)?.[1] : '';
+    const paidBy = c.alc ? (e.payer === 'social' ? 'social' : 'attendees') : (e.payer === 'slo' && fu === 'sg') ? 'slo' : e.payer === 'social' ? 'social' : 'attendees';
+    return { id: nid(), item: c.opts ? optLabel : c.label, qty: c.mode === 'pp' ? hc : 1, unit: r.cost, paidBy };
+  }).filter(x => x.unit > 0);
+  const buf = e.builder.buffer || 0;
+  if (buf) { const t = e.budget.reduce((s, x) => s + itemTotal(x), 0); if (t) e.budget.push({ id: nid(), item: `Buffer (${buf}%)`, qty: 1, unit: Math.round(t * buf / 100), paidBy: e.budget.some(x => x.paidBy === 'slo') ? 'slo' : 'attendees' }); }
+  syncCost(e);
+}
+function shoppingFromBuilder(e) {
+  const r = e.builder.rows; const hc = Math.max(1, Number(e.headcount) || 1); const out = [];
+  const add = (item, qty) => out.push([item, String(qty)]);
+  if (r.food?.on) {
+    if (r.food.opt === 'snacks') { add('Chips, pretzels or popcorn (bags)', ceil(hc / 6)); add('Dips or salsa', ceil(hc / 12)); add('Fruit or veggie tray', ceil(hc / 20)); }
+    if (r.food.opt === 'bites') add('Appetizer platters (each serves ~10)', ceil(hc / 10));
+    if (r.food.opt === 'meal') add(`Catering or dinner order for ${hc}`, 1);
+    if (r.food.opt === 'potluck') { add('Main dish or protein', ceil(hc / 15)); add('Potluck sign-up sheet', 1); }
+    add('Vegetarian options (about 1 in 12 people)', `for ~${ceil(hc * 5 / 60)}`);
+    add('Allergen labels (shellfish, tree nuts, gluten, halal)', 1);
+  }
+  if (r.soft?.on) { add('Soda or seltzer (cans)', hc * 2); add('Water bottles', hc); }
+  if (r.hot?.on) add('Coffee or cocoa boxes (each serves ~10)', ceil(hc / 10));
+  if (r.alcohol?.on && r.alcohol.opt === 'beerwine') { add('Beer or hard seltzer (cans)', hc * 2); add('Wine (bottles)', ceil(hc / 5)); }
+  if (r.alcohol?.on && r.alcohol.opt === 'bar') { add('Liquor (750 ml bottles)', ceil(hc / 12)); add('Mixers (2L bottles)', ceil(hc / 6)); add('Limes & garnish', 1); }
+  if (r.alcohol?.on && r.alcohol.opt === 'byob') add('BYOB reminder in the invite', 1);
+  if (r.soft?.on || r.alcohol?.on) add('Ice (bags)', ceil(hc / 8));
+  if (r.paper?.on) { add('Cups', hc * 2); add('Plates', ceil(hc * 1.5)); add('Napkins', hc * 3); if (r.food?.opt === 'meal' || r.food?.opt === 'potluck') add('Forks & knives', hc); add('Trash bags', 3); }
+  if (r.decor?.on) add('Decorations', 1);
+  if (r.prizes?.on) add('Prizes', 2);
+  e.supplies = e.supplies || [];
+  const have = new Set(e.supplies.map(s => s.item));
+  let n = 0;
+  out.forEach(([item, qty]) => { if (!have.has(item)) { e.supplies.push({ id: nid(), item, qty, owner: '', done: false, shop: true }); n++; } });
+  return n;
+}
+
+/* ---- Suggested to-dos ---- */
+const TASKS = {
+  holiday_party: [['Confirm host home', -21], ['Set the white elephant price cap', -14]], friendsgiving: [['Share the potluck sign-up', -14], ['Label dishes for allergens', 0]],
+  pregame: [['Confirm host apartment', -10], ['Plan the group walk or rides to the venue', -1]], mixer: [['Reach out to the other group’s social chairs', -21], ['Reserve the space and confirm the minimum spend', -14]],
+  boston_hh: [['Pick a meeting spot', -7]], small_dinners: [['Open sign-ups', -14], ['Book the reservation', -10]],
+  retreat: [['Collect interest and confirm dates', -60], ['Book lodging and collect deposits', -45], ['Assign rooms and cars', -14], ['Share the packing list', -7]],
+  slafe: [['Place the catering order', -7]], cultural: [['Recruit members to share their traditions', -21]], outing: [['Check hours and book tickets', -14], ['Assign drivers', -3], ['Check the weather', -1]],
+  polar: [['Check tide and weather', -2], ['Arrange rides', -3]], games: [['Confirm host home', -14]], party: [['Confirm host home', -21]], workout: [['Book the class', -14]], book_club: [['Pick the book', -30]], generic: [['Confirm the venue', -14]]
 };
 const SUGGEST_FOR = { holiday_party: 'holiday_party', friendsgiving: 'friendsgiving', pregame: 'pregame', ocean_mix: 'mixer', hbs_mix: 'mixer', term_end: 'mixer', karaoke: 'mixer', bar_crawl: 'mixer', boston_hh: 'boston_hh', small_dinners: 'small_dinners', fall_retreat: 'retreat', spring_retreat: 'retreat', other_retreat: 'retreat', slafe: 'slafe', cultural: 'cultural', field_trips: 'outing', apple: 'outing', ski: 'outing', picnic: 'outing', run: 'outing', polar: 'polar', game_night: 'games', murder: 'games', halloween: 'party', house_party: 'party', workout: 'workout', book_club: 'book_club' };
-
-function applySuggestions(e) {
-  const key = SUGGEST_FOR[e.tpl] || (e.kind === 'pre' ? 'pregame' : 'generic');
-  const sg = SUGGEST[key]; const hc = Number(e.headcount) || 0; const f = funding(e).f;
-  const paidBy = e.payer === 'slo' ? 'slo' : e.payer === 'social' ? 'social' : 'attendees';
-  e.budget = e.budget || []; e.supplies = e.supplies || []; e.tasks = e.tasks || [];
-  if (!e.budget.length) e.budget = sg.b.map(([item, q, u]) => ({ id: nid(), item, qty: q === 'hc' ? hc : q, unit: u === 'pp' ? (Number(e.costPP) || 0) : u, paidBy: e.alcohol && /drink|bar|mixer|cups & ice/i.test(item) ? 'attendees' : paidBy }));
-  const haveS = new Set(e.supplies.map(x => x.item));
-  sg.s.forEach(item => { if (!haveS.has(item)) e.supplies.push({ id: nid(), item, qty: '', owner: '', done: false }); });
-  const base = [...sg.t];
+function addTasks(e) {
+  const f = funding(e).f; e.tasks = e.tasks || [];
+  const base = [...(TASKS[suggestKey(e)] || TASKS.generic)];
   if (f === 'sg') base.push(['Post on Sloan Groups and request SLO funds (check the SLO deadline)', -21], ['Buy supplies and keep every receipt', -3], ['Submit receipts for reimbursement', 3]);
   if (f === 'partiful') base.push(['Create the Partiful invite', -14], ['Collect payment or deposits (Venmo)', -10]);
   base.push(['Post the WhatsApp promo', -10], ['Send a WhatsApp reminder', -1], ['Share photos and a thank-you', 1]);
-  const haveT = new Set(e.tasks.map(x => x.text));
-  base.forEach(([text, d]) => { if (!haveT.has(text)) e.tasks.push({ id: nid(), text, owner: '', due: addDays(e.date, d), done: false }); });
+  const have = new Set(e.tasks.map(x => x.text));
+  base.forEach(([text, d]) => { if (!have.has(text)) e.tasks.push({ id: nid(), text, owner: '', due: addDays(e.date, d), done: false }); });
   e.tasks.sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
-  if (!e.status || e.status === 'idea') e.status = 'planning';
-  syncCost(e);
 }
-function syncCost(e) { if (e.budget && e.budget.length) e.costPP = Math.round(budgetTotals(e).pp); }
+function applySuggestions(e) {
+  e.builder = initBuilder(e);
+  if (!(e.budget && e.budget.length)) builderToBudget(e);
+  shoppingFromBuilder(e); addTasks(e);
+  if (!e.status || e.status === 'idea') e.status = 'planning';
+}
+
+/* ---- Rendering ---- */
+const opt = (opts, v) => opts.map(([val, l]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''}>${l}</option>`).join('');
+const pct = n => `${Math.round(n)}%`;
 
 function viewDetails(e, semId) {
   const p = app.plans[semId]; const fu = funding(e); const w = warnings(p, e);
   const money_ = e.kind === 'event' || e.kind === 'pre';
-  const planned = isPlanned(e) || app.startedBlank === e.id;
-  const bt = budgetTotals(e);
-  const sel = (f, opts, v) => opts.map(([val, l]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''}>${l}</option>`).join('');
-  const back = `<button class="btn small" data-act="back">← Back to ${app.tab === 'list' ? 'budget & promos' : 'calendar'}</button>`;
+  const sec = money_ ? (app.dsec || 'overview') : 'overview';
   const head = `<div class="d-head">
-    <div class="row" style="justify-content:space-between">${back}<span class="row">${money_ ? platBadge(fu.f) : ''}<button class="btn small danger" data-act="delDetail">Delete event</button></span></div>
-    <span class="eyebrow">${esc(p.label)} · ${fmt(e.date)}${e.end ? ' to ' + fmt(e.end) : ''}</span>
+    <div class="row" style="justify-content:space-between"><button class="btn small" data-act="back">← Back to ${app.tab === 'list' ? 'budget & promos' : 'calendar'}</button>
+      <span class="row">${money_ ? platBadge(fu.f) : ''}<a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">Open in new tab ↗</a><button class="btn small danger" data-act="delDetail">Delete event</button></span></div>
+    <span class="eyebrow">${esc(p.label)} · ${fmt(e.date)}${e.end ? ' to ' + fmt(e.end) : ''}${e.startTime ? ' · ' + esc(e.startTime) : ''}</span>
     <input class="d-title" type="text" aria-label="Event name" data-d="title" value="${esc(e.title)}" placeholder="Name this event">
-    ${money_ ? `<div class="seg" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-d="status" data-v="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
+    ${money_ ? `<div class="seg" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-d="status" data-v="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>
+    <nav class="dtabs" role="tablist">${DSECS.map(([k, l]) => `<button role="tab" data-dsec="${k}" aria-selected="${sec === k}">${l}${k === 'shopping' && (e.tasks || []).some(t => !t.done) ? ` <span class="cnt">${(e.tasks || []).filter(t => !t.done).length}</span>` : ''}</button>`).join('')}</nav>` : ''}
   </div>`;
-
-  if (e.kind === 'themed' || e.kind === 'sloan') {
+  if (!money_) {
     return `${head}<section class="panel">
       <div class="row">${e.kind === 'themed' ? `<label class="field">Theme<input type="text" data-d="theme" value="${esc(e.theme || '')}"></label>` : ''}
         <label class="field">Date<input type="date" data-d="date" value="${e.date}"></label></div>
@@ -965,31 +1179,154 @@ function viewDetails(e, semId) {
       ${e.kind === 'sloan' && !p.events.some(x => x.kind === 'pre' && x.anchor === e.title) ? `<div><button class="btn" data-act="addPregame">Add a CBC pregame for this</button></div>` : ''}
     </section>`;
   }
+  const warn = w.length ? `<div class="row">${w.map(x => `<span class="warnchip">${esc(x)}</span>`).join('')}</div>` : '';
+  const body = { overview: secOverview, location: secLocation, budget: secBudget, shopping: secShopping, promo: secPromo }[sec](e, p, fu);
+  return head + warn + body;
+}
 
+function secOverview(e, p, fu) {
+  const planned = isPlanned(e) || app.startedBlank === e.id;
+  const bt = budgetTotals(e);
+  const open = (e.tasks || []).filter(t => !t.done); const shop = e.supplies || [];
   const start = !planned ? `<section class="panel start">
       <h2>This event doesn’t have a plan yet</h2>
       <p class="muted" style="margin:0">Think it through here. Everything saves as you type.</p>
       <ul class="plain qlist">
-        <li><b>Location:</b> Whose home or which venue? Does it fit ${e.headcount || 'everyone'}? Who do we contact to book it?</li>
-        <li><b>Budget:</b> What will it cost in total, and who pays: the SLO budget, attendees, or the social fund?</li>
-        <li><b>Supplies:</b> What do we need to buy or borrow, and who’s bringing it?</li>
-        <li><b>People:</b> Who owns each to-do? Any dietary needs or rides to arrange?</li>
+        <li><b>Location:</b> whose home or which venue? Does it fit ${e.headcount || 'everyone'}? Who do we contact to book it?</li>
+        <li><b>Budget:</b> food, drinks, alcohol, venue fees? Who pays: the SLO budget, attendees, or the social fund?</li>
+        <li><b>Shopping:</b> what do we need to buy or borrow, and who’s bringing it?</li>
+        <li><b>People:</b> who owns each to-do? Any dietary needs or rides to arrange?</li>
       </ul>
       <div class="row"><button class="btn primary" data-act="suggest">Start with suggestions</button><button class="btn" data-act="blank">Start from scratch</button></div>
     </section>` : '';
+  const card = (sec, title, body) => `<button class="sumcard" data-dsec="${sec}"><span class="eyebrow">${title}</span>${body}</button>`;
+  return `${start}
+  <div class="sumcards">
+    ${card('location', 'Location', e.venue ? `<b>${esc(e.venue)}</b><span class="muted">${esc(BOOKING.find(b => b[0] === (e.booking || ''))[1])}</span>` : '<b class="muted">Not picked</b><span class="muted">Find a venue →</span>')}
+    ${card('budget', 'Budget', (e.budget || []).length ? `<b class="num">${money(bt.total)}</b><span class="muted">${e.chargePP != null ? (e.chargePP ? `Charge $${e.chargePP} per person` : 'Free to attend') : `${money(bt.pp)} per person`}</span>` : '<b class="muted">Not built</b><span class="muted">Build a budget →</span>')}
+    ${card('shopping', 'Shopping', shop.length ? `<b class="num">${shop.filter(s => s.done).length} of ${shop.length}</b><span class="muted">items sorted</span>` : '<b class="muted">No list</b><span class="muted">Start one →</span>')}
+    ${card('shopping', 'To-dos', (e.tasks || []).length ? `<b class="num">${open.length} open</b><span class="muted">${open[0] ? `Next: ${esc(open[0].text)}` : 'All done'}</span>` : '<b class="muted">None yet</b><span class="muted">Add to-dos →</span>')}
+  </div>
+  <div class="d-grid">
+    <section class="panel"><h3>When & who</h3>
+      <div class="row"><label class="field">Date<input type="date" data-d="date" value="${e.date}"></label><label class="field">Ends (multi-day)<input type="date" data-d="end" value="${e.end || ''}"></label></div>
+      <div class="row"><label class="field">Start time<input type="time" data-d="startTime" value="${e.startTime || ''}"></label><label class="field">End time<input type="time" data-d="endTime" value="${e.endTime || ''}"></label><label class="field">Expected RSVPs<input type="number" min="0" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
+      <div class="row"><label class="field">Type<select data-d="kind">${opt([['event', 'Event'], ['pre', 'Pre-event'], ['themed', 'Themed Thursday'], ['sloan', 'Sloan-wide event']], e.kind)}</select></label>
+        <div class="field">Serve alcohol?<span class="seg"><button type="button" data-d="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-d="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div></div>
+      <div class="row"><label class="field">Who pays?<select data-d="payer">${opt([['slo', 'CBC’s SLO budget'], ['attendees', 'Attendees pay'], ['social', 'Opt-in social fund']], e.payer)}</select></label>
+        <label class="field">Platform<select data-d="fundingOverride">${opt([['', 'Decide for me'], ['partiful', 'Partiful'], ['sg', 'Sloan Groups']], e.fundingOverride || '')}</select></label></div>
+      <div class="verdict">${platBadge(fu.f)}<span>${esc(fu.why)}</span></div>
+    </section>
+    <section class="panel"><h3>Notes & open questions</h3>
+      <textarea rows="9" data-d="notes" aria-label="Notes" placeholder="Ideas, vendor quotes, decisions still to make">${esc(e.notes || '')}</textarea>
+      ${TPL[e.tpl]?.food && !(e.notes || '').includes('vegetarian') ? `<p class="muted hint">${esc(DIET_NOTE)}</p>` : ''}
+    </section>
+  </div>`;
+}
 
-  const budgetRows = (e.budget || []).map((b, i) => `<div class="li budget-li">
-      <input type="text" aria-label="Item" data-list="budget" data-i="${i}" data-f="item" value="${esc(b.item)}" placeholder="Item">
-      <input type="number" min="0" aria-label="Quantity" data-list="budget" data-i="${i}" data-f="qty" value="${b.qty}">
-      <input type="number" min="0" step="0.01" aria-label="Unit cost" data-list="budget" data-i="${i}" data-f="unit" value="${b.unit}">
-      <span class="num r">${money(itemTotal(b))}</span>
-      <select aria-label="Paid by" data-list="budget" data-i="${i}" data-f="paidBy">${sel('', PAYERS, b.paidBy)}</select>
-      <button class="btn ghost small x" data-act="delItem" data-list="budget" data-i="${i}" aria-label="Remove ${esc(b.item)}">✕</button></div>`).join('');
+function secLocation(e) {
+  const hc = Number(e.headcount) || 0;
+  const filt = app.vfilter || 'match';
+  const q = (app.vq || '').toLowerCase();
+  let list = venueMatches(e);
+  if (filt !== 'match') list = list.filter(x => x.v.cat === filt);
+  if (q) list = list.filter(x => (x.v.name + ' ' + x.v.area + ' ' + (x.v.tags || []).join(' ')).toLowerCase().includes(q));
+  if (filt === 'match' && !q) list = list.filter(x => x.s > 0).slice(0, 9);
+  const cats = Object.entries(VENUE_CATS).filter(([k]) => allVenues().some(v => v.cat === k));
+  const vcard = ({ v, why }) => `<article class="vcard ${e.venueId === v.id ? 'chosen' : ''}">
+    <div class="vtop"><div style="min-width:0"><h4>${esc(v.name)}</h4><span class="muted">${esc(VENUE_CATS[v.cat] || v.cat)} · ${esc(v.area || '')}</span></div>
+      ${e.venueId === v.id ? '<span class="pill help">Chosen</span>' : `<button class="btn small primary" data-usevenue="${v.id}">Use this</button>`}</div>
+    ${v.cap ? `<div class="vline"><span class="vk">Space</span>${esc(v.cap)}</div>` : ''}
+    ${v.price ? `<div class="vline"><span class="vk">Price</span>${esc(v.price)}</div>` : ''}
+    <div class="vline"><span class="vk">Contact</span><span class="vcontact">${v.email ? `<span class="sel">${esc(v.email)}</span>` : ''}${v.phone ? `<span class="sel">${esc(v.phone)}</span>` : ''}${v.events ? `<a href="${esc(v.events)}" target="_blank" rel="noopener">Events page ↗</a>` : ''}${v.web && v.web !== v.events ? `<a href="${esc(v.web)}" target="_blank" rel="noopener">Website ↗</a>` : ''}${!v.email && !v.phone && !v.events && !v.web ? '<span class="muted">Ask in the cohort chat who offered</span>' : ''}</span></div>
+    <p class="muted vnote">${esc(v.note || '')}</p>
+    <div class="row" style="gap:6px">${why.map(x => `<span class="pill ${/small|No alcohol/.test(x) ? 'warnpill' : 'wi'}">${esc(x)}</span>`).join('')}${v.alcohol === false ? '<span class="pill wi">No alcohol</span>' : ''}${v.check ? '<span class="pill warnpill">Confirm details</span>' : ''}${v.custom ? '<span class="pill rec">Added by committee</span>' : ''}</div>
+  </article>`;
+  return `<div class="d-grid loc-grid">
+    <section class="panel"><h3>Chosen location</h3>
+      <div class="row"><label class="field">Venue<input type="text" data-d="venue" value="${esc(e.venue || '')}" placeholder="Pick from the list or type one"></label><label class="field" style="flex:0 1 110px">Capacity<input type="number" min="0" data-d="capacity" value="${e.capacity ?? ''}"></label></div>
+      <label class="field">Address<input type="text" data-d="address" value="${esc(e.address || '')}"></label>
+      <label class="field">Booking contact<input type="text" data-d="contact" value="${esc(e.contact || '')}" placeholder="Name, email or phone"></label>
+      <div class="row"><label class="field">Booking<select data-d="booking">${opt(BOOKING, e.booking || '')}</select></label><label class="field">Booking link<input type="text" data-d="venueUrl" value="${esc(e.venueUrl || '')}" placeholder="https://"></label></div>
+      ${e.venueUrl ? `<a href="${esc(e.venueUrl)}" target="_blank" rel="noopener" class="hint">Open booking page ↗</a>` : ''}
+      ${e.capacity && hc > e.capacity ? `<span class="warnchip">${hc} RSVPs is over the capacity of ${e.capacity}.</span>` : ''}
+      <p class="muted hint">From the census: 23 members offered to host. 12 have cars (about 52 seats) and 28 more would drive a rental.</p>
+      ${e.venue && !e.venueId ? `<div><button class="btn small" data-act="saveVenue">Save this venue to the list</button></div>` : ''}
+    </section>
+    <section class="panel vfinder"><div class="panel-head"><h3>Find a venue</h3><span class="muted num">${list.length} shown</span></div>
+      <div class="row"><input type="text" id="vq" aria-label="Search venues" placeholder="Search name, area or vibe" value="${esc(app.vq || '')}"></div>
+      <div class="fchips" role="group" aria-label="Venue type"><button data-vfilter="match" aria-pressed="${filt === 'match'}">Best matches</button>${cats.map(([k, l]) => `<button data-vfilter="${k}" aria-pressed="${filt === k}">${l}</button>`).join('')}</div>
+      <div class="vlist">${list.map(vcard).join('') || '<p class="muted">No venues match. Try another type or add one below.</p>'}</div>
+      <details class="addvenue" ${app.addVenueOpen ? 'open' : ''}><summary>Add a venue to the list</summary>
+        <div class="qs" style="margin-top:10px">
+          <label class="field wide">Name<input type="text" id="nv-name"></label>
+          <label class="field">Type<select id="nv-cat">${opt(Object.entries(VENUE_CATS), 'bar')}</select></label>
+          <label class="field">Area<input type="text" id="nv-area" placeholder="Kendall, Central…"></label>
+          <label class="field wide">Address<input type="text" id="nv-address"></label>
+          <label class="field">Events email or phone<input type="text" id="nv-contact"></label>
+          <label class="field">Website or booking link<input type="text" id="nv-web" placeholder="https://"></label>
+          <label class="field">Capacity (people)<input type="number" min="0" id="nv-cap"></label>
+          <label class="field">Alcohol?<select id="nv-alc"><option value="true">Yes</option><option value="false">No</option></select></label>
+          <label class="field wide">Notes<input type="text" id="nv-note" placeholder="Minimum spend, who we talked to, vibe"></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button class="btn small primary" data-act="addVenue">Add to list</button></div>
+      </details>
+    </section>
+  </div>`;
+}
+
+function secBudget(e, p, fu) {
+  if (!e.builder) e.builder = initBuilder(e);
+  const c = builderCalc(e, p); const b = e.builder; const bt = budgetTotals(e);
+  const rows = BB.map(cc => {
+    const r = b.rows[cc.k] || (b.rows[cc.k] = { on: false, opt: cc.opts ? cc.opts[0][0] : null, cost: cc.opts ? cc.opts[0][2] : cc.cost });
+    const amt = cc.mode === 'pp' ? r.cost * c.hc : r.cost;
+    return `<div class="bb-row ${r.on ? 'on' : ''}">
+      <label class="check"><input type="checkbox" data-bb="${cc.k}" data-f="on" ${r.on ? 'checked' : ''}> ${esc(cc.label)}${cc.alc ? ' <span class="pill wi">never SLO</span>' : ''}</label>
+      ${cc.opts ? `<select aria-label="${esc(cc.label)} type" data-bb="${cc.k}" data-f="opt" ${r.on ? '' : 'disabled'}>${opt(cc.opts.map(o => [o[0], o[1]]), r.opt)}</select>` : '<span></span>'}
+      <label class="bb-cost"><span class="muted">$</span><input type="number" min="0" step="0.5" aria-label="${esc(cc.label)} cost" data-bb="${cc.k}" data-f="cost" value="${r.cost}" ${r.on ? '' : 'disabled'}><span class="muted">${cc.mode === 'pp' ? '/person' : 'total'}</span></label>
+      <span class="num r ${r.on ? '' : 'muted'}">${r.on ? money(amt) : '—'}</span></div>`;
+  }).join('');
+  const lines = (e.budget || []).map((x, i) => `<div class="li budget-li">
+      <input type="text" aria-label="Item" data-list="budget" data-i="${i}" data-f="item" value="${esc(x.item)}" placeholder="Item">
+      <input type="number" min="0" aria-label="Quantity" data-list="budget" data-i="${i}" data-f="qty" value="${x.qty}">
+      <input type="number" min="0" step="0.01" aria-label="Unit cost" data-list="budget" data-i="${i}" data-f="unit" value="${x.unit}">
+      <span class="num r">${money(itemTotal(x))}</span>
+      <select aria-label="Paid by" data-list="budget" data-i="${i}" data-f="paidBy">${opt(PAYERS, x.paidBy)}</select>
+      <button class="btn ghost small x" data-act="delItem" data-list="budget" data-i="${i}" aria-label="Remove ${esc(x.item)}">✕</button></div>`).join('');
+  return `<div class="d-grid">
+    <section class="panel"><div class="panel-head"><h3>1. What will this event need?</h3><span class="muted">${c.hc} expected RSVPs</span></div>
+      <p class="muted hint">Tick what you want, pick the style, and adjust the cost. Defaults are typical Cambridge prices; change them once you have real quotes.</p>
+      <div class="bb">${rows}</div>
+      <div class="row"><label class="field" style="flex:0 1 200px">Buffer for surprises<select data-bbset="buffer">${opt([['0', 'None'], ['5', '5%'], ['10', '10%'], ['15', '15%'], ['20', '20%']], String(b.buffer ?? 10))}</select></label>
+        <label class="field" style="flex:0 1 160px">Expected RSVPs<input type="number" min="1" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
+    </section>
+    <section class="panel est"><h3>2. Estimate & what to charge</h3>
+      <div class="est-total"><span class="muted">Estimated total${b.buffer ? ` incl. ${b.buffer}% buffer` : ''}</span><b class="num">${money(c.total)}</b></div>
+      <div class="split">
+        <div><span class="muted">SLO budget</span><b class="num">${money(c.slo)}</b></div>
+        <div><span class="muted">Attendees</span><b class="num">${money(c.att)}</b></div>
+        ${c.social ? `<div><span class="muted">Social fund</span><b class="num">${money(c.social)}</b></div>` : ''}
+      </div>
+      <div class="charge"><span class="eyebrow">Recommended charge</span><b class="num">${c.charge ? `$${c.charge}` : 'Free'}</b><span>${c.charge ? `per person, rounded up from ${money(c.att / c.hc)}` : fu.f === 'sg' ? 'SLO covers it' : 'nothing for attendees to pay'}</span></div>
+      ${c.charge ? `<p class="hint"><b>${c.willing}%</b> of the cohort said they’d pay this for ${c.retreat ? 'a retreat' : 'an evening event'}.${c.willing < 60 ? ' Consider trimming extras or asking the social fund to chip in.' : ''}</p>` : ''}
+      ${c.over ? `<p class="hint warnchip">Only ${money(c.sloLeft)} of SLO money is left this semester, so ${money(c.over)} moved to attendees.</p>` : fu.f === 'sg' ? `<p class="hint muted">${money(c.sloLeft)} of SLO money left this semester before this event.</p>` : ''}
+      ${b.rows.alcohol?.on ? '<p class="hint muted">Alcohol is always paid by attendees or the social fund, never SLO.</p>' : ''}
+      <div class="row"><button class="btn primary" data-act="useBudget">${(e.budget || []).length ? 'Replace budget lines' : 'Use as budget'}</button><button class="btn" data-act="makeShopping">Start shopping list</button>${c.charge || e.chargePP != null ? `<button class="btn" data-act="setCharge" data-v="${c.charge}">${e.chargePP === c.charge ? 'Charge saved ✓' : `Use $${c.charge} in the promo`}</button>` : ''}</div>
+    </section>
+  </div>
+  <section class="panel"><div class="panel-head"><h3>3. Budget lines</h3><span class="muted num">${(e.budget || []).length ? `${money(bt.total)} total · SLO ${money(bt.slo)} · Attendees ${money(bt.att)}${bt.social ? ` · Social fund ${money(bt.social)}` : ''}` : 'Nothing yet'}</span></div>
+    ${(e.budget || []).length ? `<div class="li budget-li li-head"><span>Item</span><span>Qty</span><span>Unit $</span><span class="r">Total</span><span>Paid by</span><span></span></div>${lines}` : '<p class="muted" style="margin:0">Click “Use as budget” above, or add lines yourself.</p>'}
+    <div><button class="btn small" data-act="addItem" data-list="budget">Add a line</button></div>
+  </section>`;
+}
+
+function secShopping(e) {
   const supplyRows = (e.supplies || []).map((s, i) => `<div class="li supply-li ${s.done ? 'done' : ''}">
       <input type="checkbox" aria-label="Got it" data-list="supplies" data-i="${i}" data-f="done" ${s.done ? 'checked' : ''}>
-      <input type="text" aria-label="Supply" data-list="supplies" data-i="${i}" data-f="item" value="${esc(s.item)}" placeholder="Supply">
+      <input type="text" aria-label="Item" data-list="supplies" data-i="${i}" data-f="item" value="${esc(s.item)}" placeholder="Item">
       <input type="text" aria-label="Quantity" data-list="supplies" data-i="${i}" data-f="qty" value="${esc(s.qty)}" placeholder="How many">
-      <input type="text" aria-label="Who's bringing it" data-list="supplies" data-i="${i}" data-f="owner" value="${esc(s.owner)}" placeholder="Who’s bringing it">
+      <input type="text" aria-label="Who's buying or bringing it" data-list="supplies" data-i="${i}" data-f="owner" value="${esc(s.owner)}" placeholder="Who’s getting it">
       <button class="btn ghost small x" data-act="delItem" data-list="supplies" data-i="${i}" aria-label="Remove ${esc(s.item)}">✕</button></div>`).join('');
   const taskRows = (e.tasks || []).map((t, i) => `<div class="li task-li ${t.done ? 'done' : ''} ${!t.done && t.due && t.due < TODAY ? 'late' : ''}">
       <input type="checkbox" aria-label="Done" data-list="tasks" data-i="${i}" data-f="done" ${t.done ? 'checked' : ''}>
@@ -997,51 +1334,22 @@ function viewDetails(e, semId) {
       <input type="text" aria-label="Owner" data-list="tasks" data-i="${i}" data-f="owner" value="${esc(t.owner)}" placeholder="Owner">
       <input type="date" aria-label="Due" data-list="tasks" data-i="${i}" data-f="due" value="${t.due || ''}">
       <button class="btn ghost small x" data-act="delItem" data-list="tasks" data-i="${i}" aria-label="Remove to-do">✕</button></div>`).join('');
-  const openTasks = (e.tasks || []).filter(t => !t.done).length;
-  const gotSupplies = (e.supplies || []).filter(s => s.done).length;
-  const food = TPL[e.tpl]?.food || /food|dinner|potluck|snack|cocoa|coffee/i.test(JSON.stringify(e.budget || []));
-
-  return `${head}${w.length ? `<div class="row">${w.map(x => `<span class="warnchip">${esc(x)}</span>`).join('')}</div>` : ''}${start}
-  <div class="d-grid">
-    <div class="d-col">
-      <section class="panel"><h3>When & who</h3>
-        <div class="row"><label class="field">Date<input type="date" data-d="date" value="${e.date}"></label><label class="field">Ends (multi-day)<input type="date" data-d="end" value="${e.end || ''}"></label></div>
-        <div class="row"><label class="field">Start time<input type="time" data-d="startTime" value="${e.startTime || ''}"></label><label class="field">End time<input type="time" data-d="endTime" value="${e.endTime || ''}"></label><label class="field">Headcount<input type="number" min="0" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
-        <div class="row"><label class="field">Type<select data-d="kind">${sel('', [['event', 'Event'], ['pre', 'Pre-event'], ['themed', 'Themed Thursday'], ['sloan', 'Sloan-wide event']], e.kind)}</select></label>
-          <div class="field">Serve alcohol?<span class="seg"><button type="button" data-d="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-d="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div></div>
-        <div class="row"><label class="field">Who pays?<select data-d="payer">${sel('', [['slo', 'CBC’s SLO budget'], ['attendees', 'Attendees pay'], ['social', 'Opt-in social fund']], e.payer)}</select></label>
-          <label class="field">Platform<select data-d="fundingOverride">${sel('', [['', 'Decide for me'], ['partiful', 'Partiful'], ['sg', 'Sloan Groups']], e.fundingOverride || '')}</select></label></div>
-        <div class="verdict">${platBadge(fu.f)}<span>${esc(fu.why)}</span></div>
-      </section>
-      <section class="panel"><h3>Location</h3>
-        <div class="row"><label class="field">Venue<input type="text" data-d="venue" value="${esc(e.venue || '')}" placeholder="Whose home, which bar or room"></label><label class="field" style="flex:0 1 110px">Capacity<input type="number" min="0" data-d="capacity" value="${e.capacity ?? ''}"></label></div>
-        <label class="field">Address<input type="text" data-d="address" value="${esc(e.address || '')}"></label>
-        <div class="row"><label class="field">Booking contact<input type="text" data-d="contact" value="${esc(e.contact || '')}" placeholder="Name, phone or email"></label><label class="field">Booking<select data-d="booking">${sel('', BOOKING, e.booking || '')}</select></label></div>
-        ${e.capacity && e.headcount > e.capacity ? `<span class="warnchip">Headcount (${e.headcount}) is over capacity (${e.capacity}).</span>` : ''}
-        <p class="muted hint">From the census: 23 members offered to host (spaces for 8–80 people). 12 have cars (about 52 seats) and 28 more would drive a rental.</p>
-      </section>
-      <section class="panel"><h3>Notes & open questions</h3>
-        <textarea rows="5" data-d="notes" aria-label="Notes" placeholder="Ideas, vendor quotes, decisions still to make">${esc(e.notes || '')}</textarea>
-        ${food && !(e.notes || '').includes('vegetarian') ? `<p class="muted hint">${esc(DIET_NOTE)}</p>` : ''}
-      </section>
-    </div>
-    <div class="d-col">
-      <section class="panel"><div class="panel-head"><h3>Budget</h3><span class="muted num">${(e.budget || []).length ? `${money(bt.total)} total · ${money(bt.pp)} per person` : 'No line items yet'}</span></div>
-        ${(e.budget || []).length ? `<div class="li budget-li li-head"><span>Item</span><span>Qty</span><span>Unit $</span><span class="r">Total</span><span>Paid by</span><span></span></div>${budgetRows}` : `<p class="muted" style="margin:0">Using ${e.costPP ? money(e.costPP) + ' per person' : 'no cost'} × ${e.headcount || 0} people. Add line items to build a real budget.</p>`}
-        <div class="row" style="justify-content:space-between"><button class="btn small" data-act="addItem" data-list="budget">Add a line</button>
-          ${(e.budget || []).length ? `<span class="muted num" style="font-size:13px">SLO ${money(bt.slo)} · Attendees ${money(bt.att)} (${money(bt.attPP)} each)${bt.social ? ` · Social fund ${money(bt.social)}` : ''}</span>` : ''}</div>
-      </section>
-      <section class="panel"><div class="panel-head"><h3>Supplies</h3><span class="muted num">${(e.supplies || []).length ? `${gotSupplies} of ${e.supplies.length} sorted` : ''}</span></div>
-        ${supplyRows || '<p class="muted" style="margin:0">What do we need to buy or borrow?</p>'}
-        <div><button class="btn small" data-act="addItem" data-list="supplies">Add a supply</button></div>
-      </section>
-      <section class="panel"><div class="panel-head"><h3>To-dos</h3><span class="muted num">${(e.tasks || []).length ? `${openTasks} open` : ''}</span></div>
-        ${taskRows || '<p class="muted" style="margin:0">Booking, invites, shopping, reminders.</p>'}
-        <div class="row"><button class="btn small" data-act="addItem" data-list="tasks">Add a to-do</button>${planned ? '<button class="btn small ghost" data-act="suggest">Add suggested items</button>' : ''}</div>
-      </section>
-      <section class="panel"><h3>WhatsApp promo</h3><pre class="promo" id="promoText">${esc(promo(e, p))}</pre><div><button class="btn small" data-act="copyPromo">Copy promo</button></div></section>
-    </div>
+  const got = (e.supplies || []).filter(s => s.done).length;
+  return `<div class="d-grid">
+    <section class="panel"><div class="panel-head"><h3>Shopping list</h3><span class="muted num">${(e.supplies || []).length ? `${got} of ${e.supplies.length} sorted` : ''}</span></div>
+      ${supplyRows || '<p class="muted" style="margin:0">Build the budget first, then click “Start shopping list”. Quantities are sized to your RSVPs.</p>'}
+      <div class="row"><button class="btn small" data-act="addItem" data-list="supplies">Add an item</button>${e.builder ? '<button class="btn small ghost" data-act="makeShopping">Fill from budget</button>' : ''}<button class="btn small ghost" data-act="copyShopping">Copy list</button></div>
+    </section>
+    <section class="panel"><div class="panel-head"><h3>To-dos</h3><span class="muted num">${(e.tasks || []).length ? `${(e.tasks || []).filter(t => !t.done).length} open` : ''}</span></div>
+      ${taskRows || '<p class="muted" style="margin:0">Booking, invites, shopping, reminders.</p>'}
+      <div class="row"><button class="btn small" data-act="addItem" data-list="tasks">Add a to-do</button><button class="btn small ghost" data-act="addTasks">Add suggested to-dos</button></div>
+    </section>
   </div>`;
+}
+
+function secPromo(e, p) {
+  return `<section class="panel"><h3>WhatsApp promo</h3><pre class="promo" id="promoText">${esc(promo(e, p))}</pre><div><button class="btn small primary" data-act="copyPromo">Copy promo</button></div>
+    <p class="muted hint">The price line uses the charge from the Budget tab when you’ve saved one.</p></section>`;
 }
 
 /* ---------- Selection, moving, undo ---------- */
@@ -1081,7 +1389,7 @@ function renderSelBar() {
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
     <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}</span></div>
     <div class="row">
-      <button class="btn small primary" data-open="${e.id}">Open details</button>
+      <button class="btn small primary" data-open="${e.id}">Open details</button><a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">New tab ↗</a>
       <label class="field sel-move">Move to<input type="date" id="selMove" value="${e.date}"></label>
       <button class="btn small" data-act="dup">Duplicate</button>
       <button class="btn small danger" data-act="delSel">Delete</button>
@@ -1091,7 +1399,7 @@ function renderSelBar() {
 function openDetails(id) { app.selected = id; app.cameFromApp = true; location.hash = 'event-' + id; }
 function routeFromHash() {
   const m = location.hash.match(/^#event-(.+)$/);
-  if (m) { const [sem, e] = findEvent(m[1]); if (e) { app.semId = sem; app.detailId = e.id; render(); window.scrollTo({ top: 0 }); return; } }
+  if (m) { const [sem, e] = findEvent(m[1]); if (e) { if (app.detailId !== e.id) { app.dsec = 'overview'; app.vq = ''; app.vfilter = 'match'; } app.semId = sem; app.detailId = e.id; render(); window.scrollTo({ top: 0 }); return; } }
   const wasDetail = app.detailId; app.detailId = null; render();
   if (wasDetail) { const c = document.querySelector(`[data-ev="${wasDetail}"]`); if (c) { c.scrollIntoView({ block: 'center' }); select(wasDetail); } }
 }
@@ -1117,7 +1425,31 @@ document.addEventListener('click', async ev => {
   if (t.dataset.promo) { const e = p.events.find(x => x.id === t.dataset.promo); if (e) copy(promo(e, p)); return; }
   if (t.dataset.pick && t.dataset.v) { p.picks[t.dataset.pick][t.dataset.f] = t.dataset.v === 'true'; save(); render(); return; }
   if (t.dataset.d && t.dataset.v) { const e = currentDetail(); if (!e) return; e[t.dataset.d] = t.dataset.v === 'true' ? true : t.dataset.v === 'false' ? false : t.dataset.v; touched(e); render(); return; }
+  if (t.dataset.dsec) { app.dsec = t.dataset.dsec; render(); document.querySelector('.dtabs')?.scrollIntoView({ block: 'nearest' }); return; }
+  if (t.dataset.vfilter) { app.vfilter = t.dataset.vfilter; render(); return; }
+  if (t.dataset.usevenue) {
+    const e = currentDetail(); const v = allVenues().find(x => x.id === t.dataset.usevenue); if (!e || !v) return;
+    snapshot(); Object.assign(e, { venueId: v.id, venue: v.name, address: v.address || '', contact: [v.email, v.phone].filter(Boolean).join(' · ') || (v.cat === 'home' ? 'Ask in the cohort chat who offered this space' : ''), venueUrl: v.events || v.web || '' });
+    if (v.capMax && !e.capacity) e.capacity = v.capMax;
+    touched(e); render(); toastUndo(v.alcohol === false && e.alcohol ? `Using ${v.name}. Heads up: no alcohol allowed there.` : `Using ${v.name}`); return;
+  }
   const act = t.dataset.act;
+  if (act === 'addVenue' || act === 'saveVenue') {
+    const e = currentDetail(); const g = id => ($('#' + id)?.value || '').trim();
+    const v = act === 'addVenue'
+      ? { name: g('nv-name'), cat: g('nv-cat'), area: g('nv-area'), address: g('nv-address'), contact: g('nv-contact'), web: g('nv-web'), capMax: Number(g('nv-cap')) || null, alcohol: g('nv-alc') === 'true', note: g('nv-note') }
+      : { name: e.venue, cat: 'bar', area: '', address: e.address || '', contact: e.contact || '', web: e.venueUrl || '', capMax: e.capacity || null, alcohol: !!e.alcohol, note: `Added from ${e.title}` };
+    if (!v.name) { $('#nv-name')?.focus(); toast('Give the venue a name'); return; }
+    const c = v.contact; const rec = { id: 'c-' + nid(), name: v.name, cat: v.cat, area: v.area, address: v.address, phone: /@/.test(c) ? '' : c, email: /@/.test(c) ? c : '', web: v.web, events: v.web, cap: v.capMax ? `Up to ${v.capMax}` : '', capMax: v.capMax, alcohol: v.alcohol, price: '', tags: EVENT_TAGS[e?.tpl] || [], note: v.note, custom: true };
+    const list = customVenues(); list.unshift(rec); lsSet('cbc-venues', JSON.stringify(list));
+    if (act === 'saveVenue' && e) { e.venueId = rec.id; touched(e); }
+    app.addVenueOpen = false; render(); toast(`Added ${rec.name} to the venue list`); return;
+  }
+  if (act === 'useBudget') { const e = currentDetail(); if (!e) return; snapshot(); builderToBudget(e); touched(e); render(); toastUndo('Budget lines updated'); return; }
+  if (act === 'makeShopping') { const e = currentDetail(); if (!e) return; e.builder = e.builder || initBuilder(e); const n = shoppingFromBuilder(e); touched(e); app.dsec = 'shopping'; render(); toast(n ? `Added ${n} items to the shopping list` : 'The shopping list already has these items'); return; }
+  if (act === 'setCharge') { const e = currentDetail(); if (!e) return; e.chargePP = Number(t.dataset.v) || 0; touched(e); render(); toast('Saved. The promo now uses this price.'); return; }
+  if (act === 'addTasks') { const e = currentDetail(); if (!e) return; addTasks(e); touched(e); render(); return; }
+  if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
   if (act === 'undo') { doUndo(); return; }
   if (act === 'back') { if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; return; }
   if (act === 'desel') { select(null); return; }
@@ -1166,6 +1498,13 @@ document.addEventListener('dblclick', ev => {
 });
 
 /* Drag and drop on the month grid */
+document.addEventListener('toggle', ev => { if (ev.target.classList?.contains('addvenue')) app.addVenueOpen = ev.target.open; }, true);
+/* Keep tabs in sync: another tab saved this plan */
+window.addEventListener('storage', ev => {
+  if (!ev.key || !ev.key.startsWith('cbc-plan-') || !ev.newValue) return;
+  try { app.plans[ev.key.slice(9)] = JSON.parse(ev.newValue); } catch { return; }
+  if (!inField(document.activeElement)) render();
+});
 document.addEventListener('dragstart', ev => {
   const c = ev.target.closest?.('[data-ev]'); if (!c) return;
   app.drag = { id: c.dataset.ev, off: Number(c.dataset.off || 0) };
@@ -1200,6 +1539,14 @@ document.addEventListener('change', ev => {
     if (f === 'theme') e.title = `Themed Thursday: ${t.value}`;
     touched(e); render(); return;
   }
+  if (t.dataset.bb) {
+    const e = currentDetail(); if (!e) return; const r = e.builder.rows[t.dataset.bb]; const f = t.dataset.f; const cc = BB.find(c => c.k === t.dataset.bb);
+    if (f === 'on') { r.on = t.checked; if (cc.alc) e.alcohol = t.checked && r.opt !== 'byob' ? true : t.checked ? e.alcohol : false; }
+    else if (f === 'opt') { r.opt = t.value; r.cost = cc.opts.find(o => o[0] === t.value)[2]; }
+    else r.cost = Number(t.value) || 0;
+    touched(e); render(); return;
+  }
+  if (t.dataset.bbset) { const e = currentDetail(); if (!e) return; e.builder[t.dataset.bbset] = Number(t.value); touched(e); render(); return; }
   if (t.dataset.list) {
     const e = currentDetail(); if (!e) return; const row = e[t.dataset.list][+t.dataset.i]; const f = t.dataset.f;
     row[f] = t.type === 'checkbox' ? t.checked : (f === 'qty' && t.dataset.list === 'budget') || f === 'unit' ? Number(t.value) || 0 : t.value;
@@ -1223,7 +1570,9 @@ document.addEventListener('change', ev => {
 });
 /* Text typed on the details page saves as you go, without redrawing the page */
 document.addEventListener('input', ev => {
-  const t = ev.target; const e = currentDetail(); if (!e) return;
+  const t = ev.target;
+  if (t.id === 'vq') { app.vq = t.value; render(); const q = $('#vq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } return; }
+  const e = currentDetail(); if (!e) return;
   if (t.dataset.d && (t.type === 'text' || t.tagName === 'TEXTAREA')) { e[t.dataset.d] = t.value; touched(e); }
   else if (t.dataset.list && t.type === 'text') { e[t.dataset.list][+t.dataset.i][t.dataset.f] = t.value; touched(e); }
 });
