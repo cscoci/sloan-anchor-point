@@ -27,4 +27,11 @@ On any event page, change **Type** (Event, Pre-event, Themed Thursday, Sloan-wid
 - **Budget** tab: tick what the event needs (food, drinks, alcohol, venue, activities, supplies…), get an estimate, the SLO vs. attendee split, a recommended price per person checked against the census, and one-click budget lines and shopping list.
 - A new event starts with guiding questions and a **Start with suggestions** button that fills in typical supplies, budget lines and to-dos.
 
-Plans save in your browser. Use **Download spreadsheet** to share a plan with the committee.
+## Shared plan
+With Supabase connected (see `SUPABASE_SETUP.md`), everyone sees the same plan and changes appear live. Committee members sign in with their MIT email to edit; anyone else with the link can view. Each event shows who last edited it. Without Supabase settings in `config.js`, plans save in each person's browser.
+
+## Files
+- `index.html`: the whole planner.
+- `config.js`: Supabase project URL and anon key (placeholders = this-browser-only mode).
+- `supabase/schema.sql`: tables, access rules and live updates. Run once in the Supabase SQL Editor.
+- `SUPABASE_SETUP.md`: step-by-step setup.

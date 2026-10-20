@@ -299,6 +299,22 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .slo-rule { background: var(--sg-bg); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: 13px }
 .slo-rule b { color: var(--sg) }
 .fixed { display: block; padding: 7px 9px; border: 1px dashed var(--line); border-radius: 8px; color: var(--ink); font-weight: 600 }
+/* shared plan */
+.auth { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; margin-top: 6px; font-size: 12px }
+.auth .who { opacity: .85 }
+.auth button { border: 1px solid color-mix(in srgb, var(--plum-ink) 40%, transparent); background: none; color: var(--plum-ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; cursor: pointer }
+.auth button:hover { background: color-mix(in srgb, var(--plum-ink) 14%, transparent) }
+.edited { font-size: 12px }
+.edlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line) }
+.dialog h2 { font-size: 20px }
+.dialog p { margin: 0 }
+.ro [data-act="build"], .ro [data-act="loadFall"], .ro [data-add], .ro [data-act="delDetail"], .ro [data-act="suggest"], .ro [data-act="blank"],
+.ro .sel-move, .ro [data-act="dup"], .ro [data-act="delSel"], .ro [data-act="addItem"], .ro [data-act="delItem"], .ro [data-usevenue], .ro .addvenue,
+.ro [data-act="useBudget"], .ro [data-act="makeShopping"], .ro [data-act="setCharge"], .ro [data-act="addTasks"], .ro [data-act="addPregame"],
+.ro [data-act="addPeriod"], .ro [data-act="delPeriod"], .ro [data-act="addAnchor"], .ro [data-act="delAnchor"], .ro [data-act="saveVenue"] { display: none !important }
+.ro .chip[draggable] { cursor: pointer }
+.ro .panel.start { display: none }
+.ro #view input:disabled, .ro #view select:disabled, .ro #view textarea:disabled { background: var(--sunk); color: var(--ink); opacity: 1 }
 </style>
 
 </head>
@@ -306,7 +322,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 <header class="mast"><div class="wrap">
   <div class="mast-top">
     <div><div class="eyebrow">Caribbean Ocean · CBC Social Committee</div><h1>Event Planner</h1></div>
-    <div><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span></div>
+    <div><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="survey"><span>1</span>Survey results</button>
@@ -317,6 +333,9 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 </div></header>
 <main><div class="wrap" id="view"></div></main>
 <div id="selHost"></div>
+<div id="modalHost"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 /* ===== PURE LOGIC (testable in node) ===== */
 const DAY = 864e5;
@@ -710,32 +729,15 @@ function ensurePlan(id) {
 
 let saveTimer = null;
 function save() {
-  const p = plan(); p.updatedAt = Date.now();
+  const p = plan();
+  if (ro()) { revertToShared(); setTimeout(render, 0); toast('Sign in as a committee member to make changes.'); return; }
+  p.updatedAt = Date.now();
   lsSet('cbc-plan-' + p.id, JSON.stringify(p));
-  if (!app.db) { app.saveMsg = 'Saved in this browser'; renderSave(); return; }
-  app.saveMsg = 'Saving…'; renderSave();
-  clearTimeout(saveTimer);
-  const snapshot = JSON.stringify(p), id = p.id;
-  saveTimer = setTimeout(async () => {
-    try { await app.db.doc('plans/' + id).set({ plan: snapshot, updatedAt: Date.now() }); app.saveMsg = 'Saved for the committee'; }
-    catch (e) { app.saveMsg = 'Saved in this browser only. Sign in to share with the committee.'; }
-    renderSave();
-  }, 900);
+  if (SYNC.on && SYNC.seeded && SYNC.editor) { schedulePush(); return; }
+  if (SYNC.on && !SYNC.seeded) { setStatus(SYNC.editor ? 'Saved in this browser. Upload it to share.' : 'Saved in this browser'); return; }
+  app.saveMsg = 'Saved in this browser'; renderSave();
 }
-async function loadRemote(id) {
-  if (!app.db) return;
-  try {
-    const snap = await app.db.doc('plans/' + id).get();
-    if (snap.exists) {
-      const d = snap.data();
-      const remote = JSON.parse(d.plan);
-      const local = app.plans[id];
-      if (!local || !local.updatedAt || (remote.updatedAt || 0) >= local.updatedAt) { app.plans[id] = remote; lsSet('cbc-plan-' + id, d.plan); }
-      app.saveMsg = 'Synced with the committee';
-    } else app.saveMsg = 'Shared with the committee once you make a change';
-  } catch { app.saveMsg = 'Saved in this browser'; }
-  render();
-}
+async function loadRemote() {}
 
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(x => x.remove());
@@ -756,7 +758,9 @@ function render() {
   const de = app.detailId && plan().events.find(x => x.id === app.detailId);
   if (app.detailId && !de) app.detailId = null;
   document.querySelector('.tabs').classList.toggle('in-detail', !!de);
-  $('#view').innerHTML = de ? viewDetails(de, app.semId) : { survey: viewSurvey, plan: viewPlan, calendar: viewCalendar, list: viewList }[app.tab]();
+  $('#view').innerHTML = syncBanner() + (de ? viewDetails(de, app.semId) : { survey: viewSurvey, plan: viewPlan, calendar: viewCalendar, list: viewList }[app.tab]());
+  document.body.classList.toggle('ro', ro());
+  applyReadOnly(); renderAuth();
   renderSave();
   renderSelBar();
 }
@@ -1201,6 +1205,7 @@ function viewDetails(e, semId) {
     <div class="row" style="justify-content:space-between"><button class="btn small" data-act="back">← Back to ${app.tab === 'list' ? 'budget & promos' : 'calendar'}</button>
       <span class="row">${money_ ? platBadge(fu.f) : ''}<a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">Open in new tab ↗</a><button class="btn small danger" data-act="delDetail">Delete event</button></span></div>
     <span class="eyebrow">${esc(p.label)} · ${fmt(e.date)}${e.end ? ' to ' + fmt(e.end) : ''}${e.startTime ? ' · ' + esc(e.startTime) : ''}</span>
+    ${editedBy(e.id)}
     <input class="d-title" type="text" aria-label="Event name" data-d="title" value="${esc(e.title)}" placeholder="Name this event">
     ${money_ ? `<div class="seg" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-d="status" data-v="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>
     <nav class="dtabs" role="tablist">${DSECS.map(([k, l]) => `<button role="tab" data-dsec="${k}" aria-selected="${sec === k}">${l}${k === 'shopping' && (e.tasks || []).some(t => !t.done) ? ` <span class="cnt">${(e.tasks || []).filter(t => !t.done).length}</span>` : ''}</button>`).join('')}</nav>` : ''}
@@ -1499,6 +1504,12 @@ document.addEventListener('click', async ev => {
     touched(e); render(); toastUndo(v.alcohol === false && e.alcohol ? `Using ${v.name}. Heads up: no alcohol allowed there.` : `Using ${v.name}`); return;
   }
   const act = t.dataset.act;
+  if (act === 'closeModal') { if (t.classList.contains('scrim') && ev.target !== t) return; modal(''); return; }
+  if (act === 'signIn') { signInDialog(); return; }
+  if (act === 'signOut') { await SYNC.sb.auth.signOut(); await setUser(null); render(); return; }
+  if (act === 'committee') { committeeDialog(); return; }
+  if (act === 'seed') { seedShared(); return; }
+  if (t.dataset.rmeditor) { const { error } = await SYNC.sb.from('editors').delete().eq('email', t.dataset.rmeditor); committeeDialog(error ? error.message : `Removed ${t.dataset.rmeditor}`); return; }
   if (act === 'addVenue' || act === 'saveVenue') {
     const e = currentDetail(); const g = id => ($('#' + id)?.value || '').trim();
     const v = act === 'addVenue'
@@ -1566,6 +1577,7 @@ document.addEventListener('dblclick', ev => {
 document.addEventListener('toggle', ev => { if (ev.target.classList?.contains('addvenue')) app.addVenueOpen = ev.target.open; }, true);
 /* Keep tabs in sync: another tab saved this plan */
 window.addEventListener('storage', ev => {
+  if (SYNC.on && SYNC.seeded) return; // the shared database keeps tabs in sync instead
   if (!ev.key || !ev.key.startsWith('cbc-plan-') || !ev.newValue) return;
   try { app.plans[ev.key.slice(9)] = JSON.parse(ev.newValue); } catch { return; }
   if (!inField(document.activeElement)) render();
@@ -1645,6 +1657,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('keydown', ev => {
   if (inField(ev.target)) { if (ev.key === 'Enter' && ev.target.matches('.d-title')) ev.target.blur(); return; }
+  if (ev.key === 'Escape' && $('#modalHost').innerHTML) { modal(''); return; }
   if (ev.key === 'Escape') { if (app.detailId) location.hash = ''; else if (app.selected) select(null); return; }
   if (!app.selected || app.detailId || app.tab !== 'calendar') return;
   const e = plan().events.find(x => x.id === app.selected); if (!e) return;
@@ -1655,14 +1668,244 @@ document.addEventListener('keydown', ev => {
 });
 window.addEventListener('hashchange', routeFromHash);
 
+/* ---------- Shared database (Supabase) ---------- */
+/* Without config.js values the planner runs in this-browser-only mode, as before. */
+const SYNC = { on: false, sb: null, user: null, editor: false, seeded: false, ready: false, synced: { plans: {}, events: {}, eventPlan: {}, venues: {} }, meta: {}, timer: null, busy: false, again: false, pendingRender: false, status: '' };
+const stripEvents = p => { const { events, updatedAt, ...rest } = p; return rest; };
+const venueKey = v => JSON.stringify(v);
+const ro = () => SYNC.on && SYNC.seeded && !SYNC.editor;
+
+function setStatus(s) { SYNC.status = s; app.saveMsg = s; renderSave(); }
+
+async function initSync() {
+  const cfg = window.CBC_CONFIG || {};
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || /YOUR-|PASTE/.test(cfg.supabaseUrl + cfg.supabaseAnonKey) || !window.supabase) return false;
+  SYNC.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+  SYNC.on = true; setStatus('Connecting…');
+  const { data } = await SYNC.sb.auth.getSession();
+  await setUser(data.session?.user || null);
+  SYNC.sb.auth.onAuthStateChange(async (_ev, session) => { const u = session?.user || null; if ((u?.email || null) !== (SYNC.user?.email || null)) { await setUser(u); render(); } });
+  await pullAll();
+  subscribe();
+  SYNC.ready = true;
+  if (location.hash.startsWith('#access_token') || location.hash.startsWith('#error')) history.replaceState(null, '', location.pathname);
+  return true;
+}
+
+async function setUser(u) {
+  SYNC.user = u; SYNC.editor = false;
+  if (u) { const { data, error } = await SYNC.sb.rpc('is_editor'); SYNC.editor = !error && data === true; }
+  document.body.classList.toggle('ro', ro());
+  renderAuth();
+}
+
+async function pullAll() {
+  try {
+    const [pl, ev, vn] = await Promise.all([
+      SYNC.sb.from('plans').select('*'),
+      SYNC.sb.from('events').select('*'),
+      SYNC.sb.from('venues').select('*')
+    ]);
+    if (pl.error || ev.error || vn.error) throw (pl.error || ev.error || vn.error);
+    SYNC.seeded = pl.data.length > 0;
+    SYNC.synced = { plans: {}, events: {}, eventPlan: {}, venues: {} };
+    pl.data.forEach(r => {
+      const evs = ev.data.filter(x => x.plan_id === r.id).map(x => x.data).sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+      app.plans[r.id] = { ...r.data, events: evs };
+      SYNC.synced.plans[r.id] = JSON.stringify(stripEvents(app.plans[r.id]));
+      SYNC.meta['plan:' + r.id] = { by: r.updated_by, at: r.updated_at };
+      lsSet('cbc-plan-' + r.id, JSON.stringify(app.plans[r.id]));
+    });
+    ev.data.forEach(x => { SYNC.synced.events[x.id] = JSON.stringify(x.data); SYNC.synced.eventPlan[x.id] = x.plan_id; SYNC.meta[x.id] = { by: x.updated_by, at: x.updated_at }; });
+    if (SYNC.seeded) {
+      vn.data.forEach(x => { SYNC.synced.venues[x.id] = venueKey(x.data); });
+      lsSet('cbc-venues', JSON.stringify(vn.data.map(x => x.data)));
+    }
+    setStatus(SYNC.seeded ? (SYNC.editor ? 'Shared with the committee' : 'Viewing the shared plan') : 'Shared plan is empty');
+  } catch (err) { setStatus('Can’t reach the shared plan. Showing this browser’s copy.'); console.warn(err); }
+}
+
+function subscribe() {
+  SYNC.sb.channel('cbc-plan')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, onEventRow)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'plans' }, onPlanRow)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'venues' }, onVenueRow)
+    .subscribe();
+}
+
+function findLocalEvent(id) { for (const p of Object.values(app.plans)) { const i = p.events.findIndex(x => x.id === id); if (i >= 0) return [p, i]; } return [null, -1]; }
+
+function onEventRow(m) {
+  if (m.eventType === 'DELETE') {
+    const id = m.old?.id; if (!id) return;
+    delete SYNC.synced.events[id]; delete SYNC.synced.eventPlan[id];
+    const [p, i] = findLocalEvent(id); if (p) { const t = p.events[i].title; p.events.splice(i, 1); if (app.detailId === id) { app.detailId = null; history.replaceState(null, '', location.pathname); toast(`${t} was deleted by another committee member`); } }
+    return remoteChanged();
+  }
+  const r = m.new; const json = JSON.stringify(r.data);
+  SYNC.meta[r.id] = { by: r.updated_by, at: r.updated_at };
+  const [p, i] = findLocalEvent(r.id);
+  if (p && p.id === r.plan_id && JSON.stringify(p.events[i]) === json) { SYNC.synced.events[r.id] = json; SYNC.synced.eventPlan[r.id] = r.plan_id; return; } // already showing this version (often our own write echoing back)
+  const hadLocalEdits = p && JSON.stringify(p.events[i]) !== SYNC.synced.events[r.id] && JSON.stringify(p.events[i]) !== json;
+  SYNC.synced.events[r.id] = json; SYNC.synced.eventPlan[r.id] = r.plan_id;
+  if (p) p.events.splice(i, 1);
+  const dest = app.plans[r.plan_id]; if (!dest) return;
+  dest.events.push(r.data); dest.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+  if (hadLocalEdits) toast(`${r.updated_by || 'Someone'} also changed ${r.data.title}. Showing their version.`);
+  remoteChanged();
+}
+function onPlanRow(m) {
+  if (m.eventType === 'DELETE') return;
+  const r = m.new; const json = JSON.stringify(r.data);
+  SYNC.meta['plan:' + r.id] = { by: r.updated_by, at: r.updated_at };
+  if (SYNC.synced.plans[r.id] === json || (app.plans[r.id] && JSON.stringify(stripEvents(app.plans[r.id])) === json)) { SYNC.synced.plans[r.id] = json; return; }
+  SYNC.synced.plans[r.id] = json; SYNC.seeded = true;
+  app.plans[r.id] = { ...r.data, events: app.plans[r.id]?.events || [] };
+  remoteChanged();
+}
+function onVenueRow(m) {
+  const list = customVenues();
+  if (m.eventType === 'DELETE') { delete SYNC.synced.venues[m.old?.id]; lsSet('cbc-venues', JSON.stringify(list.filter(v => v.id !== m.old?.id))); return remoteChanged(); }
+  const v = m.new.data; SYNC.synced.venues[v.id] = venueKey(v);
+  const i = list.findIndex(x => x.id === v.id); if (i >= 0) list[i] = v; else list.unshift(v);
+  lsSet('cbc-venues', JSON.stringify(list)); remoteChanged();
+}
+function remoteChanged() {
+  Object.values(app.plans).forEach(p => lsSet('cbc-plan-' + p.id, JSON.stringify(p)));
+  if (inField(document.activeElement) || app.drag) { SYNC.pendingRender = true; return; }
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (SYNC.pendingRender && !inField(document.activeElement)) { SYNC.pendingRender = false; render(); } }, 50));
+
+/* Rebuild the view from the last shared copy (used when a viewer tries to edit) */
+function revertToShared() {
+  Object.keys(SYNC.synced.plans).forEach(id => {
+    const evs = Object.entries(SYNC.synced.eventPlan).filter(([, pid]) => pid === id).map(([eid]) => JSON.parse(SYNC.synced.events[eid])).sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+    app.plans[id] = { ...JSON.parse(SYNC.synced.plans[id]), events: evs };
+  });
+}
+
+function schedulePush() {
+  clearTimeout(SYNC.timer);
+  setStatus('Saving…');
+  SYNC.timer = setTimeout(pushChanges, 700);
+}
+async function pushChanges() {
+  if (!SYNC.on || !SYNC.editor || !SYNC.seeded) return;
+  if (SYNC.busy) { SYNC.again = true; return; }
+  SYNC.busy = true;
+  try {
+    const planRows = [], eventRows = [], venueRows = [], seen = new Set();
+    Object.values(app.plans).forEach(p => {
+      const pj = JSON.stringify(stripEvents(p));
+      if (SYNC.synced.plans[p.id] !== pj) planRows.push({ id: p.id, data: JSON.parse(pj) });
+      p.events.forEach(e => { seen.add(e.id); const j = JSON.stringify(e); if (SYNC.synced.events[e.id] !== j || SYNC.synced.eventPlan[e.id] !== p.id) eventRows.push({ id: e.id, plan_id: p.id, data: e }); });
+    });
+    const gone = Object.keys(SYNC.synced.events).filter(id => !seen.has(id));
+    const venues = customVenues(); const vSeen = new Set();
+    venues.forEach(v => { vSeen.add(v.id); if (SYNC.synced.venues[v.id] !== venueKey(v)) venueRows.push({ id: v.id, data: v }); });
+    const vGone = Object.keys(SYNC.synced.venues).filter(id => !vSeen.has(id));
+    if (planRows.length) { const { error } = await SYNC.sb.from('plans').upsert(planRows); if (error) throw error; planRows.forEach(r => SYNC.synced.plans[r.id] = JSON.stringify(r.data)); }
+    if (eventRows.length) { const { error } = await SYNC.sb.from('events').upsert(eventRows); if (error) throw error; eventRows.forEach(r => { SYNC.synced.events[r.id] = JSON.stringify(r.data); SYNC.synced.eventPlan[r.id] = r.plan_id; SYNC.meta[r.id] = { by: SYNC.user?.email, at: new Date().toISOString() }; }); }
+    if (gone.length) { const { error } = await SYNC.sb.from('events').delete().in('id', gone); if (error) throw error; gone.forEach(id => { delete SYNC.synced.events[id]; delete SYNC.synced.eventPlan[id]; }); }
+    if (venueRows.length) { const { error } = await SYNC.sb.from('venues').upsert(venueRows); if (error) throw error; venueRows.forEach(r => SYNC.synced.venues[r.id] = venueKey(r.data)); }
+    if (vGone.length) { const { error } = await SYNC.sb.from('venues').delete().in('id', vGone); if (error) throw error; vGone.forEach(id => delete SYNC.synced.venues[id]); }
+    setStatus('Saved for the committee');
+  } catch (err) {
+    console.warn(err);
+    setStatus(/row-level security|permission|JWT/i.test(err.message || '') ? 'Your email isn’t on the committee list, so changes aren’t shared' : 'Couldn’t save to the shared plan. Retrying…');
+    if (!/row-level security|permission/i.test(err.message || '')) setTimeout(pushChanges, 5000);
+  } finally {
+    SYNC.busy = false;
+    if (SYNC.again) { SYNC.again = false; pushChanges(); }
+  }
+}
+
+async function seedShared() {
+  if (!SYNC.editor) return;
+  SYNC.seeded = true; setStatus('Uploading…');
+  await pushChanges();
+  await pullAll(); render();
+  toast('This browser’s plan is now the shared plan');
+}
+
+/* ---- Masthead sign-in area and dialogs ---- */
+function renderAuth() {
+  const host = $('#auth'); if (!host) return;
+  if (!SYNC.on) { host.innerHTML = ''; return; }
+  const html = SYNC.user
+    ? `<span class="who">${esc(SYNC.user.email)} · ${SYNC.editor ? 'Editor' : 'View only'}</span>${SYNC.editor ? '<button data-act="committee">Committee</button>' : ''}<button data-act="signOut">Sign out</button>`
+    : `<button data-act="signIn">Committee sign in</button>`;
+  if (host.innerHTML !== html) host.innerHTML = html;
+}
+function modal(html) { $('#modalHost').innerHTML = html ? `<div class="scrim" data-act="closeModal"><div class="dialog" role="dialog" aria-modal="true">${html}</div></div>` : ''; }
+function signInDialog(sent) {
+  modal(sent ? `<h2>Check your email</h2><p>We sent a sign-in email to <b>${esc(sent)}</b>. Click the link in it on this device. If the email shows a 6-digit code, you can type it here instead.</p>
+      <form id="codeForm" class="row" data-email="${esc(sent)}"><label class="field" style="flex:1 1 160px">Code from the email<input type="text" id="signInCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required></label><button class="btn primary" type="submit">Sign in</button></form>
+      <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn" data-act="closeModal">Close</button></div>`
+    : `<h2>Committee sign in</h2><p class="muted" style="margin:0">Enter your MIT email. We’ll send you a one-time sign-in link. Only emails on the committee list can make changes; everyone else can view.</p>
+      <form id="signInForm" class="row"><label class="field" style="flex:1 1 240px">Email<input type="email" id="signInEmail" required placeholder="kerberos@mit.edu" autocomplete="email"></label><button class="btn primary" type="submit">Send sign-in link</button></form>
+      <div class="actions"><span></span><button class="btn" data-act="closeModal">Cancel</button></div>`);
+  setTimeout(() => $('#signInEmail')?.focus(), 30);
+}
+async function committeeDialog(msg) {
+  const { data, error } = await SYNC.sb.from('editors').select('*').order('added_at');
+  modal(`<h2>Committee editors</h2><p class="muted" style="margin:0">These emails can edit the shared plan. Anyone else with the link can view it.</p>
+    ${error ? `<p class="warnchip">${esc(error.message)}</p>` : `<ul class="plain edlist">${data.map(r => `<li><span>${esc(r.email)}</span>${r.email.toLowerCase() === SYNC.user.email.toLowerCase() ? '<span class="muted">you</span>' : `<button class="btn small ghost danger" data-rmeditor="${esc(r.email)}">Remove</button>`}</li>`).join('')}</ul>`}
+    <form id="addEditorForm" class="row"><label class="field" style="flex:1 1 240px">Add a committee member<input type="email" id="newEditor" required placeholder="name@mit.edu"></label><button class="btn primary" type="submit">Add</button></form>
+    ${msg ? `<p class="hint">${esc(msg)}</p>` : ''}
+    <div class="actions"><span></span><button class="btn" data-act="closeModal">Done</button></div>`);
+}
+document.addEventListener('submit', async ev => {
+  if (ev.target.id === 'signInForm') {
+    ev.preventDefault(); const email = $('#signInEmail').value.trim();
+    const { error } = await SYNC.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) { toast(error.message); return; }
+    signInDialog(email);
+  }
+  if (ev.target.id === 'codeForm') {
+    ev.preventDefault(); const email = ev.target.dataset.email; const token = $('#signInCode').value.trim();
+    const { data, error } = await SYNC.sb.auth.verifyOtp({ email, token, type: 'email' });
+    if (error) { toast('That code didn’t work. Check it or request a new one.'); return; }
+    modal(''); await setUser(data.user || data.session?.user || null); await pullAll(); render();
+    toast(SYNC.editor ? 'Signed in. You can edit the shared plan.' : 'Signed in, but this email isn’t on the committee list yet.');
+    return;
+  }
+  if (ev.target.id === 'addEditorForm') {
+    ev.preventDefault(); const email = $('#newEditor').value.trim().toLowerCase();
+    const { error } = await SYNC.sb.from('editors').insert({ email, added_by: SYNC.user.email });
+    committeeDialog(error ? error.message : `Added ${email}. They can sign in to edit.`);
+  }
+});
+
+/* Read-only view for people who aren't on the committee list */
+function applyReadOnly() {
+  if (!ro()) return;
+  document.querySelectorAll('#view input, #view select, #view textarea').forEach(el => { if (!['vq', 'digestFrom'].includes(el.id)) el.disabled = true; });
+  document.querySelectorAll('#view [draggable="true"]').forEach(el => el.setAttribute('draggable', 'false'));
+  document.querySelectorAll('#view .seg button, #view [data-d][data-v], #view [data-pick][data-v]').forEach(el => el.disabled = true);
+}
+const timeAgo = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const editedBy = id => { const m = SYNC.meta[id]; return SYNC.on && m?.by ? `<span class="muted edited">Last edited by ${esc(m.by)}, ${timeAgo(m.at)}</span>` : ''; };
+function syncBanner() {
+  if (!SYNC.on || !SYNC.ready) return '';
+  if (!SYNC.seeded && SYNC.editor) return `<div class="banner"><span><b>The shared plan is empty.</b> Upload the plan from this browser so the committee can work on it together.</span><button class="btn primary" data-act="seed">Upload this plan</button></div>`;
+  if (!SYNC.seeded) return `<div class="banner"><span>The committee hasn’t shared a plan yet. You’re seeing a draft in this browser only.</span></div>`;
+  if (!SYNC.user) return `<div class="banner"><span>You’re viewing the shared plan. Committee members: sign in to edit.</span><button class="btn small" data-act="signIn">Committee sign in</button></div>`;
+  if (!SYNC.editor) return `<div class="banner"><span>You’re signed in as ${esc(SYNC.user.email)}, which isn’t on the committee list yet. Ask an editor to add you.</span></div>`;
+  return '';
+}
+
 /* ---------- Boot ---------- */
 ensurePlan('fall-2026'); ensurePlan('spring-2027');
 Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.events.forEach(enforceSLO); Object.entries(pl.picks || {}).forEach(([id, k]) => { if (k.payer === 'slo' && (k.alcohol || TPL[id]?.retreat)) k.payer = 'attendees'; }); });
 if (location.hash.startsWith('#event-')) routeFromHash(); else render();
 (async () => {
-  const db = await Promise.resolve(window.claude?.use?.('db')).catch(() => null);
-  if (db) { app.db = db; app.store = 'db'; await loadRemote(app.semId); }
-  else { app.saveMsg = 'Saved in this browser'; renderSave(); }
+  const on = await initSync().catch(err => { console.warn(err); return false; });
+  if (!on) { app.saveMsg = 'Saved in this browser'; renderSave(); return; }
+  Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.events.forEach(enforceSLO); });
+  if (location.hash.startsWith('#event-')) routeFromHash(); else render();
+  if (SYNC.editor && SYNC.seeded) pushChanges();
 })();
 
 </script>
