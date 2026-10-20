@@ -334,7 +334,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 <main><div class="wrap" id="view"></div></main>
 <div id="selHost"></div>
 <div id="modalHost"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 /* ===== PURE LOGIC (testable in node) ===== */
@@ -1678,7 +1678,9 @@ const ro = () => SYNC.on && SYNC.seeded && !SYNC.editor;
 function setStatus(s) { SYNC.status = s; app.saveMsg = s; renderSave(); }
 
 async function initSync() {
-  const cfg = window.CBC_CONFIG || {};
+  const raw = window.CBC_CONFIG || {};
+  const clean = v => String(v || '').split('=').pop().trim().replace(/^['"]|['"]$/g, ''); // tolerate pasted "NAME=value" lines
+  const cfg = { supabaseUrl: clean(raw.supabaseUrl), supabaseAnonKey: clean(raw.supabaseAnonKey) };
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || /YOUR-|PASTE/.test(cfg.supabaseUrl + cfg.supabaseAnonKey) || !window.supabase) return false;
   SYNC.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
   SYNC.on = true; setStatus('Connecting…');

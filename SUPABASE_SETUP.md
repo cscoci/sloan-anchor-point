@@ -33,7 +33,7 @@ Come back to it only if sign-in links from your MIT inbox say "invalid or expire
 ## 5. Connect the website
 1. Go to **Project Settings → API Keys** (or click **Connect** at the top of the project).
 2. Copy the **Project URL** (looks like `https://abcd1234.supabase.co`).
-3. Copy the **anon public** key. If you see two kinds of keys, use the one on the **Legacy API keys** tab that starts with `eyJ`.
+3. Copy the **publishable** key (starts with `sb_publishable_`) or the legacy **anon public** key (starts with `eyJ`). Either works. Never use the secret / service_role key.
 4. Open `config.js` in this folder (right-click → Open With → TextEdit) and replace the two placeholders:
    ```js
    window.CBC_CONFIG = {
