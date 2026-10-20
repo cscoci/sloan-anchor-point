@@ -15,6 +15,9 @@ About 15 minutes, one time. After this, everyone who opens https://cbcplanning.v
 2. Open `supabase/schema.sql` from this folder, copy everything, paste it in, and click **Run**.
 3. You should see "Success. No rows returned." This also adds `cscoci@mit.edu` as the first editor.
 
+### 2b. Keep event details private (if you set up before Oct 20)
+If you ran `schema.sql` before this step was added, also open `supabase/viewer-privacy.sql`, paste it into a new SQL Editor query and click **Run**. Viewers then only see each event's date, location and cost; committee editors see everything. (New setups get this from `schema.sql` automatically.)
+
 ## 3. Let sign-in links come back to the website
 1. Go to **Authentication → URL Configuration**.
 2. **Site URL:** `https://cbcplanning.vercel.app`

@@ -341,6 +341,12 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .ar-row.total b { font-size: 20px }
 .ar-row.short { color: var(--brk) } .ar-row.ok { color: var(--ev-fg) }
 .ro .price-row .btn, .ro [data-act="priceReset"] { display: none }
+.ro .tabs [data-tab="plan"], .ro .tabs [data-tab="list"], .ro .tabs button span { display: none }
+.pub-title { font-family: var(--display); font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em }
+.pub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px }
+.pub-card { gap: 6px }
+.pub-card b { font-size: 18px }
+.pub-card a { color: var(--sg); font-weight: 600 }
 </style>
 
 </head>
@@ -496,6 +502,7 @@ const isAlcLine = b => !!b.alc || ALC_RE.test(b.item || '');
 const sloBlockReason = e => e.alcohol ? 'alcohol' : isRetreat(e) ? 'retreats' : null;
 function funding(e) {
   if (e.kind === 'themed' || e.kind === 'sloan') return { f: null, why: '' };
+  if (e._pub) return { f: e.platform || null, why: '' };
   const block = sloBlockReason(e);
   if (e.fundingOverride === 'sg' && block) return { f: 'partiful', why: `SLO funds can’t be used for ${block}, so this stays on Partiful` };
   if (e.fundingOverride) return { f: e.fundingOverride, why: 'Set by hand' };
@@ -783,6 +790,7 @@ function render() {
   ensurePlan(app.semId);
   document.querySelectorAll('.sem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sem === app.semId)));
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === app.tab)));
+  if (ro() && (app.tab === 'plan' || app.tab === 'list')) app.tab = 'calendar';
   const de = app.detailId && plan().events.find(x => x.id === app.detailId);
   if (app.detailId && !de) app.detailId = null;
   document.querySelector('.tabs').classList.toggle('in-detail', !!de);
@@ -915,7 +923,7 @@ function summary(p) {
 }
 
 function chip(e, p) {
-  const f = funding(e).f; const w = warnings(p, e).length;
+  const f = funding(e).f; const w = ro() ? 0 : warnings(p, e).length;
   const label = e.kind === 'themed' ? `Themed Thursday: <b>${esc(e.theme)}</b>` : esc(e.title);
   const tag = f ? `<span class="tag ${f}">${f === 'sg' ? 'SG' : 'P'}</span>` : '';
   const st = e.status === 'confirmed' ? '<span class="st" aria-label="Confirmed">✓</span>' : e.status === 'done' ? '<span class="st" aria-label="Done">✓✓</span>' : isPlanned(e) ? '<span class="st dot" aria-label="Has a plan"></span>' : '';
@@ -949,7 +957,7 @@ function viewCalendar() {
       <div class="mgrid">${WD.map(w => `<div class="dh">${w}</div>`).join('')}${cells.join('')}</div>
       <div class="agenda">${agenda || '<p class="muted">Nothing planned this month yet.</p>'}</div></div>`;
   };
-  return `${summary(p)}
+  return `${ro() ? '' : summary(p)}
   ${app.skipped.length ? `<div class="banner"><span>Couldn’t place: ${app.skipped.map(esc).join('; ')}</span></div>` : ''}
   <section class="panel">
     <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="pchip">Break / Finals</span>
@@ -1242,7 +1250,23 @@ const typeFields = e => `<div class="row"><label class="field">Type<select data-
 const opt = (opts, v) => opts.map(([val, l]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''}>${l}</option>`).join('');
 const pct = n => `${Math.round(n)}%`;
 
+function viewPublic(e, semId) {
+  const p = app.plans[semId]; const v = e._pub ? e : pubOf(e);
+  const when = `${fmt(v.date)}${v.end ? ' to ' + fmt(v.end) : ''}${v.startTime ? ' · ' + esc(v.startTime) + (v.endTime ? '–' + esc(v.endTime) : '') : ''}`;
+  const where = v.venue ? `<b>${esc(v.venue)}</b>${v.address ? `<span>${esc(v.address)}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Open in Maps ↗</a>` : ''}` : '<span class="muted">Location coming soon</span>';
+  const cost = v.platform === undefined ? '' : v.price ? `<b class="num">$${v.price}</b><span>per person</span>` : `<b>Free</b><span>${v.platform === 'sg' ? 'Covered by CBC funds' : ''}</span>`;
+  const rsvp = v.platform === 'sg' ? 'RSVP on Sloan Groups' : v.platform === 'partiful' ? 'RSVP on Partiful (link in the cohort WhatsApp)' : '';
+  return `<div class="d-head"><div class="row"><button class="btn small" data-act="back">← Back to calendar</button></div>
+      <span class="eyebrow">${esc(p.label)} · ${when}</span><h1 class="pub-title">${esc(v.kind === 'themed' ? `Themed Thursday: ${v.theme || ''}` : v.title)}</h1></div>
+    <div class="pub-grid">
+      <section class="panel pub-card"><span class="eyebrow">When</span><b>${when}</b></section>
+      ${v.kind === 'event' || v.kind === 'pre' ? `<section class="panel pub-card"><span class="eyebrow">Where</span>${where}</section>
+      <section class="panel pub-card"><span class="eyebrow">Cost</span>${cost}${rsvp ? `<span class="muted">${rsvp}</span>` : ''}</section>` : ''}
+    </div>
+    <p class="muted hint">Committee members can sign in to see the full plan.</p>`;
+}
 function viewDetails(e, semId) {
+  if (ro()) return viewPublic(e, semId);
   const p = app.plans[semId]; const fu = funding(e); const w = warnings(p, e);
   const money_ = e.kind === 'event' || e.kind === 'pre';
   const sec = money_ ? (app.dsec || 'overview') : 'overview';
@@ -1569,7 +1593,7 @@ document.addEventListener('click', async ev => {
   const act = t.dataset.act;
   if (act === 'closeModal') { if (t.classList.contains('scrim') && ev.target !== t) return; modal(''); return; }
   if (act === 'signIn') { signInDialog(); return; }
-  if (act === 'signOut') { await SYNC.sb.auth.signOut(); await setUser(null); render(); return; }
+  if (act === 'signOut') { await SYNC.sb.auth.signOut(); location.reload(); return; }
   if (act === 'committee') { committeeDialog(); return; }
   if (act === 'seed') { seedShared(); return; }
   if (t.dataset.rmeditor) { const { error } = await SYNC.sb.from('editors').delete().eq('email', t.dataset.rmeditor); committeeDialog(error ? error.message : `Removed ${t.dataset.rmeditor}`); return; }
@@ -1739,10 +1763,10 @@ window.addEventListener('hashchange', routeFromHash);
 
 /* ---------- Shared database (Supabase) ---------- */
 /* Without config.js values the planner runs in this-browser-only mode, as before. */
-const SYNC = { on: false, sb: null, user: null, editor: false, seeded: false, ready: false, synced: { plans: {}, events: {}, eventPlan: {}, venues: {} }, meta: {}, timer: null, busy: false, again: false, pendingRender: false, status: '' };
+const SYNC = { connecting: (() => { const c = window.CBC_CONFIG || {}; return !!(c.supabaseUrl && c.supabaseAnonKey && !/YOUR-|PASTE/.test(String(c.supabaseUrl) + c.supabaseAnonKey) && window.supabase); })(), on: false, sb: null, user: null, editor: false, seeded: false, ready: false, synced: { plans: {}, events: {}, eventPlan: {}, venues: {} }, meta: {}, timer: null, busy: false, again: false, pendingRender: false, status: '' };
 const stripEvents = p => { const { events, updatedAt, ...rest } = p; return rest; };
 const venueKey = v => JSON.stringify(v);
-const ro = () => SYNC.on && SYNC.seeded && !SYNC.editor;
+const ro = () => (SYNC.on || SYNC.connecting) && !SYNC.editor;
 
 function setStatus(s) { SYNC.status = s; app.saveMsg = s; renderSave(); }
 
@@ -1750,12 +1774,12 @@ async function initSync() {
   const raw = window.CBC_CONFIG || {};
   const clean = v => String(v || '').split('=').pop().trim().replace(/^['"]|['"]$/g, ''); // tolerate pasted "NAME=value" lines
   const cfg = { supabaseUrl: clean(raw.supabaseUrl), supabaseAnonKey: clean(raw.supabaseAnonKey) };
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || /YOUR-|PASTE/.test(cfg.supabaseUrl + cfg.supabaseAnonKey) || !window.supabase) return false;
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || /YOUR-|PASTE/.test(cfg.supabaseUrl + cfg.supabaseAnonKey) || !window.supabase) { SYNC.connecting = false; return false; }
   SYNC.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
   SYNC.on = true; setStatus('Connecting…');
   const { data } = await SYNC.sb.auth.getSession();
   await setUser(data.session?.user || null);
-  SYNC.sb.auth.onAuthStateChange(async (_ev, session) => { const u = session?.user || null; if ((u?.email || null) !== (SYNC.user?.email || null)) { await setUser(u); render(); } });
+  SYNC.sb.auth.onAuthStateChange((_ev, session) => { const u = session?.user || null; if (SYNC.ready && (u?.email || null) !== (SYNC.user?.email || null)) location.reload(); });
   await pullAll();
   subscribe();
   SYNC.ready = true;
@@ -1772,20 +1796,24 @@ async function setUser(u) {
 
 async function pullAll() {
   try {
-    const [pl, ev, vn] = await Promise.all([
+    const [pl, ev, vn, pub] = await Promise.all([
       SYNC.sb.from('plans').select('*'),
-      SYNC.sb.from('events').select('*'),
-      SYNC.sb.from('venues').select('*')
+      SYNC.editor ? SYNC.sb.from('events').select('*') : SYNC.sb.from('public_events').select('*'),
+      SYNC.sb.from('venues').select('*'),
+      SYNC.editor ? SYNC.sb.from('public_events').select('id,data') : Promise.resolve({ data: [] })
     ]);
     if (pl.error || ev.error || vn.error) throw (pl.error || ev.error || vn.error);
+    SYNC.pubMissing = !!pub.error;
+    SYNC.synced.pub = {}; (pub.data || []).forEach(x => { SYNC.synced.pub[x.id] = JSON.stringify(x.data); });
+    if (!SYNC.editor) ev.data.forEach(x => { x.data = { ...x.data, _pub: true }; });
     SYNC.seeded = pl.data.length > 0;
-    SYNC.synced = { plans: {}, events: {}, eventPlan: {}, venues: {} };
+    SYNC.synced = { plans: {}, events: {}, eventPlan: {}, venues: {}, pub: SYNC.synced.pub };
     pl.data.forEach(r => {
       const evs = ev.data.filter(x => x.plan_id === r.id).map(x => x.data).sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
       app.plans[r.id] = { ...r.data, events: evs };
       SYNC.synced.plans[r.id] = JSON.stringify(stripEvents(app.plans[r.id]));
       SYNC.meta['plan:' + r.id] = { by: r.updated_by, at: r.updated_at };
-      lsSet('cbc-plan-' + r.id, JSON.stringify(app.plans[r.id]));
+      if (SYNC.editor) lsSet('cbc-plan-' + r.id, JSON.stringify(app.plans[r.id]));
     });
     ev.data.forEach(x => { SYNC.synced.events[x.id] = JSON.stringify(x.data); SYNC.synced.eventPlan[x.id] = x.plan_id; SYNC.meta[x.id] = { by: x.updated_by, at: x.updated_at }; });
     if (SYNC.seeded) {
@@ -1798,7 +1826,7 @@ async function pullAll() {
 
 function subscribe() {
   SYNC.sb.channel('cbc-plan')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, onEventRow)
+    .on('postgres_changes', { event: '*', schema: 'public', table: SYNC.editor ? 'events' : 'public_events' }, m => { if (!SYNC.editor && m.new?.data) m.new.data = { ...m.new.data, _pub: true }; onEventRow(m); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'plans' }, onPlanRow)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'venues' }, onVenueRow)
     .subscribe();
@@ -1842,7 +1870,7 @@ function onVenueRow(m) {
   lsSet('cbc-venues', JSON.stringify(list)); remoteChanged();
 }
 function remoteChanged() {
-  Object.values(app.plans).forEach(p => lsSet('cbc-plan-' + p.id, JSON.stringify(p)));
+  if (SYNC.editor) Object.values(app.plans).forEach(p => lsSet('cbc-plan-' + p.id, JSON.stringify(p)));
   if (inField(document.activeElement) || app.drag) { SYNC.pendingRender = true; return; }
   render();
 }
@@ -1850,6 +1878,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (SYNC.pendingR
 
 /* Rebuild the view from the last shared copy (used when a viewer tries to edit) */
 function revertToShared() {
+  if (!SYNC.seeded) { Object.keys(app.plans).forEach(id => { const raw = lsGet('cbc-plan-' + id); delete app.plans[id]; if (raw) { try { app.plans[id] = JSON.parse(raw); return; } catch {} } ensurePlan(id); }); return; }
   Object.keys(SYNC.synced.plans).forEach(id => {
     const evs = Object.entries(SYNC.synced.eventPlan).filter(([, pid]) => pid === id).map(([eid]) => JSON.parse(SYNC.synced.events[eid])).sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
     app.plans[id] = { ...JSON.parse(SYNC.synced.plans[id]), events: evs };
@@ -1876,12 +1905,17 @@ async function pushChanges() {
     const venues = customVenues(); const vSeen = new Set();
     venues.forEach(v => { vSeen.add(v.id); if (SYNC.synced.venues[v.id] !== venueKey(v)) venueRows.push({ id: v.id, data: v }); });
     const vGone = Object.keys(SYNC.synced.venues).filter(id => !vSeen.has(id));
+    const pubRows = [], pubSeen = new Set();
+    if (!SYNC.pubMissing) Object.values(app.plans).forEach(p => p.events.forEach(e => { pubSeen.add(e.id); const d = pubOf(e); const j = JSON.stringify(d); if (SYNC.synced.pub[e.id] !== j) pubRows.push({ id: e.id, plan_id: p.id, data: d }); }));
+    const pubGone = SYNC.pubMissing ? [] : Object.keys(SYNC.synced.pub).filter(id => !pubSeen.has(id));
     if (planRows.length) { const { error } = await SYNC.sb.from('plans').upsert(planRows); if (error) throw error; planRows.forEach(r => SYNC.synced.plans[r.id] = JSON.stringify(r.data)); }
     if (eventRows.length) { const { error } = await SYNC.sb.from('events').upsert(eventRows); if (error) throw error; eventRows.forEach(r => { SYNC.synced.events[r.id] = JSON.stringify(r.data); SYNC.synced.eventPlan[r.id] = r.plan_id; SYNC.meta[r.id] = { by: SYNC.user?.email, at: new Date().toISOString() }; }); }
     if (gone.length) { const { error } = await SYNC.sb.from('events').delete().in('id', gone); if (error) throw error; gone.forEach(id => { delete SYNC.synced.events[id]; delete SYNC.synced.eventPlan[id]; }); }
     if (venueRows.length) { const { error } = await SYNC.sb.from('venues').upsert(venueRows); if (error) throw error; venueRows.forEach(r => SYNC.synced.venues[r.id] = venueKey(r.data)); }
     if (vGone.length) { const { error } = await SYNC.sb.from('venues').delete().in('id', vGone); if (error) throw error; vGone.forEach(id => delete SYNC.synced.venues[id]); }
-    setStatus('Saved for the committee');
+    if (pubRows.length) { const { error } = await SYNC.sb.from('public_events').upsert(pubRows); if (error) throw error; pubRows.forEach(r => SYNC.synced.pub[r.id] = JSON.stringify(r.data)); }
+    if (pubGone.length) { const { error } = await SYNC.sb.from('public_events').delete().in('id', pubGone); if (error) throw error; pubGone.forEach(id => delete SYNC.synced.pub[id]); }
+    setStatus(SYNC.pubMissing ? 'Saved. Run viewer-privacy.sql so viewers can see events.' : 'Saved for the committee');
   } catch (err) {
     console.warn(err);
     setStatus(/row-level security|permission|JWT/i.test(err.message || '') ? 'Your email isn’t on the committee list, so changes aren’t shared' : 'Couldn’t save to the shared plan. Retrying…');
@@ -1898,6 +1932,15 @@ async function seedShared() {
   await pushChanges();
   await pullAll(); render();
   toast('This browser’s plan is now the shared plan');
+}
+
+/* What viewers (not on the committee) can see about an event */
+function pubOf(e) {
+  const base = { id: e.id, kind: e.kind, title: e.title, theme: e.theme || null, date: e.date, end: e.end || null, startTime: e.startTime || null, endTime: e.endTime || null };
+  if (e.kind === 'themed' || e.kind === 'sloan') return base;
+  const f = funding(e).f;
+  const price = e.chargePP != null ? Number(e.chargePP) : (f === 'sg' ? 0 : Number(e.costPP) || 0);
+  return { ...base, platform: f, price, venue: e.venue || '', address: e.address || '' };
 }
 
 /* ---- Masthead sign-in area and dialogs ---- */
@@ -1938,8 +1981,7 @@ document.addEventListener('submit', async ev => {
     ev.preventDefault(); const email = ev.target.dataset.email; const token = $('#signInCode').value.trim();
     const { data, error } = await SYNC.sb.auth.verifyOtp({ email, token, type: 'email' });
     if (error) { toast('That code didn’t work. Check it or request a new one.'); return; }
-    modal(''); await setUser(data.user || data.session?.user || null); await pullAll(); render();
-    toast(SYNC.editor ? 'Signed in. You can edit the shared plan.' : 'Signed in, but this email isn’t on the committee list yet.');
+    modal(''); location.reload();
     return;
   }
   if (ev.target.id === 'addEditorForm') {
@@ -1961,7 +2003,7 @@ const editedBy = id => { const m = SYNC.meta[id]; return SYNC.on && m?.by ? `<sp
 function syncBanner() {
   if (!SYNC.on || !SYNC.ready) return '';
   if (!SYNC.seeded && SYNC.editor) return `<div class="banner"><span><b>The shared plan is empty.</b> Upload the plan from this browser so the committee can work on it together.</span><button class="btn primary" data-act="seed">Upload this plan</button></div>`;
-  if (!SYNC.seeded) return `<div class="banner"><span>The committee hasn’t shared a plan yet. You’re seeing a draft in this browser only.</span></div>`;
+  if (!SYNC.seeded) return `<div class="banner"><span>The committee hasn’t shared a plan yet. Committee members: sign in to set it up.</span>${SYNC.user ? '' : '<button class="btn small" data-act="signIn">Committee sign in</button>'}</div>`;
   if (!SYNC.user) return `<div class="banner"><span>You’re viewing the shared plan. Committee members: sign in to edit.</span><button class="btn small" data-act="signIn">Committee sign in</button></div>`;
   if (!SYNC.editor) return `<div class="banner"><span>You’re signed in as ${esc(SYNC.user.email)}, which isn’t on the committee list yet. Ask an editor to add you.</span></div>`;
   return '';
@@ -1973,7 +2015,7 @@ Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.eve
 if (location.hash.startsWith('#event-')) routeFromHash(); else render();
 (async () => {
   const on = await initSync().catch(err => { console.warn(err); return false; });
-  if (!on) { app.saveMsg = 'Saved in this browser'; renderSave(); return; }
+  if (!on) { SYNC.connecting = false; app.saveMsg = SYNC.sb ? 'Can’t reach the shared plan' : 'Saved in this browser'; render(); return; }
   Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.events.forEach(enforceSLO); });
   if (location.hash.startsWith('#event-')) routeFromHash(); else render();
   if (SYNC.editor && SYNC.seeded) pushChanges();
