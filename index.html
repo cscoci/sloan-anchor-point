@@ -341,12 +341,13 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .ar-row.total b { font-size: 20px }
 .ar-row.short { color: var(--brk) } .ar-row.ok { color: var(--ev-fg) }
 .ro .price-row .btn, .ro [data-act="priceReset"] { display: none }
-.ro .tabs [data-tab="plan"], .ro .tabs [data-tab="list"], .ro .tabs button span { display: none }
+.ro [data-tab="plan"], .ro [data-tab="list"], .ro .tabs button span, .ro .cal-hint { display: none }
 .pub-title { font-family: var(--display); font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em }
 .pub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px }
 .pub-card { gap: 6px }
 .pub-card b { font-size: 18px }
 .pub-card a { color: var(--sg); font-weight: 600 }
+.signin-err { color: var(--brk); background: var(--brk-bg); border-radius: 8px; padding: 8px 10px }
 .pop-head h2 { font-size: 24px; margin-top: 2px }
 .pop-rows { display: flex; flex-direction: column; gap: 12px }
 .pop-row { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: baseline }
@@ -969,7 +970,7 @@ function viewCalendar() {
     <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="pchip">Break / Finals</span>
       <span class="plat partiful">P = Partiful</span><span class="plat sg">SG = Sloan Groups</span></div>
       <span class="row"><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
-    <p class="muted" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
+    <p class="muted cal-hint" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
     ${months.map(monthHtml).join('')}
   </section>`;
 }
@@ -1986,6 +1987,7 @@ function signInDialog(sent) {
       <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn primary" data-act="closeModal">OK</button></div>`);
   else modal(`<h2>Committee sign in</h2><p class="muted" style="margin:0">Enter your MIT email and we’ll send you a one-time ${codeMode() ? 'code' : 'sign-in link'}. Only emails on the committee list can make changes; everyone else can view.</p>
       <form id="signInForm" class="row"><label class="field" style="flex:1 1 240px">Email<input type="email" id="signInEmail" required placeholder="kerberos@mit.edu" autocomplete="email"></label><button class="btn primary" type="submit">${codeMode() ? 'Send code' : 'Send sign-in link'}</button></form>
+      <p id="signInMsg" class="hint" role="alert"></p>
       <div class="actions"><span></span><button class="btn" data-act="closeModal">Cancel</button></div>`);
   setTimeout(() => ($('#signInCode') || $('#signInEmail'))?.focus(), 30);
 }
@@ -1999,7 +2001,14 @@ async function committeeDialog(msg) {
 }
 document.addEventListener('submit', async ev => {
   if (ev.target.id === 'signInForm') {
-    ev.preventDefault(); const email = $('#signInEmail').value.trim();
+    ev.preventDefault(); const email = $('#signInEmail').value.trim().toLowerCase();
+    const btn = ev.target.querySelector('button[type=submit]'); const msg = $('#signInMsg');
+    btn.disabled = true; msg.textContent = 'Checking the committee list…'; msg.className = 'hint muted';
+    const check = await SYNC.sb.rpc('is_committee_email', { check_email: email });
+    btn.disabled = false;
+    if (check.error) { msg.textContent = 'Couldn’t check the committee list right now. Try again in a minute.'; msg.className = 'hint signin-err'; return; }
+    if (check.data !== true) { msg.innerHTML = `<b>${esc(email)}</b> isn’t on the committee list, so we didn’t send an email. You can still view the calendar. If you should be an editor, ask a committee member to add you.`; msg.className = 'hint signin-err'; $('#signInEmail').focus(); return; }
+    msg.textContent = '';
     const { error } = await SYNC.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
     if (error) { toast(error.message); return; }
     signInDialog(email);
