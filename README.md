@@ -7,6 +7,13 @@ A planning tool for the Caribbean Ocean social committee (MIT Sloan MBA).
 - **Draft calendar**: builds a semester calendar in the style of the Fall 2026 calendar.
 - **Budget & promos**: tracks the $1,500 SLO budget, exports .csv / .ics, and writes WhatsApp promos and a weekly digest.
 
+## SLO budget rules
+- SLO money ($1,500/semester) only goes to **Sloan Groups** events.
+- It can never pay for **alcohol** or **retreats**. The planner enforces this: turning alcohol on or picking a retreat moves the event to Partiful and moves any SLO budget lines to attendees.
+
+## Changing an event's type
+On any event page, change **Type** (Event, Pre-event, Themed Thursday, Sloan-wide) and **What kind of event?** (holiday party, mixer, retreat…). A Sloan-wide event switched to Event gets the full planning tabs.
+
 ## How events are tagged
 - **Partiful**: serves alcohol, or attendees / the opt-in social fund pay.
 - **Sloan Groups**: alcohol-free and paid from the SLO budget.

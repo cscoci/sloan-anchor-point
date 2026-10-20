@@ -296,6 +296,8 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .charge { background: var(--plum); color: var(--plum-ink); border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px }
 .charge .eyebrow { width: 100%; color: color-mix(in srgb, var(--plum-ink) 70%, transparent) }
 .charge b { font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1 }
+.slo-rule { background: var(--sg-bg); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: 13px }
+.slo-rule b { color: var(--sg) }
 </style>
 
 </head>
@@ -438,19 +440,39 @@ function recommended(t, sem) {
 }
 
 /* ---- Funding rule ---- */
+/* SLO money (Sloan Groups events) can't pay for alcohol or retreats */
+const isRetreat = e => !!TPL[e.tpl]?.retreat;
+const ALC_RE = /(?<!non-)alcohol|beer|wine|liquor|cocktail|hard seltzer|full bar|bar tab|spirits|hard cider|champagne|prosecco|tequila|vodka|rum\b|whiskey/i;
+const isAlcLine = b => !!b.alc || ALC_RE.test(b.item || '');
+const sloBlockReason = e => e.alcohol ? 'alcohol' : isRetreat(e) ? 'retreats' : null;
 function funding(e) {
   if (e.kind === 'themed' || e.kind === 'sloan') return { f: null, why: '' };
+  const block = sloBlockReason(e);
+  if (e.fundingOverride === 'sg' && block) return { f: 'partiful', why: `SLO funds can’t be used for ${block}, so this stays on Partiful` };
   if (e.fundingOverride) return { f: e.fundingOverride, why: 'Set by hand' };
   if (e.alcohol) return { f: 'partiful', why: 'Serves alcohol, which SLO funds can’t cover' };
+  if (isRetreat(e)) return { f: 'partiful', why: 'Retreats can’t use SLO funds' };
   if (e.payer === 'attendees') return { f: 'partiful', why: 'Attendees pay their own way' };
   if (e.payer === 'social') return { f: 'partiful', why: 'Paid from the opt-in social fund' };
   return { f: 'sg', why: 'Alcohol-free and paid from the SLO budget' };
 }
 const itemTotal = b => (Number(b.qty) || 0) * (Number(b.unit) || 0);
+const sloLineOk = (e, b) => funding(e).f === 'sg' && !isAlcLine(b);
 const sloCost = e => {
-  if (e.budget && e.budget.length) return e.budget.filter(b => b.paidBy === 'slo').reduce((s, b) => s + itemTotal(b), 0);
+  if (e.budget && e.budget.length) return e.budget.filter(b => b.paidBy === 'slo' && sloLineOk(e, b)).reduce((s, b) => s + itemTotal(b), 0);
   return funding(e).f === 'sg' ? (Number(e.costPP) || 0) * (Number(e.headcount) || 0) : 0;
 };
+/* Put an event back inside the SLO rules. Returns a short note when something changed. */
+function enforceSLO(e) {
+  if (e.kind === 'themed' || e.kind === 'sloan') return '';
+  const notes = []; const block = sloBlockReason(e);
+  if (block && e.payer === 'slo') { e.payer = 'attendees'; notes.push(`SLO can’t pay for ${block}, so attendees pay`); }
+  if (block && e.fundingOverride === 'sg') e.fundingOverride = null;
+  let moved = 0;
+  (e.budget || []).forEach(b => { if (b.paidBy === 'slo' && !sloLineOk(e, b)) { b.paidBy = e.payer === 'social' ? 'social' : 'attendees'; moved++; } });
+  if (moved) notes.push(`${moved} budget line${moved > 1 ? 's' : ''} moved off SLO`);
+  return notes.join('. ');
+}
 
 function periodOn(plan, s) { return plan.periods.find(p => inRange(s, p.start, p.end)); }
 
@@ -461,7 +483,6 @@ function warnings(plan, e) {
   const p = periodOn(plan, e.date);
   if (p && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
   if (TPL[e.tpl]?.retreat) { if (e.costPP > 750) w.push('Above the $500–750 most people said they’d spend on a retreat.'); }
-  if (f === 'partiful' && e.budget && e.budget.some(b => b.paidBy === 'slo' && itemTotal(b) > 0)) w.push('Some budget lines are marked SLO, but this is a Partiful event. SLO money usually needs a Sloan Groups listing.');
   if (!TPL[e.tpl]?.retreat && f === 'partiful' && e.costPP > 25 && e.kind === 'event' && e.tpl !== 'small_dinners') w.push('Above $25. About 40% of the cohort said under $20 for evening events.');
   return w;
 }
@@ -715,6 +736,7 @@ async function loadRemote(id) {
 }
 
 function toast(msg) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
@@ -777,7 +799,7 @@ function viewPlan() {
   const card = t => {
     const k = p.picks[t.id] || (p.picks[t.id] = { on: false, ...t.d, date: '' });
     const sc = score(t.key);
-    const fu = funding({ kind: 'event', ...k });
+    const fu = funding({ kind: 'event', tpl: t.id, ...k });
     const est = fu.f === 'sg' ? (k.costPP || 0) * (k.headcount || 0) : 0;
     return `<div class="card ${k.on ? 'on' : ''}">
       <label class="card-top"><input type="checkbox" data-pick="${t.id}" data-f="on" ${k.on ? 'checked' : ''}>
@@ -787,7 +809,7 @@ function viewPlan() {
       ${k.on ? `<div class="qs">
         <label class="field">How often?<select data-pick="${t.id}" data-f="freq">${[['once', 'Once'], ['twice', 'Twice'], ['monthly', 'Monthly'], ['biweekly', 'Every 2 weeks']].map(([v, l]) => `<option value="${v}" ${k.freq === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <div class="field">Serve alcohol?<span class="seg"><button type="button" data-pick="${t.id}" data-f="alcohol" data-v="true" aria-pressed="${!!k.alcohol}">Yes</button><button type="button" data-pick="${t.id}" data-f="alcohol" data-v="false" aria-pressed="${!k.alcohol}">No</button></span></div>
-        <label class="field">Who pays?<select data-pick="${t.id}" data-f="payer"><option value="slo" ${k.payer === 'slo' ? 'selected' : ''}>CBC's SLO budget</option><option value="attendees" ${k.payer === 'attendees' ? 'selected' : ''}>Attendees pay</option><option value="social" ${k.payer === 'social' ? 'selected' : ''}>Opt-in social fund</option></select></label>
+        <label class="field">Who pays?<select data-pick="${t.id}" data-f="payer"><option value="slo" ${k.payer === 'slo' ? 'selected' : ''} ${k.alcohol || t.retreat ? 'disabled' : ''}>CBC's SLO budget${k.alcohol ? ' (not for alcohol)' : t.retreat ? ' (not for retreats)' : ''}</option><option value="attendees" ${k.payer === 'attendees' ? 'selected' : ''}>Attendees pay</option><option value="social" ${k.payer === 'social' ? 'selected' : ''}>Opt-in social fund</option></select></label>
         <label class="field">Pinned date (optional)<input type="date" data-pick="${t.id}" data-f="date" value="${esc(k.date)}" min="${p.start}" max="${p.end}"></label>
         <label class="field">Cost per person ($)<input type="number" min="0" data-pick="${t.id}" data-f="costPP" value="${k.costPP}"></label>
         <label class="field">Expected headcount<input type="number" min="0" data-pick="${t.id}" data-f="headcount" value="${k.headcount}"></label>
@@ -1028,7 +1050,7 @@ const BB = [
   { k: 'soft', label: 'Non-alcoholic drinks', mode: 'pp', cost: 2 },
   { k: 'hot', label: 'Coffee, tea or cocoa', mode: 'pp', cost: 3 },
   { k: 'alcohol', label: 'Alcohol', mode: 'pp', alc: true, opts: [['beerwine', 'Beer, seltzer & wine', 10], ['bar', 'Cocktails / full bar', 18], ['byob', 'BYOB', 0]] },
-  { k: 'venue', label: 'Venue fee or deposit (a minimum spend is usually covered by food & drinks)', mode: 'flat', cost: 0 },
+  { k: 'venue', label: 'Venue, lodging or deposit', mode: 'flat', cost: 0 },
   { k: 'activity', label: 'Tickets or activity', mode: 'pp', cost: 15 },
   { k: 'transport', label: 'Transportation (rental, gas, rides)', mode: 'flat', cost: 0 },
   { k: 'paper', label: 'Cups, plates, napkins & ice', mode: 'pp', cost: 1.5 },
@@ -1095,7 +1117,7 @@ function builderToBudget(e) {
   e.budget = BB.filter(c => e.builder.rows[c.k]?.on).map(c => {
     const r = e.builder.rows[c.k]; const optLabel = c.opts ? c.opts.find(o => o[0] === r.opt)?.[1] : '';
     const paidBy = c.alc ? (e.payer === 'social' ? 'social' : 'attendees') : (e.payer === 'slo' && fu === 'sg') ? 'slo' : e.payer === 'social' ? 'social' : 'attendees';
-    return { id: nid(), item: c.opts ? optLabel : c.label, qty: c.mode === 'pp' ? hc : 1, unit: r.cost, paidBy };
+    return { id: nid(), item: c.opts ? optLabel : c.label, qty: c.mode === 'pp' ? hc : 1, unit: r.cost, paidBy, ...(c.alc ? { alc: true } : {}) };
   }).filter(x => x.unit > 0);
   const buf = e.builder.buffer || 0;
   if (buf) { const t = e.budget.reduce((s, x) => s + itemTotal(x), 0); if (t) e.budget.push({ id: nid(), item: `Buffer (${buf}%)`, qty: 1, unit: Math.round(t * buf / 100), paidBy: e.budget.some(x => x.paidBy === 'slo') ? 'slo' : 'attendees' }); }
@@ -1156,6 +1178,12 @@ function applySuggestions(e) {
 }
 
 /* ---- Rendering ---- */
+const KIND_OPTS = [['event', 'Event'], ['pre', 'Pre-event / pregame'], ['themed', 'Themed Thursday'], ['sloan', 'Sloan-wide event']];
+const catOpts = () => [['', 'Other / not sure'], ['pregame', 'Pregame'], ...TEMPLATES.map(t => [t.id, t.name + (t.retreat ? ' (retreat)' : '')])];
+const payerOpts = e => { const b = sloBlockReason(e); return [['slo', b ? `CBC’s SLO budget (not for ${b})` : 'CBC’s SLO budget', !!b], ['attendees', 'Attendees pay'], ['social', 'Opt-in social fund']]; };
+const optD = (opts, v) => opts.map(([val, l, dis]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''} ${dis ? 'disabled' : ''}>${l}</option>`).join('');
+const typeFields = e => `<div class="row"><label class="field">Type<select data-d="kind">${opt(KIND_OPTS, e.kind)}</select></label>
+  <label class="field">What kind of event?<select data-d="tpl">${opt(catOpts(), e.tpl || '')}</select></label></div>`;
 const opt = (opts, v) => opts.map(([val, l]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''}>${l}</option>`).join('');
 const pct = n => `${Math.round(n)}%`;
 
@@ -1173,6 +1201,8 @@ function viewDetails(e, semId) {
   </div>`;
   if (!money_) {
     return `${head}<section class="panel">
+      ${typeFields(e)}
+      <p class="muted hint">${e.kind === 'sloan' ? 'Wrong type? Switch this to Event or Pre-event to plan it with a venue, budget and shopping list.' : 'Switch the type to Event to plan this with a venue, budget and shopping list.'}</p>
       <div class="row">${e.kind === 'themed' ? `<label class="field">Theme<input type="text" data-d="theme" value="${esc(e.theme || '')}"></label>` : ''}
         <label class="field">Date<input type="date" data-d="date" value="${e.date}"></label></div>
       <label class="field">Notes<textarea rows="4" data-d="notes" placeholder="Dress code ideas, who's organizing, links">${esc(e.notes || '')}</textarea></label>
@@ -1211,10 +1241,10 @@ function secOverview(e, p, fu) {
     <section class="panel"><h3>When & who</h3>
       <div class="row"><label class="field">Date<input type="date" data-d="date" value="${e.date}"></label><label class="field">Ends (multi-day)<input type="date" data-d="end" value="${e.end || ''}"></label></div>
       <div class="row"><label class="field">Start time<input type="time" data-d="startTime" value="${e.startTime || ''}"></label><label class="field">End time<input type="time" data-d="endTime" value="${e.endTime || ''}"></label><label class="field">Expected RSVPs<input type="number" min="0" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
-      <div class="row"><label class="field">Type<select data-d="kind">${opt([['event', 'Event'], ['pre', 'Pre-event'], ['themed', 'Themed Thursday'], ['sloan', 'Sloan-wide event']], e.kind)}</select></label>
-        <div class="field">Serve alcohol?<span class="seg"><button type="button" data-d="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-d="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div></div>
-      <div class="row"><label class="field">Who pays?<select data-d="payer">${opt([['slo', 'CBC’s SLO budget'], ['attendees', 'Attendees pay'], ['social', 'Opt-in social fund']], e.payer)}</select></label>
-        <label class="field">Platform<select data-d="fundingOverride">${opt([['', 'Decide for me'], ['partiful', 'Partiful'], ['sg', 'Sloan Groups']], e.fundingOverride || '')}</select></label></div>
+      ${typeFields(e)}
+      <div class="row"><div class="field">Serve alcohol?<span class="seg"><button type="button" data-d="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-d="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div></div>
+      <div class="row"><label class="field">Who pays?<select data-d="payer">${optD(payerOpts(e), e.payer)}</select></label>
+        <label class="field">Platform<select data-d="fundingOverride">${optD([['', 'Decide for me'], ['partiful', 'Partiful'], ['sg', sloBlockReason(e) ? `Sloan Groups (not for ${sloBlockReason(e)})` : 'Sloan Groups', !!sloBlockReason(e)]], e.fundingOverride || '')}</select></label></div>
       <div class="verdict">${platBadge(fu.f)}<span>${esc(fu.why)}</span></div>
     </section>
     <section class="panel"><h3>Notes & open questions</h3>
@@ -1292,11 +1322,12 @@ function secBudget(e, p, fu) {
       <input type="number" min="0" aria-label="Quantity" data-list="budget" data-i="${i}" data-f="qty" value="${x.qty}">
       <input type="number" min="0" step="0.01" aria-label="Unit cost" data-list="budget" data-i="${i}" data-f="unit" value="${x.unit}">
       <span class="num r">${money(itemTotal(x))}</span>
-      <select aria-label="Paid by" data-list="budget" data-i="${i}" data-f="paidBy">${opt(PAYERS, x.paidBy)}</select>
+      <select aria-label="Paid by" data-list="budget" data-i="${i}" data-f="paidBy">${optD(PAYERS.map(([v, l]) => [v, v === 'slo' && !sloLineOk(e, x) ? 'SLO (not allowed)' : l, v === 'slo' && !sloLineOk(e, x)]), x.paidBy)}</select>
       <button class="btn ghost small x" data-act="delItem" data-list="budget" data-i="${i}" aria-label="Remove ${esc(x.item)}">✕</button></div>`).join('');
   return `<div class="d-grid">
     <section class="panel"><div class="panel-head"><h3>1. What will this event need?</h3><span class="muted">${c.hc} expected RSVPs</span></div>
       <p class="muted hint">Tick what you want, pick the style, and adjust the cost. Defaults are typical Cambridge prices; change them once you have real quotes.</p>
+      <div class="slo-rule"><b>SLO rules:</b> SLO money only goes to Sloan Groups events, and never to alcohol or retreats. ${fu.f === 'sg' ? 'This event can use SLO for everything except alcohol.' : sloBlockReason(e) ? `This event has ${sloBlockReason(e) === 'alcohol' ? 'alcohol' : 'a retreat format'}, so attendees or the social fund cover it.` : 'This is a Partiful event, so attendees or the social fund cover it.'}</div>
       <div class="bb">${rows}</div>
       <div class="row"><label class="field" style="flex:0 1 200px">Buffer for surprises<select data-bbset="buffer">${opt([['0', 'None'], ['5', '5%'], ['10', '10%'], ['15', '15%'], ['20', '20%']], String(b.buffer ?? 10))}</select></label>
         <label class="field" style="flex:0 1 160px">Expected RSVPs<input type="number" min="1" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
@@ -1407,7 +1438,29 @@ function routeFromHash() {
 /* ---------- Events ---------- */
 const inField = el => el && (el.matches?.('input, textarea, select, [contenteditable]'));
 const currentDetail = () => app.detailId ? plan().events.find(x => x.id === app.detailId) : null;
-function touched(e) { e.locked = true; save(); }
+function changeKind(e, kind) {
+  const from = e.kind; e.kind = kind;
+  if (kind === 'event' || kind === 'pre') {
+    if (from === 'themed') e.title = e.theme ? e.theme : e.title.replace(/^Themed Thursday:\s*/, '');
+    if (e.alcohol == null) e.alcohol = kind === 'pre';
+    if (!e.payer) e.payer = kind === 'pre' ? 'attendees' : 'slo';
+    if (e.costPP == null) e.costPP = kind === 'pre' ? 10 : 0;
+    if (e.headcount == null) e.headcount = 40;
+    if (!e.status) e.status = 'idea';
+    if (kind === 'pre' && !e.tpl) e.tpl = 'pregame';
+    if (from === 'sloan' || from === 'themed') app.dsec = 'overview';
+  } else if (kind === 'themed') { e.theme = e.theme || e.title.replace(/^Themed Thursday:\s*/, ''); e.title = `Themed Thursday: ${e.theme}`; }
+  else if (kind === 'sloan') { e.title = e.title.replace(/^Themed Thursday:\s*/, ''); e.anchor = e.title; }
+  toast(`Changed to ${KIND_OPTS.find(k => k[0] === kind)[1]}`);
+}
+function changeCategory(e, tpl) {
+  e.tpl = tpl || null; const t = TPL[tpl];
+  if (!(e.budget && e.budget.length)) delete e.builder;
+  if (t && t.retreat && !e.end) e.end = addDays(e.date, t.retreat);
+  if (t && !e.venue) e.venue = t.d.venue;
+  if (e.kind === 'sloan' || e.kind === 'themed') changeKind(e, tpl === 'pregame' ? 'pre' : 'event');
+}
+function touched(e) { const n = enforceSLO(e); e.locked = true; save(); if (n) setTimeout(() => toast(n + '.'), 0); }
 
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, [data-act], [data-ev]');
@@ -1423,7 +1476,7 @@ document.addEventListener('click', async ev => {
     openDetails(e.id); setTimeout(() => { const i = $('.d-title'); if (i) { i.focus(); i.select(); } }, 50); return;
   }
   if (t.dataset.promo) { const e = p.events.find(x => x.id === t.dataset.promo); if (e) copy(promo(e, p)); return; }
-  if (t.dataset.pick && t.dataset.v) { p.picks[t.dataset.pick][t.dataset.f] = t.dataset.v === 'true'; save(); render(); return; }
+  if (t.dataset.pick && t.dataset.v) { const k = p.picks[t.dataset.pick]; k[t.dataset.f] = t.dataset.v === 'true'; if (k.alcohol && k.payer === 'slo') { k.payer = 'attendees'; toast('SLO can’t pay for alcohol, so attendees pay.'); } save(); render(); return; }
   if (t.dataset.d && t.dataset.v) { const e = currentDetail(); if (!e) return; e[t.dataset.d] = t.dataset.v === 'true' ? true : t.dataset.v === 'false' ? false : t.dataset.v; touched(e); render(); return; }
   if (t.dataset.dsec) { app.dsec = t.dataset.dsec; render(); document.querySelector('.dtabs')?.scrollIntoView({ block: 'nearest' }); return; }
   if (t.dataset.vfilter) { app.vfilter = t.dataset.vfilter; render(); return; }
@@ -1535,6 +1588,8 @@ document.addEventListener('change', ev => {
     else if (['headcount', 'capacity'].includes(f)) { e[f] = t.value === '' ? null : Number(t.value); syncCost(e); }
     else if (f === 'fundingOverride') e[f] = t.value || null;
     else if (f === 'end') e.end = t.value && t.value > e.date ? t.value : null;
+    else if (f === 'kind') changeKind(e, t.value);
+    else if (f === 'tpl') changeCategory(e, t.value);
     else e[f] = t.value;
     if (f === 'theme') e.title = `Themed Thursday: ${t.value}`;
     touched(e); render(); return;
@@ -1590,6 +1645,7 @@ window.addEventListener('hashchange', routeFromHash);
 
 /* ---------- Boot ---------- */
 ensurePlan('fall-2026'); ensurePlan('spring-2027');
+Object.values(app.plans).forEach(pl => { pl.events.forEach(enforceSLO); Object.entries(pl.picks || {}).forEach(([id, k]) => { if (k.payer === 'slo' && (k.alcohol || TPL[id]?.retreat)) k.payer = 'attendees'; }); });
 if (location.hash.startsWith('#event-')) routeFromHash(); else render();
 (async () => {
   const db = await Promise.resolve(window.claude?.use?.('db')).catch(() => null);
