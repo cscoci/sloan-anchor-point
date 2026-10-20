@@ -315,6 +315,18 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .ro .chip[draggable] { cursor: pointer }
 .ro .panel.start { display: none }
 .ro #view input:disabled, .ro #view select:disabled, .ro #view textarea:disabled { background: var(--sunk); color: var(--ink); opacity: 1 }
+.adj-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px }
+@media (max-width: 700px) { .adj-grid { grid-template-columns: 1fr } }
+.adj-inputs { display: flex; flex-direction: column; gap: 12px }
+.price-row { display: flex; align-items: center; gap: 6px }
+.price-row input { width: 110px; font-family: var(--display); font-size: 24px; font-weight: 800; padding: 4px 8px }
+.price-row .dollar { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--ink) }
+.adj-result { background: var(--sunk); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px }
+.ar-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px }
+.ar-row.total { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700; font-size: 16px }
+.ar-row.total b { font-size: 20px }
+.ar-row.short { color: var(--brk) } .ar-row.ok { color: var(--ev-fg) }
+.ro .price-row .btn, .ro [data-act="priceReset"] { display: none }
 </style>
 
 </head>
@@ -1122,6 +1134,22 @@ function builderCalc(e, p) {
     : (charge <= 15 ? 100 : charge <= 20 ? 90 : charge <= 25 ? 56 : 42);
   return { lines, sum, total, slo, social, att, over, sloLeft, charge, willing, retreat, hc };
 }
+const roundCharge = raw => raw <= 0 ? 0 : raw <= 10 ? ceil(raw) : ceil(raw / 5) * 5;
+const willingAt = (price, retreat) => retreat
+  ? (price <= 500 ? 100 : price <= 750 ? 68 : price <= 1000 ? 34 : price <= 1250 ? 20 : 14)
+  : (price <= 15 ? 100 : price <= 20 ? 90 : price <= 25 ? 56 : 42);
+/* What attendees need to cover: from the budget lines once they exist, otherwise from the checklist */
+function priceBasis(e, p) {
+  const c = builderCalc(e, p); const turnout = (e.builder.turnout ?? 100) / 100;
+  const payers = Math.max(1, Math.round(c.hc * turnout));
+  const fromLines = (e.budget || []).length > 0;
+  const bt = budgetTotals(e);
+  const att = fromLines ? bt.att : c.att, slo = fromLines ? sloCost(e) : c.slo, social = fromLines ? bt.social : c.social, total = fromLines ? bt.total : c.total;
+  const rec = roundCharge(att / payers);
+  const price = e.chargePP != null ? Number(e.chargePP) : rec;
+  const collect = price * payers;
+  return { c, fromLines, att, slo, social, total, payers, rec, price, collect, diff: collect - att, willing: willingAt(price, c.retreat), recWilling: willingAt(rec, c.retreat) };
+}
 function builderToBudget(e) {
   const hc = Math.max(1, Number(e.headcount) || 1); const fu = funding(e).f;
   e.budget = BB.filter(c => e.builder.rows[c.k]?.on).map(c => {
@@ -1318,7 +1346,7 @@ function secLocation(e) {
 
 function secBudget(e, p, fu) {
   if (!e.builder) e.builder = initBuilder(e);
-  const c = builderCalc(e, p); const b = e.builder; const bt = budgetTotals(e);
+  const c = builderCalc(e, p); const b = e.builder; const bt = budgetTotals(e); const pb = priceBasis(e, p);
   const rows = BB.map(cc => {
     const r = b.rows[cc.k] || (b.rows[cc.k] = { on: false, opt: cc.opts ? cc.opts[0][0] : null, cost: cc.opts ? cc.opts[0][2] : cc.cost });
     const amt = cc.mode === 'pp' ? r.cost * c.hc : r.cost;
@@ -1344,20 +1372,38 @@ function secBudget(e, p, fu) {
         <label class="field" style="flex:0 1 160px">Expected RSVPs<input type="number" min="1" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
     </section>
     <section class="panel est"><h3>2. Estimate & what to charge</h3>
-      <div class="est-total"><span class="muted">Estimated total${b.buffer ? ` incl. ${b.buffer}% buffer` : ''}</span><b class="num">${money(c.total)}</b></div>
+      <div class="est-total"><span class="muted">${pb.fromLines ? 'Total from your budget lines' : `Estimated total${b.buffer ? ` incl. ${b.buffer}% buffer` : ''}`}</span><b class="num">${money(pb.total)}</b></div>
       <div class="split">
-        <div><span class="muted">SLO budget</span><b class="num">${money(c.slo)}</b></div>
-        <div><span class="muted">Attendees</span><b class="num">${money(c.att)}</b></div>
-        ${c.social ? `<div><span class="muted">Social fund</span><b class="num">${money(c.social)}</b></div>` : ''}
+        <div><span class="muted">SLO budget</span><b class="num">${money(pb.slo)}</b></div>
+        <div><span class="muted">Attendees</span><b class="num">${money(pb.att)}</b></div>
+        ${pb.social ? `<div><span class="muted">Social fund</span><b class="num">${money(pb.social)}</b></div>` : ''}
       </div>
-      <div class="charge"><span class="eyebrow">Recommended charge</span><b class="num">${c.charge ? `$${c.charge}` : 'Free'}</b><span>${c.charge ? `per person, rounded up from ${money(c.att / c.hc)}` : fu.f === 'sg' ? 'SLO covers it' : 'nothing for attendees to pay'}</span></div>
-      ${c.charge ? `<p class="hint"><b>${c.willing}%</b> of the cohort said they’d pay this for ${c.retreat ? 'a retreat' : 'an evening event'}.${c.willing < 60 ? ' Consider trimming extras or asking the social fund to chip in.' : ''}</p>` : ''}
-      ${c.over ? `<p class="hint warnchip">Only ${money(c.sloLeft)} of SLO money is left this semester, so ${money(c.over)} moved to attendees.</p>` : fu.f === 'sg' ? `<p class="hint muted">${money(c.sloLeft)} of SLO money left this semester before this event.</p>` : ''}
+      <div class="charge"><span class="eyebrow">Recommended charge</span><b class="num">${pb.rec ? `$${pb.rec}` : 'Free'}</b><span>${pb.rec ? `per person, rounded up from ${money(pb.att / pb.payers)} · ${pb.recWilling}% of the cohort would pay this` : fu.f === 'sg' ? 'SLO covers it' : 'nothing for attendees to pay'}</span></div>
+      ${c.over && !pb.fromLines ? `<p class="hint warnchip">Only ${money(c.sloLeft)} of SLO money is left this semester, so ${money(c.over)} moved to attendees.</p>` : fu.f === 'sg' ? `<p class="hint muted">${money(c.sloLeft)} of SLO money left this semester before this event.</p>` : ''}
       ${b.rows.alcohol?.on ? '<p class="hint muted">Alcohol is always paid by attendees or the social fund, never SLO.</p>' : ''}
-      <div class="row"><button class="btn primary" data-act="useBudget">${(e.budget || []).length ? 'Replace budget lines' : 'Use as budget'}</button><button class="btn" data-act="makeShopping">Start shopping list</button>${c.charge || e.chargePP != null ? `<button class="btn" data-act="setCharge" data-v="${c.charge}">${e.chargePP === c.charge ? 'Charge saved ✓' : `Use $${c.charge} in the promo`}</button>` : ''}</div>
+      <div class="row"><button class="btn primary" data-act="useBudget">${(e.budget || []).length ? 'Replace budget lines' : 'Use as budget'}</button><button class="btn" data-act="makeShopping">Start shopping list</button></div>
+      ${pb.fromLines ? '<p class="hint muted">The estimate now follows your budget lines below. Edit them and this updates.</p>' : ''}
     </section>
   </div>
-  <section class="panel"><div class="panel-head"><h3>3. Budget lines</h3><span class="muted num">${(e.budget || []).length ? `${money(bt.total)} total · SLO ${money(bt.slo)} · Attendees ${money(bt.att)}${bt.social ? ` · Social fund ${money(bt.social)}` : ''}` : 'Nothing yet'}</span></div>
+  <section class="panel adjust"><div class="panel-head"><h3>3. Adjust the price</h3>${e.chargePP != null && e.chargePP !== pb.rec ? `<button class="btn small ghost" data-act="priceReset">Reset to recommended ($${pb.rec})</button>` : ''}</div>
+    <div class="adj-grid">
+      <div class="adj-inputs">
+        <label class="field">Price per person
+          <span class="price-row"><button class="btn small" data-act="priceStep" data-v="-5" aria-label="Lower by $5">−$5</button><span class="dollar">$</span><input type="number" min="0" step="1" data-price="1" value="${pb.price}" aria-label="Price per person"><button class="btn small" data-act="priceStep" data-v="5" aria-label="Raise by $5">+$5</button></span></label>
+        <label class="field">Expected turnout<select data-bbset="turnout">${opt([['100', 'Everyone who RSVPs (100%)'], ['90', '90% of RSVPs'], ['80', '80% of RSVPs'], ['70', '70% of RSVPs']], String(b.turnout ?? 100))}</select></label>
+        <p class="hint muted">${pb.payers} paying people from ${c.hc} RSVPs. Change RSVPs in step 1, or edit the budget lines below.</p>
+      </div>
+      <div class="adj-result">
+        <div class="ar-row"><span class="muted">You collect</span><b class="num">${money(pb.collect)}</b></div>
+        <div class="ar-row"><span class="muted">Attendee costs</span><b class="num">${money(pb.att)}</b></div>
+        <div class="ar-row total ${pb.diff < -0.5 ? 'short' : 'ok'}"><span>${pb.diff < -0.5 ? 'Shortfall' : pb.diff > 0.5 ? 'Extra' : 'Break even'}</span><b class="num">${Math.abs(pb.diff) > 0.5 ? money(Math.abs(pb.diff)) : '$0'}</b></div>
+        <p class="hint">${pb.diff < -0.5 ? `Cover it by trimming the budget, raising the price, or using the opt-in social fund.` : pb.diff > 0.5 ? `The extra can go to the social fund or a buffer for surprises.` : 'Price covers costs exactly.'}</p>
+        ${pb.price ? `<p class="hint"><b>${pb.willing}%</b> of the cohort said they’d pay $${pb.price} for ${c.retreat ? 'a retreat' : 'an evening event'}.</p>` : ''}
+        <p class="hint muted">${e.chargePP != null ? `The promo uses $${e.chargePP}.` : 'The promo will use this price once you change it.'}</p>
+      </div>
+    </div>
+  </section>
+  <section class="panel"><div class="panel-head"><h3>4. Budget lines</h3><span class="muted num">${(e.budget || []).length ? `${money(bt.total)} total · SLO ${money(bt.slo)} · Attendees ${money(bt.att)}${bt.social ? ` · Social fund ${money(bt.social)}` : ''}` : 'Nothing yet'}</span></div>
     ${(e.budget || []).length ? `<div class="li budget-li li-head"><span>Item</span><span>Qty</span><span>Unit $</span><span class="r">Total</span><span>Paid by</span><span></span></div>${lines}` : '<p class="muted" style="margin:0">Click “Use as budget” above, or add lines yourself.</p>'}
     <div><button class="btn small" data-act="addItem" data-list="budget">Add a line</button></div>
   </section>`;
@@ -1523,6 +1569,11 @@ document.addEventListener('click', async ev => {
   }
   if (act === 'useBudget') { const e = currentDetail(); if (!e) return; snapshot(); builderToBudget(e); touched(e); render(); toastUndo('Budget lines updated'); return; }
   if (act === 'makeShopping') { const e = currentDetail(); if (!e) return; e.builder = e.builder || initBuilder(e); const n = shoppingFromBuilder(e); touched(e); app.dsec = 'shopping'; render(); toast(n ? `Added ${n} items to the shopping list` : 'The shopping list already has these items'); return; }
+  if (act === 'priceStep' || act === 'priceReset') {
+    const e = currentDetail(); if (!e) return; const pb = priceBasis(e, plan());
+    e.chargePP = act === 'priceReset' ? pb.rec : Math.max(0, pb.price + Number(t.dataset.v));
+    touched(e); render(); return;
+  }
   if (act === 'setCharge') { const e = currentDetail(); if (!e) return; e.chargePP = Number(t.dataset.v) || 0; touched(e); render(); toast('Saved. The promo now uses this price.'); return; }
   if (act === 'addTasks') { const e = currentDetail(); if (!e) return; addTasks(e); touched(e); render(); return; }
   if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
@@ -1625,6 +1676,7 @@ document.addEventListener('change', ev => {
     else r.cost = Number(t.value) || 0;
     touched(e); render(); return;
   }
+  if (t.dataset.price) { const e = currentDetail(); if (!e) return; e.chargePP = Math.max(0, Math.round(Number(t.value) || 0)); touched(e); render(); return; }
   if (t.dataset.bbset) { const e = currentDetail(); if (!e) return; e.builder[t.dataset.bbset] = Number(t.value); touched(e); render(); return; }
   if (t.dataset.list) {
     const e = currentDetail(); if (!e) return; const row = e[t.dataset.list][+t.dataset.i]; const f = t.dataset.f;
