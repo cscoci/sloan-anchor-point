@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="CBC skeleton pirate mascot">
+  <!-- coat and shoulders -->
+  <path d="M18 120c2-18 14-28 30-30h24c16 2 28 12 30 30z" fill="#2B2420" stroke="#14100E" stroke-width="2.5"/>
+  <path d="M48 90l12 16 12-16" fill="#B8322A" stroke="#14100E" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M44 92l-8 26M76 92l8 26" stroke="#4A3B30" stroke-width="2.5"/>
+  <!-- neck bones -->
+  <rect x="54" y="80" width="12" height="12" rx="3" fill="#EDE3CC" stroke="#14100E" stroke-width="2.5"/>
+  <!-- skull -->
+  <path d="M60 30c-19 0-31 12-31 29 0 9 4 15 9 19v6c0 3 2 5 5 5h34c3 0 5-2 5-5v-6c5-4 9-10 9-19 0-17-12-29-31-29z" fill="#EDE3CC" stroke="#14100E" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M34 64c3 8 8 12 8 12" fill="none" stroke="#C9B994" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- grin -->
+  <path d="M45 79c9 5 21 5 30 0" fill="#14100E" stroke="#14100E" stroke-width="2.5" stroke-linejoin="round"/>
+  <g stroke="#EDE3CC" stroke-width="2"><path d="M52 80v4M60 81v4.5M68 80v4"/></g>
+  <path d="M60 67l-4 7h8z" fill="#14100E"/>
+  <!-- round sunglasses -->
+  <path d="M40 58h40" stroke="#14100E" stroke-width="3"/>
+  <circle cx="48" cy="60" r="9" fill="#14100E"/><circle cx="72" cy="60" r="9" fill="#14100E"/>
+  <path d="M43 56a6 6 0 0 1 5-3M67 56a6 6 0 0 1 5-3" fill="none" stroke="#F2B630" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <g transform="translate(0 -4)">
+  <!-- red bandana under the hat -->
+  <path d="M30 50c8-6 20-9 30-9s22 3 30 9l-2 6c-8-5-18-7-28-7s-20 2-28 7z" fill="#B8322A" stroke="#14100E" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M31 52c-7 2-11 8-12 14 4-1 8-4 11-8M32 54c-3 6-3 11 0 15 2-4 3-9 3-13" fill="#B8322A" stroke="#14100E" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(0 -8)">
+  <!-- tricorn hat -->
+  <path d="M34 40c2-12 13-19 26-19s24 7 26 19z" fill="#3A302A" stroke="#14100E" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M8 34c10 8 20 12 30 13 8 1 15 4 22 10 7-6 14-9 22-10 10-1 20-5 30-13-4 14-16 20-30 21-8 1-15 4-22 9-7-5-14-8-22-9C24 54 12 48 8 34z" fill="#2B2420" stroke="#14100E" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M12 38c9 6 18 9 27 10 8 1 15 4 21 9 6-5 13-8 21-9 9-1 18-4 27-10" fill="none" stroke="#C9A35C" stroke-width="2" stroke-linecap="round"/>
+  <!-- tiny skull badge -->
+  <g transform="translate(60 33)"><circle r="4.5" fill="#EDE3CC" stroke="#14100E" stroke-width="1.2"/><circle cx="-1.6" cy="-0.5" r="1" fill="#14100E"/><circle cx="1.6" cy="-0.5" r="1" fill="#14100E"/></g>
+  </g>
+  <!-- tankard -->
+  <g transform="translate(92 70) rotate(12)">
+    <path d="M-4 4c-6 0-8 4-8 9s2 9 8 9" fill="none" stroke="#14100E" stroke-width="5"/><path d="M-4 4c-6 0-8 4-8 9s2 9 8 9" fill="none" stroke="#9AA3A6" stroke-width="2.5"/>
+    <rect x="-4" y="0" width="20" height="28" rx="3" fill="#9AA3A6" stroke="#14100E" stroke-width="2.5"/>
+    <path d="M-4 7h20M-4 21h20" stroke="#6F777A" stroke-width="2"/>
+    <path d="M-6 1c0-5 4-7 8-6 2-3 8-3 10 0 4-1 8 2 7 6z" fill="#FFF6DD" stroke="#14100E" stroke-width="2"/>
+  </g>
+  <!-- bony hand on tankard -->
+  <g fill="#EDE3CC" stroke="#14100E" stroke-width="2"><rect x="83" y="84" width="16" height="7" rx="3.5"/><rect x="85" y="90" width="14" height="6" rx="3"/></g>
+</svg>
