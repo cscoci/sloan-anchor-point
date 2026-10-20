@@ -347,6 +347,12 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .pub-card { gap: 6px }
 .pub-card b { font-size: 18px }
 .pub-card a { color: var(--sg); font-weight: 600 }
+.pop-head h2 { font-size: 24px; margin-top: 2px }
+.pop-rows { display: flex; flex-direction: column; gap: 12px }
+.pop-row { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: baseline }
+.pop-stack { display: flex; flex-direction: column; gap: 3px }
+.pop-stack a { color: var(--sg); font-weight: 600 }
+.ro .chip { cursor: pointer }
 </style>
 
 </head>
@@ -1250,9 +1256,26 @@ const typeFields = e => `<div class="row"><label class="field">Type<select data-
 const opt = (opts, v) => opts.map(([val, l]) => `<option value="${val}" ${String(v ?? '') === val ? 'selected' : ''}>${l}</option>`).join('');
 const pct = n => `${Math.round(n)}%`;
 
+const fmtTime = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+function publicPopup(id) {
+  const [sem, e] = findEvent(id); if (!e) return;
+  const v = e._pub ? e : pubOf(e); const p = app.plans[sem];
+  const when = `${fmt(v.date)}${v.end ? ' to ' + fmt(v.end) : ''}${v.startTime ? ' · ' + fmtTime(v.startTime) + (v.endTime ? '–' + fmtTime(v.endTime) : '') : ''}`;
+  const isEv = v.kind === 'event' || v.kind === 'pre';
+  const where = v.venue ? `<b>${esc(v.venue)}</b>${v.address ? `<span>${esc(v.address)}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Open in Maps ↗</a>` : ''}` : '<span class="muted">Location coming soon</span>';
+  const cost = v.price ? `<b class="num">$${v.price} per person</b>` : `<b>Free</b>${v.platform === 'sg' ? '<span class="muted">Covered by CBC funds</span>' : ''}`;
+  const rsvp = v.platform === 'sg' ? 'RSVP on Sloan Groups' : v.platform === 'partiful' ? 'RSVP on Partiful (link in the cohort WhatsApp)' : '';
+  modal(`<div class="pop-head"><span class="eyebrow">${esc(p.label)}</span><h2>${esc(v.kind === 'themed' ? `Themed Thursday: ${v.theme || ''}` : v.title)}</h2></div>
+    <div class="pop-rows">
+      <div class="pop-row"><span class="eyebrow">When</span><div>${when}</div></div>
+      ${isEv ? `<div class="pop-row"><span class="eyebrow">Where</span><div class="pop-stack">${where}</div></div>
+      <div class="pop-row"><span class="eyebrow">Cost</span><div class="pop-stack">${cost}${rsvp ? `<span class="muted">${rsvp}</span>` : ''}</div></div>` : ''}
+    </div>
+    <div class="actions"><span></span><button class="btn primary" data-act="closeModal">Close</button></div>`);
+}
 function viewPublic(e, semId) {
   const p = app.plans[semId]; const v = e._pub ? e : pubOf(e);
-  const when = `${fmt(v.date)}${v.end ? ' to ' + fmt(v.end) : ''}${v.startTime ? ' · ' + esc(v.startTime) + (v.endTime ? '–' + esc(v.endTime) : '') : ''}`;
+  const when = `${fmt(v.date)}${v.end ? ' to ' + fmt(v.end) : ''}${v.startTime ? ' · ' + fmtTime(v.startTime) + (v.endTime ? '–' + fmtTime(v.endTime) : '') : ''}`;
   const where = v.venue ? `<b>${esc(v.venue)}</b>${v.address ? `<span>${esc(v.address)}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Open in Maps ↗</a>` : ''}` : '<span class="muted">Location coming soon</span>';
   const cost = v.platform === undefined ? '' : v.price ? `<b class="num">$${v.price}</b><span>per person</span>` : `<b>Free</b><span>${v.platform === 'sg' ? 'Covered by CBC funds' : ''}</span>`;
   const rsvp = v.platform === 'sg' ? 'RSVP on Sloan Groups' : v.platform === 'partiful' ? 'RSVP on Partiful (link in the cohort WhatsApp)' : '';
@@ -1520,7 +1543,7 @@ function select(id) {
 function renderSelBar() {
   const host = $('#selHost'); if (!host) return;
   const e = app.selected && !app.detailId && app.tab === 'calendar' ? plan().events.find(x => x.id === app.selected) : null;
-  if (!e) { host.innerHTML = ''; return; }
+  if (!e || ro()) { host.innerHTML = ''; return; }
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
     <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}</span></div>
     <div class="row">
@@ -1534,6 +1557,7 @@ function renderSelBar() {
 function openDetails(id) { app.selected = id; app.cameFromApp = true; location.hash = 'event-' + id; }
 function routeFromHash() {
   const m = location.hash.match(/^#event-(.+)$/);
+  if (m && ro()) { const [sem, e] = findEvent(m[1]); if (e) { app.semId = sem; app.detailId = null; app.tab = 'calendar'; history.replaceState(null, '', location.pathname); render(); publicPopup(e.id); return; } }
   if (m) { const [sem, e] = findEvent(m[1]); if (e) { if (app.detailId !== e.id) { app.dsec = 'overview'; app.vq = ''; app.vfilter = 'match'; } app.semId = sem; app.detailId = e.id; render(); window.scrollTo({ top: 0 }); return; } }
   const wasDetail = app.detailId; app.detailId = null; render();
   if (wasDetail) { const c = document.querySelector(`[data-ev="${wasDetail}"]`); if (c) { c.scrollIntoView({ block: 'center' }); select(wasDetail); } }
@@ -1570,7 +1594,7 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, [data-act], [data-ev]');
   if (!t) { if (app.selected && !ev.target.closest('.selbar') && ev.target.closest('#view')) select(null); return; }
   const p = plan();
-  if (t.dataset.ev) { select(t.dataset.ev); return; }
+  if (t.dataset.ev) { if (ro()) { publicPopup(t.dataset.ev); return; } select(t.dataset.ev); return; }
   if (t.dataset.open) { openDetails(t.dataset.open); return; }
   if (t.dataset.sem) { app.semId = t.dataset.sem; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
   if (t.dataset.tab) { app.tab = t.dataset.tab; app.selected = null; if (app.detailId) { app.detailId = null; history.replaceState(null, '', location.pathname); } render(); window.scrollTo({ top: 0 }); return; }
@@ -1591,7 +1615,7 @@ document.addEventListener('click', async ev => {
     touched(e); render(); toastUndo(v.alcohol === false && e.alcohol ? `Using ${v.name}. Heads up: no alcohol allowed there.` : `Using ${v.name}`); return;
   }
   const act = t.dataset.act;
-  if (act === 'closeModal') { if (t.classList.contains('scrim') && ev.target !== t) return; modal(''); return; }
+  if (act === 'closeModal') { if (t.classList.contains('scrim') && (ev.target !== t || Date.now() - (app.modalAt || 0) < 450)) return; modal(''); return; }
   if (act === 'signIn') { signInDialog(); return; }
   if (act === 'signOut') { await SYNC.sb.auth.signOut(); location.reload(); return; }
   if (act === 'committee') { committeeDialog(); return; }
@@ -1662,7 +1686,7 @@ document.addEventListener('click', async ev => {
 
 document.addEventListener('dblclick', ev => {
   const c = ev.target.closest('[data-ev]'); if (!c) return;
-  ev.preventDefault(); getSelection()?.removeAllRanges(); openDetails(c.dataset.ev);
+  ev.preventDefault(); getSelection()?.removeAllRanges(); if (ro()) return; openDetails(c.dataset.ev);
 });
 
 /* Drag and drop on the month grid */
@@ -1952,15 +1976,18 @@ function renderAuth() {
     : `<button data-act="signIn">Committee sign in</button>`;
   if (host.innerHTML !== html) host.innerHTML = html;
 }
-function modal(html) { $('#modalHost').innerHTML = html ? `<div class="scrim" data-act="closeModal"><div class="dialog" role="dialog" aria-modal="true">${html}</div></div>` : ''; }
+function modal(html) { app.modalAt = Date.now(); $('#modalHost').innerHTML = html ? `<div class="scrim" data-act="closeModal"><div class="dialog" role="dialog" aria-modal="true">${html}</div></div>` : ''; }
+const codeMode = () => String((window.CBC_CONFIG || {}).signInMethod || '').toLowerCase() === 'code';
 function signInDialog(sent) {
-  modal(sent ? `<h2>Check your email</h2><p>We sent a sign-in email to <b>${esc(sent)}</b>. Click the link in it on this device. If the email shows a 6-digit code, you can type it here instead.</p>
-      <form id="codeForm" class="row" data-email="${esc(sent)}"><label class="field" style="flex:1 1 160px">Code from the email<input type="text" id="signInCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required></label><button class="btn primary" type="submit">Sign in</button></form>
-      <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn" data-act="closeModal">Close</button></div>`
-    : `<h2>Committee sign in</h2><p class="muted" style="margin:0">Enter your MIT email. We’ll send you a one-time sign-in link. Only emails on the committee list can make changes; everyone else can view.</p>
-      <form id="signInForm" class="row"><label class="field" style="flex:1 1 240px">Email<input type="email" id="signInEmail" required placeholder="kerberos@mit.edu" autocomplete="email"></label><button class="btn primary" type="submit">Send sign-in link</button></form>
+  if (sent && codeMode()) modal(`<h2>Enter your code</h2><p>We emailed a sign-in code to <b>${esc(sent)}</b>. It can take a minute to arrive.</p>
+      <form id="codeForm" class="row" data-email="${esc(sent)}"><label class="field" style="flex:1 1 160px">Code<input type="text" id="signInCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required></label><button class="btn primary" type="submit">Sign in</button></form>
+      <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn" data-act="closeModal">Close</button></div>`);
+  else if (sent) modal(`<h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(sent)}</b>. Open the email on this device and click the link. You’ll come back here signed in.</p>
+      <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn primary" data-act="closeModal">OK</button></div>`);
+  else modal(`<h2>Committee sign in</h2><p class="muted" style="margin:0">Enter your MIT email and we’ll send you a one-time ${codeMode() ? 'code' : 'sign-in link'}. Only emails on the committee list can make changes; everyone else can view.</p>
+      <form id="signInForm" class="row"><label class="field" style="flex:1 1 240px">Email<input type="email" id="signInEmail" required placeholder="kerberos@mit.edu" autocomplete="email"></label><button class="btn primary" type="submit">${codeMode() ? 'Send code' : 'Send sign-in link'}</button></form>
       <div class="actions"><span></span><button class="btn" data-act="closeModal">Cancel</button></div>`);
-  setTimeout(() => $('#signInEmail')?.focus(), 30);
+  setTimeout(() => ($('#signInCode') || $('#signInEmail'))?.focus(), 30);
 }
 async function committeeDialog(msg) {
   const { data, error } = await SYNC.sb.from('editors').select('*').order('added_at');

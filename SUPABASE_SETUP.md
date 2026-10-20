@@ -24,14 +24,34 @@ If you ran `schema.sql` before this step was added, also open `supabase/viewer-p
 3. **Redirect URLs:** click **Add URL** and enter `https://cbcplanning.vercel.app/**`
 4. Click **Save**.
 
-## 4. (Optional) Add a sign-in code to the email
-Skip this step for now. Supabase only lets you edit the email once you connect your own email sender (custom SMTP), and the sign-in link works without it.
+## 4. (Optional) Email a 6-digit code instead of a link
+By default Supabase emails a sign-in **link**. To email a **code** instead, Supabase requires your own email sender first. About 10 minutes with a Gmail account:
 
-Come back to it only if sign-in links from your MIT inbox say "invalid or expired". That can happen when MIT's email security opens the link before you do. To fix it:
-1. Set up custom SMTP: **Authentication → Emails → Set up SMTP**. A Gmail account works: turn on 2-Step Verification, create an App Password at myaccount.google.com/apppasswords, then enter host `smtp.gmail.com`, port `465`, username = the Gmail address, password = the App Password, sender email = the same Gmail address.
-2. Then open **Magic link or OTP**, switch Body to **Source**, and add this line below the link:
-   `<p>Or enter this code on the planner: {{ .Token }}</p>`
-3. Save. The planner's sign-in box already accepts the code.
+**A. Make a Gmail app password**
+1. Use a Gmail account for the committee (for example a CBC social account). Turn on **2-Step Verification** at myaccount.google.com/security.
+2. Go to myaccount.google.com/apppasswords, create one named `Supabase`, and copy the 16-letter password.
+
+**B. Connect it in Supabase**
+1. **Authentication → Emails → SMTP Settings** (or the **Set up SMTP** button), and turn on **Enable custom SMTP**.
+2. Sender email: the Gmail address. Sender name: `CBC Event Planner`.
+3. Host `smtp.gmail.com`, Port `465`, Username: the Gmail address, Password: the app password. **Save**.
+
+**C. Change the email to show a code**
+1. **Authentication → Emails → Magic link or OTP**. It's editable now.
+2. Subject: `Your CBC Event Planner code`
+3. Switch Body to **Source**, replace everything with this, and **Save**:
+   ```html
+   <h2>Your CBC Event Planner code</h2>
+   <p>Enter this code on the planner to sign in:</p>
+   <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+   <p>It expires soon. If you didn't ask for it, you can ignore this email.</p>
+   ```
+
+**D. Tell the planner to ask for a code**
+1. In `config.js`, change `signInMethod: 'link'` to `signInMethod: 'code'`, save, and push.
+2. The sign-in box now says **Send code** and then asks for the code.
+
+A code also avoids MIT's email security "clicking" the link before you do.
 
 ## 5. Connect the website
 1. Go to **Project Settings → API Keys** (or click **Connect** at the top of the project).
