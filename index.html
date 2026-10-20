@@ -298,6 +298,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .charge b { font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1 }
 .slo-rule { background: var(--sg-bg); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: 13px }
 .slo-rule b { color: var(--sg) }
+.fixed { display: block; padding: 7px 9px; border: 1px dashed var(--line); border-radius: 8px; color: var(--ink); font-weight: 600 }
 </style>
 
 </head>
@@ -440,7 +441,8 @@ function recommended(t, sem) {
 }
 
 /* ---- Funding rule ---- */
-/* SLO money (Sloan Groups events) can't pay for alcohol or retreats */
+/* CBC gets $1,500 of SLO money per semester. It can't pay for alcohol or retreats. */
+const SLO_PER_SEMESTER = 1500;
 const isRetreat = e => !!TPL[e.tpl]?.retreat;
 const ALC_RE = /(?<!non-)alcohol|beer|wine|liquor|cocktail|hard seltzer|full bar|bar tab|spirits|hard cider|champagne|prosecco|tequila|vodka|rum\b|whiskey/i;
 const isAlcLine = b => !!b.alc || ALC_RE.test(b.item || '');
@@ -627,7 +629,7 @@ function newPlan(semId) {
   return {
     id: sem.id, label: sem.label, season: sem.season, start: sem.start, end: sem.end,
     periods: sem.periods.map(p => ({ ...p })), anchors: sem.anchors.map(a => ({ ...a })),
-    sloBudget: 1500, themed: { on: true, themes: [...sem.themes] }, picks, events: [], generatedAt: null
+    sloBudget: SLO_PER_SEMESTER, themed: { on: true, themes: [...sem.themes] }, picks, events: [], generatedAt: null
   };
 }
 
@@ -825,7 +827,7 @@ function viewPlan() {
 
   <section class="panel">
     <div class="panel-head"><h2>1. When is the semester?</h2><span class="muted">Breaks and finals stay clear. “Light” weeks get fewer events.</span></div>
-    <div class="row"><label class="field">First day<input type="date" data-plan="start" value="${p.start}"></label><label class="field">Last day<input type="date" data-plan="end" value="${p.end}"></label><label class="field">SLO budget ($)<input type="number" data-plan="sloBudget" value="${p.sloBudget}"></label></div>
+    <div class="row"><label class="field">First day<input type="date" data-plan="start" value="${p.start}"></label><label class="field">Last day<input type="date" data-plan="end" value="${p.end}"></label><div class="field">SLO budget<span class="fixed num">$1,500 for ${esc(p.label)}</span></div></div>
     <div class="list-rows">${p.periods.map((x, i) => `<div class="lrow period">
       <input type="text" aria-label="Period name" data-period="${i}" data-f="name" value="${esc(x.name)}">
       <input type="date" aria-label="Start" data-period="${i}" data-f="start" value="${x.start}"><input type="date" aria-label="End" data-period="${i}" data-f="end" value="${x.end}">
@@ -845,7 +847,7 @@ function viewPlan() {
 
   <section class="panel">
     <div class="panel-head"><h2>3. Which events should we plan?</h2><span class="muted num">${on} picked · ranked by survey interest</span></div>
-    <p class="muted" style="margin:0">Each answer sets the platform. Alcohol or attendees paying means <span class="plat partiful">Partiful</span>. Alcohol-free and paid from the $${p.sloBudget.toLocaleString()} SLO budget means <span class="plat sg">Sloan Groups</span>.${sem.holidays ? ` Cultural dates this term: ${esc(sem.holidays)}` : ''}</p>
+    <p class="muted" style="margin:0">Each answer sets the platform. Alcohol or attendees paying means <span class="plat partiful">Partiful</span>. Alcohol-free and paid from the semester’s $1,500 SLO budget means <span class="plat sg">Sloan Groups</span>.${sem.holidays ? ` Cultural dates this term: ${esc(sem.holidays)}` : ''}</p>
     <div class="cards">${tpls.map(card).join('')}</div>
   </section>
 
@@ -857,19 +859,23 @@ function viewPlan() {
 }
 
 function stats(p) {
-  const ev = p.events.filter(e => e.kind === 'event' || e.kind === 'pre');
+  const ev = p.events.filter(e => (e.kind === 'event' || e.kind === 'pre') && inRange(e.date, p.start, p.end));
   const slo = ev.reduce((s, e) => s + sloCost(e), 0);
   const nSG = ev.filter(e => funding(e).f === 'sg').length, nP = ev.filter(e => funding(e).f === 'partiful').length;
   const nW = ev.filter(e => warnings(p, e).length).length;
   return { slo, nSG, nP, nW, nPre: ev.filter(e => e.kind === 'pre').length };
 }
 
+function otherSem(p) {
+  const o = Object.values(app.plans).filter(x => x.id !== p.id);
+  return o.length ? `<span class="muted" style="font-size:12px">Each semester has its own $1,500. ${o.map(x => `${esc(x.label)}: ${money(stats(x).slo)} used`).join(' · ')}</span>` : '';
+}
 function summary(p) {
   const s = stats(p); const pct = Math.min(100, s.slo / p.sloBudget * 100); const over = s.slo > p.sloBudget;
   return `<div class="summary">
-    <div class="tile budget"><span>SLO budget used (Sloan Groups events)</span><b class="num">${money(s.slo)} <span style="font-size:15px;font-weight:600" class="muted">of ${money(p.sloBudget)}</span></b>
+    <div class="tile budget"><span>${esc(p.label)} SLO budget used (Sloan Groups events)</span><b class="num">${money(s.slo)} <span style="font-size:15px;font-weight:600" class="muted">of ${money(p.sloBudget)}</span></b>
       <div class="meter ${over ? 'over' : ''}" role="img" aria-label="${Math.round(pct)}% used"><i style="width:${pct}%"></i></div>
-      <span>${over ? `<b style="color:var(--brk)">${money(s.slo - p.sloBudget)} over.</b> Trim headcount or move an event to Partiful.` : `${money(p.sloBudget - s.slo)} left to spend`}</span></div>
+      <span>${over ? `<b style="color:var(--brk)">${money(s.slo - p.sloBudget)} over.</b> Trim headcount or move an event to Partiful.` : `${money(p.sloBudget - s.slo)} left this semester`}</span>${otherSem(p)}</div>
     <div class="tile"><b class="num">${s.nSG}</b><span><span class="plat sg">Sloan Groups</span> events</span></div>
     <div class="tile"><b class="num">${s.nP}</b><span><span class="plat partiful">Partiful</span> events, incl. ${s.nPre} pregames</span></div>
     <div class="tile"><b class="num">${s.nW}</b><span>${s.nW ? 'events need a look' : 'no warnings'}</span></div>
@@ -940,7 +946,7 @@ function viewList() {
     <div class="panel-head"><h2>Events, platforms & budget</h2><span class="row"><button class="btn small" data-act="csv">Download spreadsheet (.csv)</button><button class="btn small" data-act="ics">Download calendar (.ics)</button></span></div>
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Event</th><th>Platform</th><th class="r">Per person</th><th class="r">People</th><th class="r">SLO cost</th><th></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7" class="muted">No events yet. Build a draft from the Plan tab.</td></tr>'}</tbody>
-    <tfoot><tr><td colspan="5">Total from SLO budget</td><td class="r num">${money(s.slo)}</td><td class="muted">of ${money(p.sloBudget)}</td></tr></tfoot></table></div>
+    <tfoot><tr><td colspan="5">Total from the ${esc(p.label)} SLO budget</td><td class="r num">${money(s.slo)}</td><td class="muted">of ${money(p.sloBudget)}</td></tr></tfoot></table></div>
     <div id="exportBox"></div>
   </section>
   <section class="panel">
@@ -1092,7 +1098,7 @@ function builderCalc(e, p) {
   const sum = lines.reduce((s, l) => s + l.amt, 0);
   const total = sum * (1 + (b.buffer || 0) / 100);
   const fu = funding(e).f;
-  const usedElsewhere = p.events.filter(x => x.id !== e.id).reduce((s, x) => s + sloCost(x), 0);
+  const usedElsewhere = p.events.filter(x => x.id !== e.id && (x.kind === 'event' || x.kind === 'pre') && inRange(x.date, p.start, p.end)).reduce((s, x) => s + sloCost(x), 0);
   const sloLeft = Math.max(0, p.sloBudget - usedElsewhere);
   const k = 1 + (b.buffer || 0) / 100;
   let slo = 0, social = 0, att = 0;
@@ -1400,7 +1406,13 @@ function moveEvent(e, date) {
   if (!date || date === e.date) return;
   const delta = diffDays(e.date, date); e.date = date; if (e.end) e.end = addDays(e.end, delta);
   (e.tasks || []).forEach(t => { if (t.due) t.due = addDays(t.due, delta); });
-  e.locked = true; plan().events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+  e.locked = true;
+  const cur = Object.values(app.plans).find(pl => pl.events.includes(e)) || plan();
+  if (!inRange(e.date, cur.start, cur.end)) {
+    const dest = Object.values(app.plans).find(pl => pl !== cur && inRange(e.date, pl.start, pl.end));
+    if (dest) { cur.events = cur.events.filter(x => x !== e); dest.events.push(e); lsSet('cbc-plan-' + dest.id, JSON.stringify(dest)); setTimeout(() => toast(`Moved to ${dest.label}. It now counts against that semester’s SLO budget.`), 0); }
+  }
+  [cur, plan()].forEach(pl => pl.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)));
 }
 function deleteEvent(id) {
   const p = plan(); const e = p.events.find(x => x.id === id); if (!e) return;
@@ -1645,7 +1657,7 @@ window.addEventListener('hashchange', routeFromHash);
 
 /* ---------- Boot ---------- */
 ensurePlan('fall-2026'); ensurePlan('spring-2027');
-Object.values(app.plans).forEach(pl => { pl.events.forEach(enforceSLO); Object.entries(pl.picks || {}).forEach(([id, k]) => { if (k.payer === 'slo' && (k.alcohol || TPL[id]?.retreat)) k.payer = 'attendees'; }); });
+Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.events.forEach(enforceSLO); Object.entries(pl.picks || {}).forEach(([id, k]) => { if (k.payer === 'slo' && (k.alcohol || TPL[id]?.retreat)) k.payer = 'attendees'; }); });
 if (location.hash.startsWith('#event-')) routeFromHash(); else render();
 (async () => {
   const db = await Promise.resolve(window.claude?.use?.('db')).catch(() => null);

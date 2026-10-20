@@ -8,7 +8,7 @@ A planning tool for the Caribbean Ocean social committee (MIT Sloan MBA).
 - **Budget & promos**: tracks the $1,500 SLO budget, exports .csv / .ics, and writes WhatsApp promos and a weekly digest.
 
 ## SLO budget rules
-- SLO money ($1,500/semester) only goes to **Sloan Groups** events.
+- CBC gets **$1,500 of SLO money per semester**. Each semester's budget is tracked on its own (Fall and Spring each get $1,500), and an event moved into another semester counts against that semester's budget. SLO money only goes to **Sloan Groups** events.
 - It can never pay for **alcohol** or **retreats**. The planner enforces this: turning alcohol on or picking a retreat moves the event to Partiful and moves any SLO budget lines to attendees.
 
 ## Changing an event's type
