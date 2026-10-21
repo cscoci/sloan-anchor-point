@@ -362,6 +362,12 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 .save-state { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px }
 .save-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor }
 .save-state.ok { color: var(--ev-fg) } .save-state.saving { color: var(--muted) } .save-state.dirty { color: var(--warn) } .save-state.err { color: var(--brk) }
+.owners { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 400; color: var(--ink) }
+.owner { display: inline-flex; align-items: center; gap: 6px; background: var(--plum-soft); border-radius: 999px; padding: 3px 4px 3px 4px; font-size: 13px; font-weight: 600 }
+.owner .av { width: 22px; height: 22px; border-radius: 50%; background: var(--plum); color: var(--plum-ink); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800 }
+.owner button { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 0 4px; font-size: 12px }
+.owners select { width: auto; min-width: 180px; padding: 5px 8px; font-size: 13px }
+.ro .owner button, .ro .owners select { display: none }
 </style>
 
 </head>
@@ -1364,6 +1370,14 @@ function viewDetails(e, semId) {
   return head + warn + body + bar;
 }
 
+function ownersField(e) {
+  const owners = e.owners || []; const all = committeeList();
+  const avail = all.filter(c => !owners.includes(c.email));
+  return `<div class="field">Event owners
+    <div class="owners">${owners.map(o => `<span class="owner"><span class="av">${esc(nameFor(o).slice(0, 1))}</span>${esc(nameFor(o))}<button type="button" data-owner-rm="${esc(o)}" aria-label="Remove ${esc(nameFor(o))}">✕</button></span>`).join('')}
+      ${all.length ? (avail.length ? `<select data-owner-add aria-label="Add an owner"><option value="">+ Add an owner…</option>${avail.map(c => `<option value="${esc(c.email)}">${esc(c.name ? `${c.name} (${c.email})` : c.email)}</option>`).join('')}</select>` : '<span class="muted" style="font-weight:400">Everyone on the committee is assigned</span>') : '<span class="muted" style="font-weight:400">Add committee members with the Committee button (top right), then assign them here.</span>'}
+    </div></div>`;
+}
 function secOverview(e, p, fu) {
   const planned = isPlanned(e) || app.startedBlank === e.id;
   const bt = budgetTotals(e);
@@ -1389,6 +1403,7 @@ function secOverview(e, p, fu) {
   </div>
   <div class="d-grid">
     <section class="panel"><h3>When & who</h3>
+      ${ownersField(e)}
       <div class="row"><label class="field">Date<input type="date" data-d="date" value="${e.date}"></label><label class="field">Ends (multi-day)<input type="date" data-d="end" value="${e.end || ''}"></label></div>
       <div class="row"><label class="field">Start time<input type="time" data-d="startTime" value="${e.startTime || ''}"></label><label class="field">End time<input type="time" data-d="endTime" value="${e.endTime || ''}"></label><label class="field">Expected RSVPs<input type="number" min="0" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
       ${typeFields(e)}
@@ -1592,7 +1607,7 @@ function renderSelBar() {
   const e = app.selected && !app.detailId && app.tab === 'calendar' ? plan().events.find(x => x.id === app.selected) : null;
   if (!e || ro()) { host.innerHTML = ''; return; }
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
-    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}</span></div>
+    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}</span></div>
     ${e.kind === 'event' || e.kind === 'pre' ? `<div class="seg sel-status" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-selstatus="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
     <div class="row">
       <button class="btn small primary" data-open="${e.id}">Open details</button><a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">New tab ↗</a>
@@ -1642,6 +1657,7 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, [data-act], [data-ev]');
   if (!t) { if (app.selected && !ev.target.closest('.selbar') && ev.target.closest('#view')) select(null); return; }
   const p = plan();
+  if (t.dataset.ownerRm) { const e = currentDetail(); if (!e) return; e.owners = (e.owners || []).filter(o => o !== t.dataset.ownerRm); touched(e); render(); return; }
   if (t.dataset.selstatus) {
     const e = p.events.find(x => x.id === app.selected); if (!e) return;
     if ((e.status || 'idea') !== t.dataset.selstatus) { snapshot(); e.status = t.dataset.selstatus; touched(e); render(); toastUndo(`${e.title}: ${STATUS.find(x => x[0] === e.status)[1]}`); }
@@ -1673,7 +1689,7 @@ document.addEventListener('click', async ev => {
   if (act === 'signOut') { await SYNC.sb.auth.signOut(); location.reload(); return; }
   if (act === 'committee') { committeeDialog(); return; }
   if (act === 'seed') { seedShared(); return; }
-  if (t.dataset.rmeditor) { const { error } = await SYNC.sb.from('editors').delete().eq('email', t.dataset.rmeditor); committeeDialog(error ? error.message : `Removed ${t.dataset.rmeditor}`); return; }
+  if (t.dataset.rmeditor) { const { error } = await SYNC.sb.from('editors').delete().eq('email', t.dataset.rmeditor); await loadCommittee(); committeeDialog(error ? error.message : `Removed ${t.dataset.rmeditor}`); return; }
   if (act === 'addVenue' || act === 'saveVenue') {
     const e = currentDetail(); const g = id => ($('#' + id)?.value || '').trim();
     const v = act === 'addVenue'
@@ -1803,6 +1819,7 @@ document.addEventListener('change', ev => {
     else r.cost = Number(t.value) || 0;
     touched(e); render(); return;
   }
+  if (t.hasAttribute && t.hasAttribute('data-owner-add')) { const e = currentDetail(); if (!e || !t.value) return; e.owners = [...new Set([...(e.owners || []), t.value])]; touched(e); render(); return; }
   if (t.dataset.price) { const e = currentDetail(); if (!e) return; e.chargePP = Math.max(0, Math.round(Number(t.value) || 0)); touched(e); render(); return; }
   if (t.dataset.bbset) { const e = currentDetail(); if (!e) return; e.builder[t.dataset.bbset] = Number(t.value); touched(e); render(); return; }
   if (t.dataset.list) {
@@ -1868,6 +1885,7 @@ async function initSync() {
   await setUser(data.session?.user || null);
   SYNC.sb.auth.onAuthStateChange((_ev, session) => { const u = session?.user || null; if (SYNC.ready && (u?.email || null) !== (SYNC.user?.email || null)) location.reload(); });
   await pullAll();
+  await loadCommittee();
   subscribe();
   SYNC.ready = true;
   if (location.hash.startsWith('#access_token') || location.hash.startsWith('#error')) history.replaceState(null, '', location.pathname);
@@ -2023,6 +2041,19 @@ async function seedShared() {
   toast('This browser’s plan is now the shared plan');
 }
 
+/* Committee members (from the editors list) for owner dropdowns */
+function committeeList() {
+  const list = (typeof SYNC !== 'undefined' && SYNC.committee) || [];
+  if (list.length) return list.map(r => ({ email: r.email.toLowerCase(), name: r.name || '' }));
+  try { return JSON.parse(lsGet('cbc-committee') || '[]'); } catch { return []; }
+}
+const nameFor = email => { const r = committeeList().find(x => x.email === String(email).toLowerCase()); if (r && r.name) return r.name; const local = String(email).split('@')[0]; return local.charAt(0).toUpperCase() + local.slice(1); };
+async function loadCommittee() {
+  if (!SYNC.on || !SYNC.editor) return;
+  const { data, error } = await SYNC.sb.from('editors').select('*').order('added_at');
+  if (!error) { SYNC.committee = data; lsSet('cbc-committee', JSON.stringify(data.map(r => ({ email: r.email.toLowerCase(), name: r.name || '' })))); }
+}
+
 /* What viewers (not on the committee) can see about an event */
 function pubOf(e) {
   const base = { id: e.id, kind: e.kind, title: e.title, theme: e.theme || null, date: e.date, end: e.end || null, startTime: e.startTime || null, endTime: e.endTime || null };
@@ -2058,8 +2089,8 @@ function signInDialog(sent) {
 async function committeeDialog(msg) {
   const { data, error } = await SYNC.sb.from('editors').select('*').order('added_at');
   modal(`<h2>Committee editors</h2><p class="muted" style="margin:0">These emails can edit the shared plan. Anyone else with the link can view it.</p>
-    ${error ? `<p class="warnchip">${esc(error.message)}</p>` : `<ul class="plain edlist">${data.map(r => `<li><span>${esc(r.email)}</span>${r.email.toLowerCase() === SYNC.user.email.toLowerCase() ? '<span class="muted">you</span>' : `<button class="btn small ghost danger" data-rmeditor="${esc(r.email)}">Remove</button>`}</li>`).join('')}</ul>`}
-    <form id="addEditorForm" class="row"><label class="field" style="flex:1 1 240px">Add a committee member<input type="email" id="newEditor" required placeholder="name@mit.edu"></label><button class="btn primary" type="submit">Add</button></form>
+    ${error ? `<p class="warnchip">${esc(error.message)}</p>` : `<ul class="plain edlist">${data.map(r => `<li><span>${r.name ? `<b>${esc(r.name)}</b> · ` : ''}${esc(r.email)}</span>${r.email.toLowerCase() === SYNC.user.email.toLowerCase() ? '<span class="muted">you</span>' : `<button class="btn small ghost danger" data-rmeditor="${esc(r.email)}">Remove</button>`}</li>`).join('')}</ul>`}
+    <form id="addEditorForm" class="row"><label class="field" style="flex:1 1 140px">Name<input type="text" id="newEditorName" placeholder="First name" autocomplete="off"></label><label class="field" style="flex:1 1 220px">MIT email<input type="email" id="newEditor" required placeholder="name@mit.edu"></label><button class="btn primary" type="submit">Add</button></form>
     ${msg ? `<p class="hint">${esc(msg)}</p>` : ''}
     <div class="actions"><span></span><button class="btn" data-act="closeModal">Done</button></div>`);
 }
@@ -2086,8 +2117,11 @@ document.addEventListener('submit', async ev => {
   }
   if (ev.target.id === 'addEditorForm') {
     ev.preventDefault(); const email = $('#newEditor').value.trim().toLowerCase();
-    const { error } = await SYNC.sb.from('editors').insert({ email, added_by: SYNC.user.email });
-    committeeDialog(error ? error.message : `Added ${email}. They can sign in to edit.`);
+    const name = ($('#newEditorName')?.value || '').trim();
+    let { error } = await SYNC.sb.from('editors').insert({ email, added_by: SYNC.user.email, ...(name ? { name } : {}) });
+    if (error && /name/.test(error.message || '')) ({ error } = await SYNC.sb.from('editors').insert({ email, added_by: SYNC.user.email })); // names column not added yet
+    await loadCommittee(); if (app.detailId) render();
+    committeeDialog(error ? error.message : `Added ${name || email}. They can sign in to edit.`);
   }
 });
 

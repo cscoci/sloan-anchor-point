@@ -130,3 +130,7 @@ as $$
   select exists (select 1 from public.editors where lower(email) = lower(trim(check_email)));
 $$;
 grant execute on function public.is_committee_email(text) to anon, authenticated;
+
+-- 9. Names for committee members (same as committee-names.sql) ---
+alter table public.editors add column if not exists name text;
+update public.editors set name = 'Chloe' where email = 'cscoci@mit.edu' and name is null;
