@@ -223,6 +223,8 @@ pre.promo { white-space: pre-wrap; background: var(--sunk); border-radius: 10px;
 .selbar { pointer-events: auto; margin: 0 auto calc(12px + env(safe-area-inset-bottom, 0px)); width: min(960px, calc(100% - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 40px rgba(20, 10, 40, .22); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
 .sel-t { display: flex; flex-direction: column; min-width: 0; font-size: 14px }
 .sel-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sel-status button { padding: 5px 10px }
+.sel-status button[aria-pressed="true"] { background: var(--plum); color: var(--plum-ink) }
 .sel-move { flex-direction: row; align-items: center; gap: 6px }
 .sel-move input { width: auto }
 .toast { display: flex; gap: 12px; align-items: center }
@@ -355,7 +357,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .pop-stack a { color: var(--sg); font-weight: 600 }
 .ro .chip { cursor: pointer }
 .save-bar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(10, 30, 40, .18) }
-body:has(.save-bar) .toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)) }
+body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto }
 .save-state { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px }
 .save-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor }
 .save-state.ok { color: var(--ev-fg) } .save-state.saving { color: var(--muted) } .save-state.dirty { color: var(--warn) } .save-state.err { color: var(--brk) }
@@ -1576,6 +1578,7 @@ function renderSelBar() {
   if (!e || ro()) { host.innerHTML = ''; return; }
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
     <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}</span></div>
+    ${e.kind === 'event' || e.kind === 'pre' ? `<div class="seg sel-status" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-selstatus="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
     <div class="row">
       <button class="btn small primary" data-open="${e.id}">Open details</button><a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">New tab ↗</a>
       <label class="field sel-move">Move to<input type="date" id="selMove" value="${e.date}"></label>
@@ -1624,6 +1627,11 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, [data-act], [data-ev]');
   if (!t) { if (app.selected && !ev.target.closest('.selbar') && ev.target.closest('#view')) select(null); return; }
   const p = plan();
+  if (t.dataset.selstatus) {
+    const e = p.events.find(x => x.id === app.selected); if (!e) return;
+    if ((e.status || 'idea') !== t.dataset.selstatus) { snapshot(); e.status = t.dataset.selstatus; touched(e); render(); toastUndo(`${e.title}: ${STATUS.find(x => x[0] === e.status)[1]}`); }
+    return;
+  }
   if (t.dataset.ev) { if (ro()) { publicPopup(t.dataset.ev); return; } select(t.dataset.ev); return; }
   if (t.dataset.open) { openDetails(t.dataset.open); return; }
   if (t.dataset.sem) { app.semId = t.dataset.sem; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
