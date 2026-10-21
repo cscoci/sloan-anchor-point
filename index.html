@@ -373,6 +373,12 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 .owner button { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 0 4px; font-size: 12px }
 .owners select { width: auto; min-width: 180px; padding: 5px 8px; font-size: 13px }
 .ro .owner button, .ro .owners select { display: none }
+.sl-steps { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px }
+.sl-step { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer }
+.sl-step input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--sg) }
+.sl-step > span { display: flex; flex-direction: column; font-size: 14px }
+.sl-step .muted { font-size: 12px }
+.sl-step.done { background: var(--sg-bg); border-color: transparent }
 </style>
 
 </head>
@@ -562,6 +568,11 @@ function periodOn(plan, s) { return plan.periods.find(p => inRange(s, p.start, p
 function warnings(plan, e) {
   const w = [];
   const f = funding(e).f;
+  if (f === 'sg' && !e._pub && (e.kind === 'event' || e.kind === 'pre')) {
+    const today = new Date().toISOString().slice(0, 10); const days = diffDays(today, e.date);
+    const left = [!(e.sloan || {}).dawn && 'email Dawn', !(e.sloan || {}).submitted && 'submit to Sloan Groups'].filter(Boolean);
+    if (left.length && days >= 0 && days <= 21) w.push(`${days} days away: still need to ${left.join(' and ')}.`);
+  }
   if (f === 'sg' && e.alcohol) w.push('SLO funds can’t pay for alcohol. Switch to Partiful or make it dry.');
   const p = periodOn(plan, e.date);
   if (p && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
@@ -740,7 +751,7 @@ function promo(e, plan) {
   const cost = f === 'sg' ? (e.costPP ? 'Free for you (covered by CBC funds)' : 'Free') : (e.costPP ? `~$${e.costPP} per person` : 'Free');
   const price = e.chargePP != null ? (e.chargePP ? `$${e.chargePP} per person` : (f === 'sg' ? 'Free for you (covered by CBC funds)' : 'Free')) : cost;
   const time = e.startTime ? ` · ${e.startTime}${e.endTime ? '–' + e.endTime : ''}` : '';
-  const rsvp = f === 'sg' ? 'RSVP on Sloan Groups (spots are limited)' : 'RSVP on Partiful: [paste link]';
+  const rsvp = f === 'sg' ? `RSVP on Sloan Groups${e.rsvpUrl ? ': ' + e.rsvpUrl : ' (spots are limited)'}` : `RSVP on Partiful: ${e.rsvpUrl || '[paste link]'}`;
   return `*${e.title}*\n🗓 ${when}${time}\n📍 ${e.venue || 'Location TBA'}${e.address ? ' (' + e.address + ')' : ''}\n💸 ${price}\n✅ ${rsvp}\n\nBring a friend from the Caribbean and come hang!`;
 }
 
@@ -1027,7 +1038,7 @@ function viewList() {
     const fu = funding(e); const w = warnings(p, e);
     return `<tr><td class="num" style="white-space:nowrap">${fmt(e.date)}${e.end ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
       <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
-      <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div></td>
+      <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div>${fu.f === 'sg' ? `<div style="font-size:12px;margin-top:3px">Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}</div>` : ''}${e.rsvpUrl ? `<div style="font-size:12px;margin-top:3px"><a href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Invite link ↗</a></div>` : ''}</td>
       <td class="r num">${e.kind === 'sloan' ? '' : e.costPP ? money(e.costPP) : 'Free'}</td><td class="r num">${e.headcount ?? ''}</td><td class="r num">${sloCost(e) ? money(sloCost(e)) : ''}</td>
       <td>${e.kind === 'sloan' ? '' : `<button class="btn small" data-promo="${e.id}">Copy promo</button>`}</td></tr>`;
   }).join('');
@@ -1321,12 +1332,12 @@ function publicPopup(id) {
   const isEv = v.kind === 'event' || v.kind === 'pre';
   const where = v.venue ? `<b>${esc(v.venue)}</b>${v.address ? `<span>${esc(v.address)}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Open in Maps ↗</a>` : ''}` : '<span class="muted">Location coming soon</span>';
   const cost = v.price ? `<b class="num">$${v.price} per person</b>` : `<b>Free</b>${v.platform === 'sg' ? '<span class="muted">Covered by CBC funds</span>' : ''}`;
-  const rsvp = v.platform === 'sg' ? 'RSVP on Sloan Groups' : v.platform === 'partiful' ? 'RSVP on Partiful (link in the cohort WhatsApp)' : '';
+  const rsvp = v.rsvpUrl ? `<a class="btn small primary" href="${esc(v.rsvpUrl)}" target="_blank" rel="noopener">RSVP on ${v.platform === 'sg' ? 'Sloan Groups' : 'Partiful'} ↗</a>` : v.platform === 'sg' ? 'RSVP on Sloan Groups' : v.platform === 'partiful' ? 'RSVP on Partiful (link in the cohort WhatsApp)' : '';
   modal(`<div class="pop-head"><span class="eyebrow">${esc(p.label)}</span><h2>${esc(v.kind === 'themed' ? `Themed Thursday: ${v.theme || ''}` : v.title)}</h2></div>
     <div class="pop-rows">
       <div class="pop-row"><span class="eyebrow">When</span><div>${when}</div></div>
       ${isEv ? `<div class="pop-row"><span class="eyebrow">Where</span><div class="pop-stack">${where}</div></div>
-      <div class="pop-row"><span class="eyebrow">Cost</span><div class="pop-stack">${cost}${rsvp ? `<span class="muted">${rsvp}</span>` : ''}</div></div>` : ''}
+      <div class="pop-row"><span class="eyebrow">Cost</span><div class="pop-stack">${cost}${rsvp ? (v.rsvpUrl ? `<span style="margin-top:4px">${rsvp}</span>` : `<span class="muted">${rsvp}</span>`) : ''}</div></div>` : ''}
     </div>
     <div class="actions"><span></span><button class="btn primary" data-act="closeModal">Close</button></div>`);
 }
@@ -1421,7 +1432,19 @@ function secOverview(e, p, fu) {
       <textarea rows="9" data-d="notes" aria-label="Notes" placeholder="Ideas, vendor quotes, decisions still to make">${esc(e.notes || '')}</textarea>
       ${TPL[e.tpl]?.food && !(e.notes || '').includes('vegetarian') ? `<p class="muted hint">${esc(DIET_NOTE)}</p>` : ''}
     </section>
-  </div>`;
+  </div>
+  ${rsvpPanel(e, fu)}`;
+}
+function rsvpPanel(e, fu) {
+  const sg = fu.f === 'sg'; const sl = e.sloan || {};
+  const plat = sg ? 'Sloan Groups' : 'Partiful';
+  const ok = /^https?:\/\//.test(e.rsvpUrl || '');
+  const step = (k, label, hint) => `<label class="sl-step ${sl[k] ? 'done' : ''}"><input type="checkbox" data-sloan="${k}" ${sl[k] ? 'checked' : ''}><span><b>${label}</b><span class="muted">${sl[k] ? `Done ${fmtShort(sl[k])}${sl[k + 'By'] ? ' by ' + esc(nameFor(sl[k + 'By'])) : ''}` : hint}</span></span></label>`;
+  return `<section class="panel"><div class="panel-head"><h3>${plat} invite</h3>${ok ? `<a class="btn small" href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Open ${plat} ↗</a>` : ''}</div>
+    <label class="field">${plat} link<input type="text" data-d="rsvpUrl" value="${esc(e.rsvpUrl || '')}" placeholder="${sg ? 'https://sloangroups.mit.edu/…' : 'https://partiful.com/e/…'}"></label>
+    <p class="muted hint">${e.rsvpUrl && !ok ? 'Paste the full link, starting with https://' : `Already made the invite, or someone else did? Paste the link here. It goes into the WhatsApp promo, and viewers get an RSVP button.`}</p>
+    ${sg ? `<div class="sl-steps"><span class="eyebrow">Sloan Groups checklist</span>${step('dawn', 'Emailed Dawn', 'Not yet')}${step('submitted', 'Submitted to Sloan Groups', 'Not yet')}</div>` : ''}
+  </section>`;
 }
 
 function secLocation(e) {
@@ -1612,7 +1635,7 @@ function renderSelBar() {
   const e = app.selected && !app.detailId && app.tab === 'calendar' ? plan().events.find(x => x.id === app.selected) : null;
   if (!e || ro()) { host.innerHTML = ''; return; }
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
-    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}</span></div>
+    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}${funding(e).f === 'sg' ? ` · Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}` : ''}</span></div>
     ${e.kind === 'event' || e.kind === 'pre' ? `<div class="seg sel-status" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-selstatus="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
     <div class="row">
       <button class="btn small primary" data-open="${e.id}">Open details</button><a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">New tab ↗</a>
@@ -1831,6 +1854,7 @@ document.addEventListener('change', ev => {
     const textOnly = (t.tagName === 'TEXTAREA' || t.type === 'text') && f !== 'theme';
     touched(e); if (!textOnly) render(); return; // typing doesn't redraw the page, so a click on Save isn't lost
   }
+  if (t.dataset.sloan) { const e = currentDetail(); if (!e) return; const k = t.dataset.sloan; e.sloan = { ...(e.sloan || {}) }; if (t.checked) { e.sloan[k] = TODAY; e.sloan[k + 'By'] = (typeof SYNC !== 'undefined' && SYNC.user?.email) || ''; } else { delete e.sloan[k]; delete e.sloan[k + 'By']; } touched(e); render(); return; }
   if (t.dataset.bb) {
     const e = currentDetail(); if (!e) return; const r = e.builder.rows[t.dataset.bb]; const f = t.dataset.f; const cc = BB.find(c => c.k === t.dataset.bb);
     if (f === 'on') { r.on = t.checked; if (cc.alc) e.alcohol = t.checked && r.opt !== 'byob' ? true : t.checked ? e.alcohol : false; }
@@ -2079,7 +2103,7 @@ function pubOf(e) {
   if (e.kind === 'themed' || e.kind === 'sloan') return base;
   const f = funding(e).f;
   const price = e.chargePP != null ? Number(e.chargePP) : (f === 'sg' ? 0 : Number(e.costPP) || 0);
-  return { ...base, platform: f, price, venue: e.venue || '', address: e.address || '' };
+  return { ...base, platform: f, price, venue: e.venue || '', address: e.address || '', rsvpUrl: /^https?:\/\//.test(e.rsvpUrl || '') ? e.rsvpUrl : '' };
 }
 
 /* ---- Masthead sign-in area and dialogs ---- */
