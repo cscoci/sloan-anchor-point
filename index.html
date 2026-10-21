@@ -322,6 +322,11 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .auth button { border: 1px solid color-mix(in srgb, var(--plum-ink) 40%, transparent); background: none; color: var(--plum-ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; cursor: pointer }
 .auth button:hover { background: color-mix(in srgb, var(--plum-ink) 14%, transparent) }
 .edited { font-size: 12px }
+.ed-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto 76px; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line) }
+.ed-row input { padding: 6px 8px; font-size: 14px }
+.ed-you { text-align: center; font-size: 12px }
+@media (max-width: 560px) { .ed-row { grid-template-columns: 1fr 1fr } .ed-row input[type=email] { grid-column: 1 / -1; grid-row: 1 } }
+.edlist { max-height: 50vh; overflow: auto }
 .edlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line) }
 .dialog h2 { font-size: 20px }
 .dialog p { margin: 0 }
@@ -1689,6 +1694,20 @@ document.addEventListener('click', async ev => {
   if (act === 'signOut') { await SYNC.sb.auth.signOut(); location.reload(); return; }
   if (act === 'committee') { committeeDialog(); return; }
   if (act === 'seed') { seedShared(); return; }
+  if (t.dataset.saveeditor) {
+    const old = t.dataset.saveeditor; const i = t.dataset.i;
+    const name = ($('#edName' + i).value || '').trim(); const email = ($('#edEmail' + i).value || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { committeeDialog('That email doesn’t look right.'); return; }
+    let error;
+    if (email === old.toLowerCase()) ({ error } = await SYNC.sb.from('editors').update({ name: name || null }).eq('email', old));
+    else {
+      ({ error } = await SYNC.sb.from('editors').insert({ email, name: name || null, added_by: SYNC.user.email }));
+      if (!error) ({ error } = await SYNC.sb.from('editors').delete().eq('email', old));
+      if (!error) { let n = 0; Object.values(app.plans).forEach(pl => pl.events.forEach(e => { if ((e.owners || []).includes(old)) { e.owners = e.owners.map(o => o === old ? email : o); n++; } })); if (n) { app.dirty = true; save(); } }
+    }
+    await loadCommittee(); if (app.detailId) render();
+    committeeDialog(error ? error.message : `Saved changes for ${name || email}`); return;
+  }
   if (t.dataset.rmeditor) { const { error } = await SYNC.sb.from('editors').delete().eq('email', t.dataset.rmeditor); await loadCommittee(); committeeDialog(error ? error.message : `Removed ${t.dataset.rmeditor}`); return; }
   if (act === 'addVenue' || act === 'saveVenue') {
     const e = currentDetail(); const g = id => ($('#' + id)?.value || '').trim();
@@ -2089,7 +2108,12 @@ function signInDialog(sent) {
 async function committeeDialog(msg) {
   const { data, error } = await SYNC.sb.from('editors').select('*').order('added_at');
   modal(`<h2>Committee editors</h2><p class="muted" style="margin:0">These emails can edit the shared plan. Anyone else with the link can view it.</p>
-    ${error ? `<p class="warnchip">${esc(error.message)}</p>` : `<ul class="plain edlist">${data.map(r => `<li><span>${r.name ? `<b>${esc(r.name)}</b> · ` : ''}${esc(r.email)}</span>${r.email.toLowerCase() === SYNC.user.email.toLowerCase() ? '<span class="muted">you</span>' : `<button class="btn small ghost danger" data-rmeditor="${esc(r.email)}">Remove</button>`}</li>`).join('')}</ul>`}
+    ${error ? `<p class="warnchip">${esc(error.message)}</p>` : `<div class="edlist">${data.map((r, i) => { const me = r.email.toLowerCase() === SYNC.user.email.toLowerCase(); return `<div class="ed-row" data-row="${i}">
+        <input type="text" aria-label="Name" id="edName${i}" value="${esc(r.name || '')}" placeholder="Name">
+        <input type="email" aria-label="Email" id="edEmail${i}" value="${esc(r.email)}" ${me ? 'disabled title="You can’t change your own email here"' : ''}>
+        <button class="btn small" data-saveeditor="${esc(r.email)}" data-i="${i}">Save</button>
+        ${me ? '<span class="muted ed-you">you</span>' : `<button class="btn small ghost danger" data-rmeditor="${esc(r.email)}">Remove</button>`}
+      </div>`; }).join('')}</div>`}
     <form id="addEditorForm" class="row"><label class="field" style="flex:1 1 140px">Name<input type="text" id="newEditorName" placeholder="First name" autocomplete="off"></label><label class="field" style="flex:1 1 220px">MIT email<input type="email" id="newEditor" required placeholder="name@mit.edu"></label><button class="btn primary" type="submit">Add</button></form>
     ${msg ? `<p class="hint">${esc(msg)}</p>` : ''}
     <div class="actions"><span></span><button class="btn" data-act="closeModal">Done</button></div>`);
