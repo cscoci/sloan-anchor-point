@@ -18,7 +18,7 @@
   --tt-bg: #FFE7A3; --tt-fg: #5C4300; --pre-bg: #FBD9CF; --pre-fg: #8A2E1A; --ev-bg: #D2EEDC; --ev-fg: #1A5833;
   --sl-bg: #ECE6DA; --sl-fg: #3D4648; --brk: #C93C3C; --brk-bg: #FBE6E3;
   --pf: #B8336F; --pf-bg: #FBE3EE; --sg: #0B6F7E; --sg-bg: #D8EFF1;
-  --warn: #9A5B00; --warn-bg: #FFF0D6; --bar1: #0B5E6E; --bar2: #6DB8B2; --bar3: #D8CFBD; --bar4: #EEE7D9;
+  --bd-bg: #FCE1EC; --bd-fg: #8C1F4A; --warn: #9A5B00; --warn-bg: #FFF0D6; --bar1: #0B5E6E; --bar2: #6DB8B2; --bar3: #D8CFBD; --bar4: #EEE7D9;
   --brush: "Permanent Marker", "Bricolage Grotesque", "Marker Felt", system-ui, sans-serif;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --body: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -29,14 +29,14 @@
   --tt-bg: #4A3C10; --tt-fg: #FCE7A0; --pre-bg: #4A2219; --pre-fg: #FFD0C3; --ev-bg: #1A4630; --ev-fg: #C2EDD3;
   --sl-bg: #22333A; --sl-fg: #D2DEDD; --brk: #F07171; --brk-bg: #3A1F22;
   --pf: #F07AAE; --pf-bg: #45213A; --sg: #6CCBD8; --sg-bg: #143A40;
-  --warn: #F3B455; --warn-bg: #3A2C12; --bar1: #5CC2BB; --bar2: #2E7F7B; --bar3: #3B4F52; --bar4: #1C3036; color-scheme: dark } }
+  --bd-bg: #4A1F33; --bd-fg: #FFD1E2; --warn: #F3B455; --warn-bg: #3A2C12; --bar1: #5CC2BB; --bar2: #2E7F7B; --bar3: #3B4F52; --bar4: #1C3036; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0B1A1F; --surface: #112329; --sunk: #172E35; --line: #23414A; --ink: #E6F1EF; --muted: #9AB2B1;
   --plum: #0A4652; --plum-deep: #06303A; --plum-ink: #EFFBF9; --plum-soft: #16393F; --coral: #F28A70; --sun: #F5C452;
   --tt-bg: #4A3C10; --tt-fg: #FCE7A0; --pre-bg: #4A2219; --pre-fg: #FFD0C3; --ev-bg: #1A4630; --ev-fg: #C2EDD3;
   --sl-bg: #22333A; --sl-fg: #D2DEDD; --brk: #F07171; --brk-bg: #3A1F22;
   --pf: #F07AAE; --pf-bg: #45213A; --sg: #6CCBD8; --sg-bg: #143A40;
-  --warn: #F3B455; --warn-bg: #3A2C12; --bar1: #5CC2BB; --bar2: #2E7F7B; --bar3: #3B4F52; --bar4: #1C3036; color-scheme: dark }
+  --bd-bg: #4A1F33; --bd-fg: #FFD1E2; --warn: #F3B455; --warn-bg: #3A2C12; --bar1: #5CC2BB; --bar2: #2E7F7B; --bar3: #3B4F52; --bar4: #1C3036; color-scheme: dark }
 
 * { box-sizing: border-box }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45 }
@@ -167,6 +167,7 @@ textarea { resize: vertical }
 .chip .tag { float: right; margin-left: 4px; font-size: 9.5px; font-weight: 800; padding: 0 4px; border-radius: 3px; background: var(--surface) }
 .chip .tag.partiful { color: var(--pf) } .chip .tag.sg { color: var(--sg) }
 .chip.lg { width: auto; cursor: default; display: inline-block }
+.chip.bday { background: var(--bd-bg); color: var(--bd-fg); cursor: default }
 .chip.warn { box-shadow: inset 0 0 0 1.5px var(--warn) }
 .chip.ghost-chip { background: transparent; color: var(--muted); padding: 0; font-style: italic }
 .pchip { display: inline-block; background: var(--brk); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px }
@@ -384,6 +385,7 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 <div id="modalHost"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="birthdays.js"></script>
 <script>
 /* ===== PURE LOGIC (testable in node) ===== */
 const DAY = 864e5;
@@ -960,6 +962,7 @@ function summary(p) {
 }
 
 function chip(e, p) {
+  if (e.kind === 'bday') return `<span class="chip bday" title="${esc(e.title)}">🎂 ${esc(e.name)}</span>`;
   const f = funding(e).f; const w = ro() ? 0 : warnings(p, e).length;
   const label = e.kind === 'themed' ? `Themed Thursday: <b>${esc(e.theme)}</b>` : esc(e.title);
   const tag = f ? `<span class="tag ${f}">${f === 'sg' ? 'SG' : 'P'}</span>` : '';
@@ -974,6 +977,7 @@ function viewCalendar() {
     const last = e.end && e.kind === 'event' ? e.end : e.date;
     for (let d = e.date; d <= last; d = addDays(d, 1)) (byDate[d] = byDate[d] || []).push(d === e.date ? e : { ...e, cont: true });
   });
+  if (showBd()) birthdaysBetween(p.start, p.end).forEach(b => (byDate[b.date] = byDate[b.date] || []).push(b));
   const months = [];
   for (let d = p.start.slice(0, 7) + '-01'; d <= p.end; d = (() => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; })()) months.push(d);
   const cell = (d, inMonth) => {
@@ -997,9 +1001,9 @@ function viewCalendar() {
   return `${ro() ? '' : summary(p)}
   ${app.skipped.length ? `<div class="banner"><span>Couldn’t place: ${app.skipped.map(esc).join('; ')}</span></div>` : ''}
   <section class="panel">
-    <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="pchip">Break / Finals</span>
+    <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="chip bday lg">🎂 Birthday</span><span class="pchip">Break / Finals</span>
       <span class="plat partiful">P = Partiful</span><span class="plat sg">SG = Sloan Groups</span></div>
-      <span class="row"><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
+      <span class="row"><button class="btn small" data-act="toggleBd">${showBd() ? 'Hide' : 'Show'} birthdays</button><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
     <p class="muted cal-hint" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
     ${months.map(monthHtml).join('')}
   </section>`;
@@ -1033,12 +1037,23 @@ function viewList() {
   </section>`;
 }
 
+const showBd = () => { try { return localStorage.getItem('cbc-show-bd') !== '0'; } catch { return true; } };
+function birthdaysBetween(a, b) {
+  const list = window.CBC_BIRTHDAYS || []; const out = [];
+  for (let y = +a.slice(0, 4); y <= +b.slice(0, 4); y++) list.forEach((x, i) => {
+    if (x.m === 2 && x.d === 29 && !((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)) return;
+    const d = `${y}-${String(x.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`;
+    if (inRange(d, a, b)) out.push({ id: 'bd-' + i + '-' + y, kind: 'bday', title: `${x.name}’s birthday`, name: x.name, date: d });
+  });
+  return out;
+}
 function weeklyDigest(p, from) {
   const to = addDays(from, 6);
-  const ev = p.events.filter(e => e.kind !== 'sloan' && inRange(e.date, from, to));
+  const ev = [...p.events.filter(e => e.kind !== 'sloan' && inRange(e.date, from, to)), ...birthdaysBetween(from, to)].sort((a, b) => a.date.localeCompare(b.date));
   if (!ev.length) return `Nothing on the CBC calendar for the week of ${fmtShort(from)}.`;
   const lines = ev.map(e => {
     const f = funding(e).f;
+    if (e.kind === 'bday') return `🎂 ${WD[dow(e.date)]} ${fmtShort(e.date)}: Happy birthday, ${e.name}!`;
     const tail = e.kind === 'themed' ? '' : f === 'sg' ? ' (RSVP on Sloan Groups)' : ' (RSVP on Partiful)';
     return `• ${WD[dow(e.date)]} ${fmtShort(e.date)}: ${e.title}${tail}`;
   });
@@ -1680,6 +1695,7 @@ document.addEventListener('click', async ev => {
   if (act === 'setCharge') { const e = currentDetail(); if (!e) return; e.chargePP = Number(t.dataset.v) || 0; touched(e); render(); toast('Saved. The promo now uses this price.'); return; }
   if (act === 'addTasks') { const e = currentDetail(); if (!e) return; addTasks(e); touched(e); render(); return; }
   if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
+  if (act === 'toggleBd') { try { localStorage.setItem('cbc-show-bd', showBd() ? '0' : '1'); } catch {} render(); return; }
   if (act === 'undo') { doUndo(); return; }
   if (act === 'saveEvent' || act === 'saveClose') {
     t.disabled = true; const ok = await saveNow(); t.disabled = false;
