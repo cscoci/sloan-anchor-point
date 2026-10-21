@@ -354,6 +354,11 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .pop-stack { display: flex; flex-direction: column; gap: 3px }
 .pop-stack a { color: var(--sg); font-weight: 600 }
 .ro .chip { cursor: pointer }
+.save-bar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(10, 30, 40, .18) }
+body:has(.save-bar) .toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)) }
+.save-state { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px }
+.save-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor }
+.save-state.ok { color: var(--ev-fg) } .save-state.saving { color: var(--muted) } .save-state.dirty { color: var(--warn) } .save-state.err { color: var(--brk) }
 </style>
 
 </head>
@@ -777,7 +782,7 @@ function save() {
   lsSet('cbc-plan-' + p.id, JSON.stringify(p));
   if (SYNC.on && SYNC.seeded && SYNC.editor) { schedulePush(); return; }
   if (SYNC.on && !SYNC.seeded) { setStatus(SYNC.editor ? 'Saved in this browser. Upload it to share.' : 'Saved in this browser'); return; }
-  app.saveMsg = 'Saved in this browser'; renderSave();
+  app.dirty = false; app.lastLocal = Date.now(); app.saveMsg = 'Saved in this browser'; renderSave();
 }
 async function loadRemote() {}
 
@@ -792,7 +797,30 @@ async function copy(text, el) {
 }
 
 /* ---------- Render ---------- */
-function renderSave() { const el = $('#save'); if (el) el.textContent = app.saveMsg; }
+function renderSave() { const el = $('#save'); if (el) el.textContent = app.saveMsg; renderSaveBar(); }
+const shared = () => typeof SYNC !== 'undefined' && SYNC.on && SYNC.editor && SYNC.seeded;
+function saveBarState() {
+  if (shared()) {
+    if (SYNC.busy || SYNC.timer && app.dirty) return ['saving', 'Saving…'];
+    if (SYNC.lastErr && SYNC.lastErr > (SYNC.lastOk || 0)) return ['err', 'Not saved yet. Check your connection, then click Save.'];
+    if (app.dirty) return ['dirty', 'Unsaved changes'];
+    return ['ok', SYNC.lastOk ? `Saved to the shared calendar at ${new Date(SYNC.lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'All changes saved to the shared calendar'];
+  }
+  return app.dirty ? ['dirty', 'Unsaved changes'] : ['ok', app.lastLocal ? `Saved in this browser at ${new Date(app.lastLocal).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'All changes saved in this browser'];
+}
+function renderSaveBar() {
+  const el = document.getElementById('saveState'); if (!el) return;
+  const [k, t] = saveBarState(); el.className = 'save-state ' + k; el.textContent = t;
+}
+async function saveNow() {
+  if (document.activeElement && inField(document.activeElement)) { document.activeElement.dispatchEvent(new Event('change', { bubbles: true })); }
+  if (shared()) {
+    clearTimeout(SYNC.timer); SYNC.timer = null;
+    for (let i = 0; i < 50 && SYNC.busy; i++) await new Promise(r => setTimeout(r, 100));
+    const ok = await pushChanges(); renderSaveBar(); return ok !== false;
+  }
+  const p = plan(); lsSet('cbc-plan-' + p.id, JSON.stringify(p)); app.dirty = false; app.lastLocal = Date.now(); renderSaveBar(); return true;
+}
 function render() {
   ensurePlan(app.semId);
   document.querySelectorAll('.sem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sem === app.semId)));
@@ -1315,7 +1343,8 @@ function viewDetails(e, semId) {
   }
   const warn = w.length ? `<div class="row">${w.map(x => `<span class="warnchip">${esc(x)}</span>`).join('')}</div>` : '';
   const body = { overview: secOverview, location: secLocation, budget: secBudget, shopping: secShopping, promo: secPromo }[sec](e, p, fu);
-  return head + warn + body;
+  const bar = `<div class="save-bar" role="region" aria-label="Save"><span id="saveState" class="save-state"></span><span class="row"><button class="btn" data-act="saveEvent">Save</button><button class="btn primary" data-act="saveClose">Save & back to calendar</button></span></div>`;
+  return head + warn + body + bar;
 }
 
 function secOverview(e, p, fu) {
@@ -1589,7 +1618,7 @@ function changeCategory(e, tpl) {
   if (t && !e.venue) e.venue = t.d.venue;
   if (e.kind === 'sloan' || e.kind === 'themed') changeKind(e, tpl === 'pregame' ? 'pre' : 'event');
 }
-function touched(e) { const n = enforceSLO(e); e.locked = true; save(); if (n) setTimeout(() => toast(n + '.'), 0); }
+function touched(e) { const n = enforceSLO(e); e.locked = true; app.dirty = true; save(); renderSaveBar(); if (n) setTimeout(() => toast(n + '.'), 0); }
 
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, [data-act], [data-ev]');
@@ -1644,7 +1673,14 @@ document.addEventListener('click', async ev => {
   if (act === 'addTasks') { const e = currentDetail(); if (!e) return; addTasks(e); touched(e); render(); return; }
   if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
   if (act === 'undo') { doUndo(); return; }
-  if (act === 'back') { if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; return; }
+  if (act === 'saveEvent' || act === 'saveClose') {
+    t.disabled = true; const ok = await saveNow(); t.disabled = false;
+    if (!ok) { toast('Couldn’t save to the shared calendar. Check your connection and try again.'); return; }
+    toast(shared() ? 'Saved to the shared calendar' : 'Saved');
+    if (act === 'saveClose') { if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; }
+    return;
+  }
+  if (act === 'back') { if (app.dirty || (typeof SYNC !== 'undefined' && SYNC.timer)) await saveNow(); if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; return; }
   if (act === 'desel') { select(null); return; }
   if (act === 'delSel') { const id = app.selected; deleteEvent(id); render(); return; }
   if (act === 'dup') {
@@ -1733,7 +1769,8 @@ document.addEventListener('change', ev => {
     else if (f === 'tpl') changeCategory(e, t.value);
     else e[f] = t.value;
     if (f === 'theme') e.title = `Themed Thursday: ${t.value}`;
-    touched(e); render(); return;
+    const textOnly = (t.tagName === 'TEXTAREA' || t.type === 'text') && f !== 'theme';
+    touched(e); if (!textOnly) render(); return; // typing doesn't redraw the page, so a click on Save isn't lost
   }
   if (t.dataset.bb) {
     const e = currentDetail(); if (!e) return; const r = e.builder.rows[t.dataset.bb]; const f = t.dataset.f; const cc = BB.find(c => c.k === t.dataset.bb);
@@ -1747,7 +1784,7 @@ document.addEventListener('change', ev => {
   if (t.dataset.list) {
     const e = currentDetail(); if (!e) return; const row = e[t.dataset.list][+t.dataset.i]; const f = t.dataset.f;
     row[f] = t.type === 'checkbox' ? t.checked : (f === 'qty' && t.dataset.list === 'budget') || f === 'unit' ? Number(t.value) || 0 : t.value;
-    syncCost(e); touched(e); render(); return;
+    syncCost(e); touched(e); if (t.type !== 'text') render(); return;
   }
   if (t.dataset.pick) {
     const k = p.picks[t.dataset.pick]; const f = t.dataset.f;
@@ -1785,6 +1822,7 @@ document.addEventListener('keydown', ev => {
   if (step) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
 });
 window.addEventListener('hashchange', routeFromHash);
+window.addEventListener('beforeunload', ev => { if (typeof SYNC !== 'undefined' && shared() && (SYNC.busy || SYNC.timer && app.dirty)) { ev.preventDefault(); ev.returnValue = ''; } });
 
 /* ---------- Shared database (Supabase) ---------- */
 /* Without config.js values the planner runs in this-browser-only mode, as before. */
@@ -1913,7 +1951,7 @@ function revertToShared() {
 function schedulePush() {
   clearTimeout(SYNC.timer);
   setStatus('Saving…');
-  SYNC.timer = setTimeout(pushChanges, 700);
+  SYNC.timer = setTimeout(() => { SYNC.timer = null; pushChanges(); }, 700);
 }
 async function pushChanges() {
   if (!SYNC.on || !SYNC.editor || !SYNC.seeded) return;
@@ -1941,10 +1979,12 @@ async function pushChanges() {
     if (pubRows.length) { const { error } = await SYNC.sb.from('public_events').upsert(pubRows); if (error) throw error; pubRows.forEach(r => SYNC.synced.pub[r.id] = JSON.stringify(r.data)); }
     if (pubGone.length) { const { error } = await SYNC.sb.from('public_events').delete().in('id', pubGone); if (error) throw error; pubGone.forEach(id => delete SYNC.synced.pub[id]); }
     setStatus(SYNC.pubMissing ? 'Saved. Run viewer-privacy.sql so viewers can see events.' : 'Saved for the committee');
+    SYNC.lastOk = Date.now(); app.dirty = false; renderSaveBar(); return true;
   } catch (err) {
     console.warn(err);
     setStatus(/row-level security|permission|JWT/i.test(err.message || '') ? 'Your email isn’t on the committee list, so changes aren’t shared' : 'Couldn’t save to the shared plan. Retrying…');
     if (!/row-level security|permission/i.test(err.message || '')) setTimeout(pushChanges, 5000);
+    SYNC.lastErr = Date.now(); renderSaveBar(); return false;
   } finally {
     SYNC.busy = false;
     if (SYNC.again) { SYNC.again = false; pushChanges(); }
