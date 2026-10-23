@@ -379,6 +379,12 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 .sl-step > span { display: flex; flex-direction: column; font-size: 14px }
 .sl-step .muted { font-size: 12px }
 .sl-step.done { background: var(--sg-bg); border-color: transparent }
+.pf-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--sunk) }
+.pf-row { display: grid; grid-template-columns: 20px 130px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 14px; cursor: pointer }
+.pf-row input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--plum) }
+.pf-l { font-weight: 600; color: var(--muted) }
+.pf-v { display: flex; flex-direction: column; white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 560px) { .pf-row { grid-template-columns: 20px 1fr } .pf-v { grid-column: 2 } }
 </style>
 
 </head>
@@ -1411,6 +1417,7 @@ function secOverview(e, p, fu) {
     </section>` : '';
   const card = (sec, title, body) => `<button class="sumcard" data-dsec="${sec}"><span class="eyebrow">${title}</span>${body}</button>`;
   return `${start}
+  ${rsvpPanel(e, fu)}
   <div class="sumcards">
     ${card('location', 'Location', e.venue ? `<b>${esc(e.venue)}</b><span class="muted">${esc(BOOKING.find(b => b[0] === (e.booking || ''))[1])}</span>` : '<b class="muted">Not picked</b><span class="muted">Find a venue →</span>')}
     ${card('budget', 'Budget', (e.budget || []).length ? `<b class="num">${money(bt.total)}</b><span class="muted">${e.chargePP != null ? (e.chargePP ? `Charge $${e.chargePP} per person` : 'Free to attend') : `${money(bt.pp)} per person`}</span>` : '<b class="muted">Not built</b><span class="muted">Build a budget →</span>')}
@@ -1432,8 +1439,46 @@ function secOverview(e, p, fu) {
       <textarea rows="9" data-d="notes" aria-label="Notes" placeholder="Ideas, vendor quotes, decisions still to make">${esc(e.notes || '')}</textarea>
       ${TPL[e.tpl]?.food && !(e.notes || '').includes('vegetarian') ? `<p class="muted hint">${esc(DIET_NOTE)}</p>` : ''}
     </section>
-  </div>
-  ${rsvpPanel(e, fu)}`;
+  </div>`;
+}
+const isPartifulUrl = u => /^https?:\/\/(www\.)?partiful\.com\/e\/[A-Za-z0-9_-]+/i.test(u || '');
+function isoLocal(iso, tz) {
+  if (!iso) return {};
+  const d = new Date(iso); if (isNaN(d)) return {};
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+}
+async function fetchPartiful(e) {
+  app.pf = { id: e.id, loading: true }; render();
+  try {
+    const r = await fetch('/api/partiful?url=' + encodeURIComponent(e.rsvpUrl));
+    const ct = r.headers.get('content-type') || '';
+    const d = ct.includes('json') ? await r.json() : { error: r.status === 404 ? 'The Partiful reader isn’t on the site yet. Push the new api/partiful.js file.' : 'Couldn’t read that link.' };
+    if (!r.ok || d.error) { app.pf = { id: e.id, error: d.error || 'Couldn’t read that link.' }; render(); return; }
+    const s = isoLocal(d.startDate, 'America/New_York'), en = isoLocal(d.endDate, 'America/New_York');
+    const rows = [
+      ['title', 'Name', d.title, e.title],
+      ['date', 'Date', s.date, e.date],
+      ['startTime', 'Start time', s.time, e.startTime],
+      ['end', 'Ends (multi-day)', en.date && en.date !== s.date ? en.date : null, e.end],
+      ['endTime', 'End time', en.time, e.endTime],
+      ['venue', 'Venue', d.venue || d.approximateLocation, e.venue],
+      ['address', 'Address', d.address, e.address],
+      ['notes', 'Description → Notes', d.description, null]
+    ].filter(r => r[2]);
+    app.pf = { id: e.id, rows, pick: Object.fromEntries(rows.map(r => [r[0], String(r[2]) !== String(r[3] || '')])) };
+  } catch { app.pf = { id: e.id, error: 'Couldn’t reach the Partiful reader. Check your connection.' }; }
+  render();
+}
+function pfPreview(e) {
+  const pf = app.pf; if (!pf || pf.id !== e.id) return '';
+  if (pf.loading) return '<p class="hint muted">Reading the Partiful page…</p>';
+  if (pf.error) return `<p class="hint signin-err">${esc(pf.error)}</p>`;
+  if (!pf.rows.length) return '<p class="hint muted">Partiful didn’t share any details for this event.</p>';
+  const show = (k, v) => k === 'startTime' || k === 'endTime' ? fmtTime(v) : k === 'date' || k === 'end' ? fmt(v) : String(v);
+  return `<div class="pf-box"><span class="eyebrow">Found on Partiful. Tick what to copy in</span>
+    ${pf.rows.map(([k, label, val, cur]) => `<label class="pf-row"><input type="checkbox" data-pfpick="${k}" ${pf.pick[k] ? 'checked' : ''}><span class="pf-l">${label}</span><span class="pf-v">${esc(show(k, val).slice(0, 400))}${k === 'notes' ? '' : cur && String(cur) !== String(val) ? `<small class="muted">Now: ${esc(show(k, cur))}</small>` : ''}</span></label>`).join('')}
+    <div class="row"><button class="btn small primary" data-act="pfApply">Copy into this event</button><button class="btn small ghost" data-act="pfDismiss">Dismiss</button></div></div>`;
 }
 function rsvpPanel(e, fu) {
   const sg = fu.f === 'sg'; const sl = e.sloan || {};
@@ -1441,7 +1486,9 @@ function rsvpPanel(e, fu) {
   const ok = /^https?:\/\//.test(e.rsvpUrl || '');
   const step = (k, label, hint) => `<label class="sl-step ${sl[k] ? 'done' : ''}"><input type="checkbox" data-sloan="${k}" ${sl[k] ? 'checked' : ''}><span><b>${label}</b><span class="muted">${sl[k] ? `Done ${fmtShort(sl[k])}${sl[k + 'By'] ? ' by ' + esc(nameFor(sl[k + 'By'])) : ''}` : hint}</span></span></label>`;
   return `<section class="panel"><div class="panel-head"><h3>${plat} invite</h3>${ok ? `<a class="btn small" href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Open ${plat} ↗</a>` : ''}</div>
-    <label class="field">${plat} link<input type="text" data-d="rsvpUrl" value="${esc(e.rsvpUrl || '')}" placeholder="${sg ? 'https://sloangroups.mit.edu/…' : 'https://partiful.com/e/…'}"></label>
+    <label class="field">${plat} link<input type="text" data-d="rsvpUrl" id="rsvpUrl" value="${esc(e.rsvpUrl || '')}" placeholder="${sg ? 'https://sloangroups.mit.edu/…' : 'https://partiful.com/e/…'}"></label>
+    ${!sg && isPartifulUrl(e.rsvpUrl) ? `<div><button class="btn small" data-act="pfFetch">${app.pf && app.pf.id === e.id && app.pf.rows ? 'Read Partiful again' : 'Fill in details from Partiful'}</button></div>` : ''}
+    ${!sg ? pfPreview(e) : ''}
     <p class="muted hint">${e.rsvpUrl && !ok ? 'Paste the full link, starting with https://' : `Already made the invite, or someone else did? Paste the link here. It goes into the WhatsApp promo, and viewers get an RSVP button.`}</p>
     ${sg ? `<div class="sl-steps"><span class="eyebrow">Sloan Groups checklist</span>${step('dawn', 'Emailed Dawn', 'Not yet')}${step('submitted', 'Submitted to Sloan Groups', 'Not yet')}</div>` : ''}
   </section>`;
@@ -1755,6 +1802,20 @@ document.addEventListener('click', async ev => {
   if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
   if (act === 'toggleBd') { try { localStorage.setItem('cbc-show-bd', showBd() ? '0' : '1'); } catch {} render(); return; }
   if (act === 'undo') { doUndo(); return; }
+  if (act === 'pfFetch') { const e = currentDetail(); if (e) fetchPartiful(e); return; }
+  if (act === 'pfDismiss') { app.pf = null; render(); return; }
+  if (act === 'pfApply') {
+    const e = currentDetail(); const pf = app.pf; if (!e || !pf || !pf.rows) return;
+    snapshot(); const changed = [];
+    pf.rows.forEach(([k, label, val]) => {
+      if (!pf.pick[k]) return; changed.push(label.replace(' → Notes', ''));
+      if (k === 'date') moveEvent(e, val);
+      else if (k === 'notes') e.notes = (e.notes ? e.notes.trim() + '\n\n' : '') + 'From Partiful: ' + val;
+      else if (k === 'end') e.end = val > e.date ? val : null;
+      else e[k] = val;
+    });
+    app.pf = null; touched(e); render(); toastUndo(changed.length ? `Copied from Partiful: ${changed.join(', ')}` : 'Nothing selected'); return;
+  }
   if (act === 'saveEvent' || act === 'saveClose') {
     t.disabled = true; const ok = await saveNow(); t.disabled = false;
     if (!ok) { toast('Couldn’t save to the shared calendar. Check your connection and try again.'); return; }
@@ -1854,6 +1915,7 @@ document.addEventListener('change', ev => {
     const textOnly = (t.tagName === 'TEXTAREA' || t.type === 'text') && f !== 'theme';
     touched(e); if (!textOnly) render(); return; // typing doesn't redraw the page, so a click on Save isn't lost
   }
+  if (t.dataset.pfpick) { if (app.pf) app.pf.pick[t.dataset.pfpick] = t.checked; return; }
   if (t.dataset.sloan) { const e = currentDetail(); if (!e) return; const k = t.dataset.sloan; e.sloan = { ...(e.sloan || {}) }; if (t.checked) { e.sloan[k] = TODAY; e.sloan[k + 'By'] = (typeof SYNC !== 'undefined' && SYNC.user?.email) || ''; } else { delete e.sloan[k]; delete e.sloan[k + 'By']; } touched(e); render(); return; }
   if (t.dataset.bb) {
     const e = currentDetail(); if (!e) return; const r = e.builder.rows[t.dataset.bb]; const f = t.dataset.f; const cc = BB.find(c => c.k === t.dataset.bb);
@@ -1906,6 +1968,10 @@ document.addEventListener('keydown', ev => {
   if (step) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
 });
 window.addEventListener('hashchange', routeFromHash);
+document.addEventListener('paste', ev => {
+  if (ev.target.id !== 'rsvpUrl') return;
+  setTimeout(() => { const e = currentDetail(); if (!e) return; e.rsvpUrl = ev.target.value.trim(); touched(e); if (isPartifulUrl(e.rsvpUrl) && funding(e).f !== 'sg') fetchPartiful(e); else render(); }, 0);
+});
 window.addEventListener('beforeunload', ev => { if (typeof SYNC !== 'undefined' && shared() && (SYNC.busy || SYNC.timer && app.dirty)) { ev.preventDefault(); ev.returnValue = ''; } });
 
 /* ---------- Shared database (Supabase) ---------- */
