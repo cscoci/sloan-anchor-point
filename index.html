@@ -69,7 +69,7 @@ button, input, select, textarea { font: inherit; color: inherit }
 .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 90px) }
 .side { background: var(--chrome); color: #f2f4f8; padding: 18px 0 24px }
 .side-lbl { font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); padding: 0 18px 7px; margin-right: 18px; border-bottom: 1px solid var(--chrome-2); margin-bottom: 6px }
-.tabs { display: flex; flex-direction: column; position: sticky; top: 12px }
+.tabs { display: flex; flex-direction: column; position: sticky; top: calc(var(--mast-h, 60px) + 12px) }
 .tabs button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: none; color: #f2f4f8; padding: 8px 16px 8px 15px; min-height: 42px; cursor: pointer; font-weight: 500; font-size: 14.5px; white-space: nowrap }
 .tabs button span { font: 400 15px var(--display); color: var(--silver); width: 12px; text-align: center }
 .tabs button:hover { background: #2c2f33 }
@@ -77,7 +77,7 @@ button, input, select, textarea { font: inherit; color: inherit }
 .shell > main { min-width: 0 }
 @media (max-width: 760px) {
   .shell { grid-template-columns: minmax(0, 1fr); min-height: 0 }
-  .side { padding: 0; position: sticky; top: 0; z-index: 25 }
+  .side { padding: 0; position: sticky; top: var(--mast-h, 52px); z-index: 25 }
   .side-lbl { display: none }
   .tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; position: static }
   .tabs button { width: auto; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 46px }
@@ -378,7 +378,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .pop-stack a { color: var(--sg); font-weight: 600 }
 .ro .chip { cursor: pointer }
 .save-bar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(10, 30, 40, .18) }
-body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto }
+body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(var(--mast-h, 0px) + 12px + env(safe-area-inset-top, 0px)); bottom: auto }
 .save-state { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px }
 .save-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor }
 .save-state.ok { color: var(--ev-fg) } .save-state.saving { color: var(--muted) } .save-state.dirty { color: var(--warn) } .save-state.err { color: var(--brk) }
@@ -427,6 +427,23 @@ body:has(.save-bar) .bot-panel, body:has(.selbar) .bot-panel { bottom: calc(144p
   #botHost.open .bot-fab { display: none }
 }
 @media print { #botHost { display: none } }
+/* sticky header: shrinks to a slim bar once you scroll (class set by the script at the end of the page) */
+html { scroll-padding-top: calc(var(--mast-h, 60px) + 8px) }
+.mast { position: sticky; top: 0; z-index: 40 }
+.mast .mast-in, .mast .mascot, .mast h1 { transition: padding .18s ease, width .18s ease, height .18s ease, font-size .18s ease }
+.mast.compact .mast-in { padding-top: 6px; padding-bottom: 6px; flex-wrap: nowrap }
+.mast.compact .mascot { width: 30px; height: 30px }
+.mast.compact .brand { gap: 10px }
+.mast.compact .brand small, .mast.compact .save { display: none }
+.mast.compact h1 { font-size: 21px }
+.mast.compact .mast-r { flex-direction: row; align-items: center; gap: 12px }
+.mast.compact .auth { margin-top: 0 }
+.mast.compact h1, .mast.compact .sem button { white-space: nowrap }
+.mast.compact h1 { overflow: hidden; text-overflow: ellipsis }
+.mast.compact .brand > div { min-width: 0 }
+@media (max-width: 560px) { .mast.compact h1 { font-size: 19px } .mast.compact .sem button { font-size: 13px; padding-inline: 4px } }
+@media (max-width: 560px) { .mast.compact .auth { display: none } }
+@media (prefers-reduced-motion: reduce) { .mast .mast-in, .mast .mascot, .mast h1 { transition: none } }
 /* ===== MIT theme (Nov 2026): MIT colors + one color per Ocean. Set the Ocean with <html data-ocean="..."> ===== */
 html[data-ocean="atlantic"]      { --oc-text: #00747A; --oc-fill: #2AB3B1; --oc-tint: #E3F4F3; --oc-on: #212326 }
 html[data-ocean="baltic"]        { --oc-text: #5B2A86; --oc-fill: #8A4FD1; --oc-tint: #EFE8F8; --oc-on: #FFFFFF }
@@ -2761,6 +2778,18 @@ if (location.hash.startsWith('#event-')) routeFromHash(); else render();
   if (SYNC.editor && SYNC.seeded) pushChanges();
 })();
 
+</script>
+<script>
+/* Slim sticky header after scrolling; --mast-h keeps the sidebar and toasts just below it */
+(() => {
+  const m = document.querySelector('.mast'); if (!m) return;
+  const setH = () => document.documentElement.style.setProperty('--mast-h', m.offsetHeight + 'px');
+  let on = false;
+  const check = () => { const y = window.scrollY; const want = on ? y > 20 : y > 90; if (want !== on) { on = want; m.classList.toggle('compact', on); } };
+  window.addEventListener('scroll', check, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(setH).observe(m); else window.addEventListener('resize', setH);
+  setH(); check();
+})();
 </script>
 </body>
 </html>
