@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-ocean="caribbean">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: plum masthead like the shared calendar, step tabs, then one working surface per step */
 :root {
@@ -51,31 +51,40 @@ button, input, select, textarea { font: inherit; color: inherit }
 :focus-visible { outline: 2px solid var(--plum); outline-offset: 2px }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :focus-visible { outline-color: var(--bar1) } }
 
-/* masthead */
-.mast { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='40' viewBox='0 0 240 40'%3E%3Cpath d='M0 20 Q30 6 60 20 T120 20 T180 20 T240 20' fill='none' stroke='white' stroke-opacity='.08' stroke-width='3'/%3E%3C/svg%3E") repeat-x 0 calc(100% - 34px) / 240px 40px, radial-gradient(120% 140% at 85% 110%, rgba(232,140,60,.55) 0%, rgba(232,140,60,0) 55%), linear-gradient(175deg, #172530 0%, #1F3A44 60%, #3B3A33 100%); color: #F4EAD5; border-bottom: 3px solid #D98B3A }
-.brand { display: flex; align-items: flex-end; gap: 14px }
-.mascot { width: 104px; height: 104px; flex: none; filter: drop-shadow(0 0 1px rgba(244,234,213,.9)) drop-shadow(0 4px 10px rgba(0,0,0,.35)); transform-origin: 50% 90% }
-@media (prefers-reduced-motion: no-preference) { .mascot:hover { animation: bob 1.2s ease-in-out infinite } @keyframes bob { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) translateY(-2px) } } }
-@media (max-width: 560px) { .mascot { width: 72px; height: 72px } .tagline { display: none } }
+/* shell: charcoal header + left sidebar (MIT theme, Nov 2026) */
+.mast { background: var(--chrome); color: #fff; border-top: 5px solid var(--mit-red); border-bottom: 1px solid var(--chrome-2) }
+.mast-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px max(24px, env(safe-area-inset-right, 0px)) 14px max(20px, env(safe-area-inset-left, 0px)) }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0 }
+.mascot { width: 52px; height: 52px; flex: none; object-fit: contain }
 .mascot-sm { width: 56px; height: 56px; flex: none }
-.mast .wrap { padding-block: 22px 0; display: flex; flex-direction: column; gap: 16px }
-.mast-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px }
-.mast .eyebrow { color: color-mix(in srgb, var(--plum-ink) 70%, transparent) }
-.mast h1 { display: flex; flex-direction: column; line-height: 1; margin: 0 }
-.mast h1 .brush { font-family: var(--brush); font-weight: 400; font-size: clamp(34px, 5.4vw, 54px); letter-spacing: .02em; color: #F4EAD5; text-shadow: 0 2px 0 rgba(0,0,0,.35); transform: rotate(-2deg); transform-origin: left bottom; display: inline-block }
-.mast h1 .sub { font-family: var(--display); font-size: clamp(16px, 2vw, 20px); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #E7B66B; margin-top: 6px }
-.compass { display: flex; align-items: center; gap: 8px; color: rgba(244,234,213,.75); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase }
-.compass svg { width: 18px; height: 18px; flex: none }
-.compass::before, .compass::after { content: ""; height: 1px; width: 26px; background: rgba(244,234,213,.45) }
-.tagline { font-family: var(--brush); font-size: 14px; color: rgba(244,234,213,.8); margin-top: 6px }
-.sem { display: inline-flex; background: color-mix(in srgb, var(--plum-ink) 14%, transparent); border-radius: 999px; padding: 3px }
-.sem button { border: 0; background: none; color: var(--plum-ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-weight: 600 }
-.sem button[aria-pressed="true"] { background: #F4EAD5; color: #1F3A44 }
-.save { font-size: 12px; opacity: .85; display: block; text-align: right; margin-top: 6px }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none }
-.tabs button { border: 0; background: none; color: color-mix(in srgb, var(--plum-ink) 75%, transparent); padding: 10px 14px 12px; cursor: pointer; font-weight: 600; white-space: nowrap; border-radius: 10px 10px 0 0 }
-.tabs button span { font-family: var(--display); opacity: .7; margin-right: 6px }
-.tabs button[aria-selected="true"] { background: var(--bg); color: var(--ink) }
+.brand small { display: block; font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); margin-bottom: 2px }
+.brand h1 { margin: 0; font: 400 clamp(26px, 3.2vw, 34px)/1.05 var(--display); color: #fff; letter-spacing: 0 }
+.mast-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px }
+.sem { display: flex; gap: 6px }
+.sem button { border: 0; background: none; color: var(--silver); padding: 6px 6px 4px; min-height: 36px; cursor: pointer; font-weight: 500; font-size: 14px }
+.sem button:hover { color: #fff }
+.sem button[aria-pressed="true"] { color: #fff; font-weight: 700; box-shadow: inset 0 -2px 0 var(--mit-bright) }
+.sem button:focus-visible, .tabs button:focus-visible, .auth button:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.save { font-size: 12px; color: var(--silver); display: block; text-align: right }
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 90px) }
+.side { background: var(--chrome); color: #f2f4f8; padding: 18px 0 24px }
+.side-lbl { font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); padding: 0 18px 7px; margin-right: 18px; border-bottom: 1px solid var(--chrome-2); margin-bottom: 6px }
+.tabs { display: flex; flex-direction: column; position: sticky; top: 12px }
+.tabs button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: none; color: #f2f4f8; padding: 8px 16px 8px 15px; min-height: 42px; cursor: pointer; font-weight: 500; font-size: 14.5px; white-space: nowrap }
+.tabs button span { font: 400 15px var(--display); color: var(--silver); width: 12px; text-align: center }
+.tabs button:hover { background: #2c2f33 }
+.tabs button[aria-selected="true"] { border-left-color: var(--mit-bright); background: var(--chrome-2); font-weight: 700; color: #fff }
+.shell > main { min-width: 0 }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); min-height: 0 }
+  .side { padding: 0; position: sticky; top: 0; z-index: 25 }
+  .side-lbl { display: none }
+  .tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; position: static }
+  .tabs button { width: auto; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 46px }
+  .tabs button[aria-selected="true"] { border-bottom-color: var(--mit-bright) }
+  .mast-r { align-items: flex-start } .save { text-align: left }
+  .mascot { width: 40px; height: 40px }
+}
 
 main .wrap { padding-block: 24px 64px; display: flex; flex-direction: column; gap: 24px }
 section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
@@ -418,25 +427,123 @@ body:has(.save-bar) .bot-panel, body:has(.selbar) .bot-panel { bottom: calc(144p
   #botHost.open .bot-fab { display: none }
 }
 @media print { #botHost { display: none } }
+/* ===== MIT theme (Nov 2026): MIT colors + one color per Ocean. Set the Ocean with <html data-ocean="..."> ===== */
+html[data-ocean="atlantic"]      { --oc-text: #00747A; --oc-fill: #2AB3B1; --oc-tint: #E3F4F3; --oc-on: #212326 }
+html[data-ocean="baltic"]        { --oc-text: #5B2A86; --oc-fill: #8A4FD1; --oc-tint: #EFE8F8; --oc-on: #FFFFFF }
+html[data-ocean="caribbean"]     { --oc-text: #BA4330; --oc-fill: #FF7F66; --oc-tint: #FDECE8; --oc-on: #212326 }
+html[data-ocean="indian"]        { --oc-text: #7A5A00; --oc-fill: #E3B23C; --oc-tint: #FBF3DC; --oc-on: #212326 }
+html[data-ocean="mediterranean"] { --oc-text: #1E5631; --oc-fill: #3F7F4F; --oc-tint: #E6F0E8; --oc-on: #FFFFFF }
+html[data-ocean="pacific"]       { --oc-text: #14285A; --oc-fill: #3B5BA5; --oc-tint: #E6EAF3; --oc-on: #FFFFFF }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --mit-red: #750014; --mit-bright: #ff1423; --chrome: #212326; --chrome-2: #40464c; --silver: #b8c2cc; --ok: #2F6B3A;
+  --bg: #FFFFFF; --surface: #FFFFFF; --sunk: #F2F4F8; --line: #DDE1E6; --ink: #212326; --muted: #626A73;
+  --plum: var(--mit-red); --plum-deep: #5A0010; --plum-ink: #FFFFFF; --plum-soft: var(--oc-tint); --coral: var(--oc-fill); --sun: #FFEB00;
+  --tt-bg: transparent; --tt-fg: #40464C; --pre-bg: transparent; --pre-fg: var(--oc-text); --ev-bg: transparent; --ev-fg: var(--oc-text);
+  --sl-bg: transparent; --sl-fg: #40464C; --brk: #B42318; --brk-bg: #FDECEA;
+  --pf: #750062; --pf-bg: #F7E6F4; --sg: #002896; --sg-bg: #E6EAF6;
+  --bd-bg: transparent; --bd-fg: #750062; --warn: #B42318; --warn-bg: #FDECEA;
+  --bar1: var(--oc-text); --bar2: var(--oc-fill); --bar3: #B8C2CC; --bar4: #EEF0F3;
+  --display: "Tinos", "Times New Roman", Times, serif; --body: "Arimo", Arial, Helvetica, sans-serif; --brush: var(--display);
+}
+:focus-visible { outline: 2px solid #1966FF; outline-offset: 2px }
+/* type: serif for headings and numbers, never extra-bold */
+h1, h2, .tile b, .est-total b, .charge b, .pub-title, input.d-title, .price-row input, .price-row .dollar, .month h3, .split b { font-weight: 400; letter-spacing: 0 }
+h2 { font-size: 26px }
+h3 { font-family: var(--body); font-weight: 700; font-size: 15px }
+.eyebrow { letter-spacing: .12em }
+/* lines instead of rounded boxes */
+section.panel { border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 14px 0 0; background: transparent }
+section.panel.start, section.panel.est { background: var(--sunk); padding: 16px; border-top-color: var(--oc-fill) }
+.tile { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0 0; background: transparent }
+.tile b { font-size: 30px }
+.summary .tile.budget { border-top: 2px solid var(--ink) }
+.banner { border-radius: 0; background: var(--sunk); border-left: 3px solid var(--oc-fill) }
+.card, .vcard, .sumcard, .dialog, .tablewrap, .adj-result, .split > div, .charge, .slo-rule, .pf-box, .sl-step, .selbar, .save-bar, .bot-panel, .verdict, pre.promo, .tray,
+.btn, .seg, .fchips button, input[type=text], input[type=number], input[type=date], input[type=time], input[type=email], select, textarea, .toast, .bot-msg, .bot-ex button { border-radius: 2px }
+.pill, .plat, .warnchip, .cnt { border-radius: 2px }
+.card.on { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--oc-fill) }
+.btn { border-color: var(--ink) }
+.btn:hover { background: var(--sunk) }
+.btn.ghost { border-color: transparent }
+.btn.primary, .btn.primary:hover { background: var(--mit-red); border-color: var(--mit-red); color: #fff }
+.btn.primary:hover { background: #5A0010 }
+.seg { border-color: var(--ink) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.charge { background: var(--chrome) }
+.charge .eyebrow { color: var(--silver) }
+.split > div { border: 1px solid var(--line) }
+.meter i { background: var(--oc-fill) }
+.minibar i { background: var(--oc-fill) }
+.save-state.ok, .ar-row.ok { color: var(--ok) }
+.pill.help { background: #E7F1E9; color: var(--ok) }
+.pill.rec { background: var(--oc-tint); color: var(--oc-text) }
+.sl-step.done { background: var(--sunk) }
+.vcard.chosen { border-color: var(--oc-text); box-shadow: inset 3px 0 0 var(--oc-fill) }
+.dtabs { border-bottom-color: var(--ink) }
+.dtabs button[aria-selected="true"] { border-bottom-color: var(--mit-red) }
+.tabs.in-detail button[aria-selected="true"] { border-color: transparent; background: none; font-weight: 500; color: #f2f4f8 }
+/* calendar: Almanac style */
+.month h3 { font-size: 34px; color: var(--ink) }
+.mgrid { border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: var(--line) }
+.mgrid .dh { background: #fff; color: var(--muted); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; text-align: left; padding: 7px 8px; box-shadow: inset 0 -1px 0 var(--ink) }
+.day { min-height: 104px; padding: 5px 6px 7px }
+.day.out { background: #FAFBFC }
+.day.blk { background: var(--sunk) }
+.dn .num { font: 400 20px/1 var(--display) }
+.day.today { background: var(--oc-tint); box-shadow: inset 0 3px 0 var(--oc-fill) }
+.day.today .dn { background: none; color: var(--oc-text); padding: 0; border-radius: 0 }
+.day.drop { background: var(--oc-tint); box-shadow: inset 0 0 0 2px var(--oc-text) }
+.pchip { background: #40464C; color: #fff; border-radius: 2px }
+.pchip.soft { background: var(--muted) }
+.chip { border-radius: 2px; padding: 2px 4px; font-size: 12px; background: transparent; box-shadow: none }
+.chip::before { content: var(--sy, none); color: var(--sc, currentColor); font-size: 8px; margin-right: 5px; vertical-align: 1px; font-style: normal }
+.chip:hover { filter: none; background: var(--sunk) }
+.chip.event { --sy: "●"; --sc: var(--oc-text); color: var(--ink); font-weight: 600 }
+.chip.pre { --sy: "◆"; --sc: var(--oc-text); color: var(--ink) }
+.chip.themed { --sy: "○"; --sc: var(--muted); color: #40464C; font-style: italic }
+.chip.sloan { --sy: "□"; --sc: var(--ink); color: #40464C; box-shadow: none }
+.chip.bday { color: var(--bd-fg) }
+.chip.warn { box-shadow: none; text-decoration: underline wavy var(--warn); text-decoration-thickness: 1px; text-underline-offset: 3px }
+.chip.ghost-chip { color: var(--muted); font-weight: 400 }
+.chip.ghost-chip::before { content: none }
+.chip .tag { background: var(--sunk); border-radius: 2px }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink) }
+.chip.lg { padding: 0; background: transparent }
+.tray { border: 1px dashed var(--muted); background: #FAFBFC }
+.tray.drop { background: var(--oc-tint); border-color: var(--oc-text) }
+/* tables */
+th { background: transparent; border-bottom: 1px solid var(--ink) }
+.tablewrap { border: 0; border-top: 2px solid var(--ink) }
+tfoot td { background: var(--sunk) }
+/* assistant */
+.bot-fab { background: var(--mit-red) }
+.bot-head { background: var(--chrome) }
+.bot-msg.user { background: var(--oc-tint) }
+input.d-title, input.d-title[type=text] { font-weight: 400; font-size: clamp(30px, 4.2vw, 40px) }
+.btn { white-space: nowrap }
+.chip .st.dot { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor }
+input[type=checkbox], input[type=radio] { accent-color: var(--ink) }
 </style>
 
 </head>
 <body>
-<header class="mast"><div class="wrap">
-  <div class="mast-top">
-    <div class="brand"><img class="mascot" src="logo.png" alt="CBC skeleton pirate logo" width="104" height="104">
-
-<div><div class="compass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 2l2.2 9.8L12 22l-2.2-10.2z" fill="currentColor"/><path d="M2 12l9.8-2.2L22 12l-10.2 2.2z" fill="currentColor" opacity=".6"/></svg>CBC Social Committee</div><h1><span class="brush">Caribbean</span><span class="sub">Event Planner</span></h1><div class="tagline">Same crew, new latitude.</div></div></div>
-    <div><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="survey"><span>1</span>Survey results</button>
-    <button role="tab" data-tab="plan"><span>2</span>Plan questions</button>
-    <button role="tab" data-tab="calendar"><span>3</span>Draft calendar</button>
-    <button role="tab" data-tab="list"><span>4</span>Budget & promos</button>
-  </nav>
+<header class="mast"><div class="mast-in">
+  <div class="brand"><img class="mascot" src="logo.png" alt="CBC logo" width="52" height="52"><div><small>Social committee planner</small><h1>The Caribbean</h1></div></div>
+  <div class="mast-r"><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
 </div></header>
-<main><div class="wrap" id="view"></div></main>
+<div class="shell">
+  <aside class="side" aria-label="Planner sections">
+    <div class="side-lbl">Plan</div>
+    <nav class="tabs" role="tablist" aria-orientation="vertical">
+      <button role="tab" data-tab="survey"><span>1</span>Survey results</button>
+      <button role="tab" data-tab="plan"><span>2</span>Plan questions</button>
+      <button role="tab" data-tab="calendar"><span>3</span>Calendar</button>
+      <button role="tab" data-tab="list"><span>4</span>Budget &amp; promos</button>
+    </nav>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
 <div id="selHost"></div>
 <div id="modalHost"></div>
 <div id="botHost"></div>
