@@ -1016,6 +1016,10 @@ function viewCalendar() {
   if (showBd()) birthdaysBetween(p.start, p.end).forEach(b => (byDate[b.date] = byDate[b.date] || []).push(b));
   const months = [];
   for (let d = p.start.slice(0, 7) + '-01'; d <= p.end; d = (() => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; })()) months.push(d);
+  const thisMonth = TODAY.slice(0, 7) + '-01';
+  const pastMonths = months.filter(m => m < thisMonth).reverse(); // newest first
+  const upcoming = months.filter(m => m >= thisMonth);
+  if (!pastMonths.length) app.calPast = false;
   const cell = (d, inMonth) => {
     const per = periodOn(p, d); const inSem = inRange(d, p.start, p.end);
     const list = (byDate[d] || []).sort((a, b) => kindOrder(a) - kindOrder(b));
@@ -1039,9 +1043,12 @@ function viewCalendar() {
   <section class="panel">
     <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="chip bday lg">🎂 Birthday</span><span class="pchip">Break / Finals</span>
       <span class="plat partiful">P = Partiful</span><span class="plat sg">SG = Sloan Groups</span></div>
-      <span class="row"><button class="btn small" data-act="toggleBd">${showBd() ? 'Hide' : 'Show'} birthdays</button><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
+      <span class="row">${app.calPast ? '<button class="btn small" data-act="calUpcoming">← Back to this month</button>' : pastMonths.length ? `<button class="btn small" data-act="calPast">Past months (${pastMonths.length})</button>` : ''}<button class="btn small" data-act="toggleBd">${showBd() ? 'Hide' : 'Show'} birthdays</button><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
     <p class="muted cal-hint" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
-    ${months.map(monthHtml).join('')}
+    ${app.calPast
+      ? `<div class="banner"><span><b>Past months</b> · ${esc(p.label)}, most recent first</span><button class="btn small" data-act="calUpcoming">← Back to this month</button></div>${pastMonths.map(monthHtml).join('')}`
+      : upcoming.length ? upcoming.map(monthHtml).join('')
+      : `<div class="banner"><span>${esc(p.label)} has wrapped up. All its months are on the past months page.</span><button class="btn small" data-act="calPast">See past months</button></div>`}
   </section>`;
 }
 
@@ -1761,8 +1768,8 @@ document.addEventListener('click', async ev => {
   }
   if (t.dataset.ev) { if (ro()) { publicPopup(t.dataset.ev); return; } select(t.dataset.ev); return; }
   if (t.dataset.open) { openDetails(t.dataset.open); return; }
-  if (t.dataset.sem) { app.semId = t.dataset.sem; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
-  if (t.dataset.tab) { app.tab = t.dataset.tab; app.selected = null; if (app.detailId) { app.detailId = null; history.replaceState(null, '', location.pathname); } render(); window.scrollTo({ top: 0 }); return; }
+  if (t.dataset.sem) { app.semId = t.dataset.sem; app.calPast = false; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
+  if (t.dataset.tab) { app.tab = t.dataset.tab; app.calPast = false; app.selected = null; if (app.detailId) { app.detailId = null; history.replaceState(null, '', location.pathname); } render(); window.scrollTo({ top: 0 }); return; }
   if (t.dataset.add) {
     const e = { id: uid(), kind: 'event', title: 'New event', date: t.dataset.add, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true };
     p.events.push(e); p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)); save();
@@ -1822,6 +1829,7 @@ document.addEventListener('click', async ev => {
   if (act === 'setCharge') { const e = currentDetail(); if (!e) return; e.chargePP = Number(t.dataset.v) || 0; touched(e); render(); toast('Saved. The promo now uses this price.'); return; }
   if (act === 'addTasks') { const e = currentDetail(); if (!e) return; addTasks(e); touched(e); render(); return; }
   if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
+  if (act === 'calPast' || act === 'calUpcoming') { app.calPast = act === 'calPast'; app.selected = null; render(); window.scrollTo({ top: 0 }); return; }
   if (act === 'toggleBd') { try { localStorage.setItem('cbc-show-bd', showBd() ? '0' : '1'); } catch {} render(); return; }
   if (act === 'undo') { doUndo(); return; }
   if (act === 'pfFetch') { const e = currentDetail(); if (e) fetchPartiful(e); return; }
