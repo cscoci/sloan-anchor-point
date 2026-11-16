@@ -54,7 +54,9 @@ const TOOL = {
 
 const system = ctx => `You fill in events for the CBC social committee's event planner (the Caribbean cohort at MIT Sloan). Today is ${ctx.today}.
 Always call fill_event.
-- action "create" when the user describes a new event. "update" when they are changing the event they're looking at (context.page) or the one you just made (context.lastEvent). If they're on an event page and describe a clearly different event (a new name, "another", "new"), that's "create". "none" for questions or chit-chat.
+- If context.page is set, the user is looking at that event: use "update" by default, even when they mention its name or a date ("Holiday party is Dec 4 now" moves it). Only use "create" when they clearly ask for a separate new event ("add another…", "new event…", "also plan a…"). Same for context.lastEvent when there's no page.
+- With no page or lastEvent, use "create" when they describe an event. "none" for questions or chit-chat.
+- On "update", don't change tpl or title unless they ask to rename it or change what kind of event it is.
 - Only include fields the user stated or clearly implied. Never invent venues, prices, times or headcounts. For "update", include only what changes.
 - Resolve relative dates ("next Friday", "the 4th") from today. Dates must fall inside one of context.semesters; if not, leave date out and say so.
 - tpl: a template id from context.templates when one clearly fits. title: a short, natural event name (use the user's name for it if they gave one).
