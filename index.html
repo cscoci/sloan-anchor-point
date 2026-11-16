@@ -218,6 +218,12 @@ pre.promo { white-space: pre-wrap; background: var(--sunk); border-radius: 10px;
 .chip.dragging { opacity: .4 }
 .chip[draggable="true"] { cursor: grab }
 .day.drop { background: var(--plum-soft); box-shadow: inset 0 0 0 2px var(--plum) }
+.tray { border: 2px dashed var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--sunk) }
+.tray.drop { background: var(--plum-soft); border-color: var(--plum) }
+.tray-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px }
+.tray-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center }
+.tray-chips .chip { width: auto; max-width: 100%; font-size: 13px; padding: 5px 9px }
+.ro .tray { display: none }
 .chip .st { margin-right: 4px; font-weight: 800 }
 .chip .st.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px }
 #selHost { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none }
@@ -385,6 +391,33 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 .pf-l { font-weight: 600; color: var(--muted) }
 .pf-v { display: flex; flex-direction: column; white-space: pre-wrap; overflow-wrap: anywhere }
 @media (max-width: 560px) { .pf-row { grid-template-columns: 20px 1fr } .pf-v { grid-column: 2 } }
+/* event assistant */
+.bot-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 12px 18px; background: var(--plum); color: var(--plum-ink); font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(10, 30, 40, .28) }
+.bot-fab .spark { color: var(--sun); font-size: 16px; line-height: 1 }
+.bot-fab:hover { filter: brightness(1.08) }
+body:has(.save-bar) .bot-fab, body:has(.selbar) .bot-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) }
+.bot-panel { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 46; width: min(400px, calc(100vw - 32px)); height: min(560px, calc(100vh - 110px)); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgba(10, 30, 40, .3); display: flex; flex-direction: column; overflow: hidden }
+body:has(.save-bar) .bot-panel, body:has(.selbar) .bot-panel { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); height: min(560px, calc(100vh - 180px)) }
+.bot-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--plum); color: var(--plum-ink) }
+.bot-head div { display: flex; flex-direction: column; gap: 2px }
+.bot-head span { font-size: 12px; opacity: .8 }
+.bot-x { border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 6px }
+.bot-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px }
+.bot-msg { max-width: 88%; padding: 8px 11px; border-radius: 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere }
+.bot-msg.bot { align-self: flex-start; background: var(--sunk); border-bottom-left-radius: 4px }
+.bot-msg.user { align-self: flex-end; background: var(--plum-soft); border-bottom-right-radius: 4px }
+.bot-msg.typing { color: var(--muted); letter-spacing: .2em }
+.bot-ex { display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
+.bot-ex button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; font-size: 13px; text-align: left; cursor: pointer; color: var(--ink) }
+.bot-ex button:hover { background: var(--sunk) }
+.bot-form { display: flex; gap: 8px; align-items: flex-end; padding: 10px; border-top: 1px solid var(--line) }
+.bot-form textarea { flex: 1; resize: none; max-height: 120px }
+@media (max-width: 560px) {
+  .bot-fab .lbl { display: none } .bot-fab { padding: 14px 16px }
+  .bot-panel, body:has(.save-bar) .bot-panel, body:has(.selbar) .bot-panel { left: 8px; right: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); height: auto }
+  #botHost.open .bot-fab { display: none }
+}
+@media print { #botHost { display: none } }
 </style>
 
 </head>
@@ -406,6 +439,7 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 <main><div class="wrap" id="view"></div></main>
 <div id="selHost"></div>
 <div id="modalHost"></div>
+<div id="botHost"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="birthdays.js"></script>
@@ -582,14 +616,14 @@ function periodOn(plan, s) { return plan.periods.find(p => inRange(s, p.start, p
 function warnings(plan, e) {
   const w = [];
   const f = funding(e).f;
-  if (f === 'sg' && !e._pub && (e.kind === 'event' || e.kind === 'pre')) {
+  if (f === 'sg' && !e._pub && !e.parked && (e.kind === 'event' || e.kind === 'pre')) {
     const today = new Date().toISOString().slice(0, 10); const days = diffDays(today, e.date);
     const left = [!(e.sloan || {}).dawn && 'email Dawn', !(e.sloan || {}).submitted && 'submit to Sloan Groups'].filter(Boolean);
     if (left.length && days >= 0 && days <= 21) w.push(`${days} days away: still need to ${left.join(' and ')}.`);
   }
   if (f === 'sg' && e.alcohol) w.push('SLO funds can’t pay for alcohol. Switch to Partiful or make it dry.');
   const p = periodOn(plan, e.date);
-  if (p && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
+  if (p && !e.parked && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
   if (TPL[e.tpl]?.retreat) { if (e.costPP > 750) w.push('Above the $500–750 most people said they’d spend on a retreat.'); }
   if (!TPL[e.tpl]?.retreat && f === 'partiful' && e.costPP > 25 && e.kind === 'event' && e.tpl !== 'small_dinners') w.push('Above $25. About 40% of the cohort said under $20 for evening events.');
   return w;
@@ -649,7 +683,7 @@ function generate(plan) {
   const out = [...keep];
   const main = new Set(), weeks = {}, pre = new Set();
   const occupy = (s, n = 1) => { for (let i = 0; i < n; i++) { const d = addDays(s, i); main.add(d); weeks[weekKey(d)] = (weeks[weekKey(d)] || 0) + 1; } };
-  keep.filter(e => e.kind === 'event').forEach(e => occupy(e.date, e.end ? diffDays(e.date, e.end) + 1 : 1));
+  keep.filter(e => e.kind === 'event' && !e.parked).forEach(e => occupy(e.date, e.end ? diffDays(e.date, e.end) + 1 : 1));
 
   // Sloan-wide events and pregames
   plan.anchors.forEach(a => {
@@ -773,14 +807,14 @@ function toCSV(plan) {
   const rows = [['Date', 'End', 'Start time', 'Event', 'Type', 'Status', 'Platform', 'Why', 'Alcohol', 'Cost per person', 'Headcount', 'SLO cost', 'Venue', 'Address', 'Open to-dos', 'Notes']];
   plan.events.filter(e => e.kind !== 'themed').forEach(e => {
     const fu = funding(e);
-    rows.push([e.date, e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '']);
+    rows.push([e.parked ? 'No date yet' : e.date, e.parked ? '' : e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '']);
   });
   return rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
 
 function toICS(plan) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CBC Event Planner//EN'];
-  plan.events.forEach(e => {
+  plan.events.filter(e => !e.parked).forEach(e => {
     const fu = funding(e).f;
     L.push('BEGIN:VEVENT', `UID:${e.id}@cbc-planner`, `DTSTAMP:20261020T000000Z`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(e.end || e.date, 1).replace(/-/g, '')}`,
       `SUMMARY:${e.title.replace(/[,;]/g, '\\$&')}`, `DESCRIPTION:${(fu === 'sg' ? 'Sloan Groups (SLO funds)' : fu === 'partiful' ? 'Partiful' : '')}${e.venue ? ' · ' + e.venue.replace(/[,;]/g, '\\$&') : ''}`, 'END:VEVENT');
@@ -880,6 +914,7 @@ function render() {
   applyReadOnly(); renderAuth();
   renderSave();
   renderSelBar();
+  renderBot();
 }
 
 function viewSurvey() {
@@ -980,7 +1015,7 @@ function viewPlan() {
 }
 
 function stats(p) {
-  const ev = p.events.filter(e => (e.kind === 'event' || e.kind === 'pre') && inRange(e.date, p.start, p.end));
+  const ev = p.events.filter(e => (e.kind === 'event' || e.kind === 'pre') && !e.parked && inRange(e.date, p.start, p.end));
   const slo = ev.reduce((s, e) => s + sloCost(e), 0);
   const nSG = ev.filter(e => funding(e).f === 'sg').length, nP = ev.filter(e => funding(e).f === 'partiful').length;
   const nW = ev.filter(e => warnings(p, e).length).length;
@@ -1009,13 +1044,13 @@ function chip(e, p) {
   const label = e.kind === 'themed' ? `Themed Thursday: <b>${esc(e.theme)}</b>` : esc(e.title);
   const tag = f ? `<span class="tag ${f}">${f === 'sg' ? 'SG' : 'P'}</span>` : '';
   const st = e.status === 'confirmed' ? '<span class="st" aria-label="Confirmed">✓</span>' : e.status === 'done' ? '<span class="st" aria-label="Done">✓✓</span>' : isPlanned(e) ? '<span class="st dot" aria-label="Has a plan"></span>' : '';
-  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · double-click for details">${tag}${st}${label}${e.end ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
+  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · double-click for details">${tag}${st}${label}${e.end && !e.parked ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
 }
 
 function viewCalendar() {
   const p = plan();
   const byDate = {};
-  p.events.forEach(e => {
+  p.events.filter(e => !e.parked).forEach(e => {
     const last = e.end && e.kind === 'event' ? e.end : e.date;
     for (let d = e.date; d <= last; d = addDays(d, 1)) (byDate[d] = byDate[d] || []).push(d === e.date ? e : { ...e, cont: true });
   });
@@ -1051,6 +1086,7 @@ function viewCalendar() {
       <span class="plat partiful">P = Partiful</span><span class="plat sg">SG = Sloan Groups</span></div>
       <span class="row">${app.calPast ? '<button class="btn small" data-act="calUpcoming">← Back to this month</button>' : pastMonths.length ? `<button class="btn small" data-act="calPast">Past months (${pastMonths.length})</button>` : ''}<button class="btn small" data-act="toggleBd">${showBd() ? 'Hide' : 'Show'} birthdays</button><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
     <p class="muted cal-hint" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
+    ${trayHtml(p)}
     ${app.calPast
       ? `<div class="banner"><span><b>Past months</b> · ${esc(p.label)}, most recent first</span><button class="btn small" data-act="calUpcoming">← Back to this month</button></div>${pastMonths.map(monthHtml).join('')}`
       : upcoming.length ? upcoming.map(monthHtml).join('')
@@ -1058,12 +1094,24 @@ function viewCalendar() {
   </section>`;
 }
 
+/* Holding area for events we want but haven't dated. Committee only; viewers never see these. */
+function trayHtml(p) {
+  if (ro()) return '';
+  const list = p.events.filter(e => e.parked).sort((a, b) => a.title.localeCompare(b.title));
+  const others = Object.values(app.plans).filter(x => x.id !== p.id).map(x => [x, x.events.filter(e => e.parked).length]).filter(([, n]) => n);
+  return `<div class="tray" data-park aria-label="No date yet">
+    <div class="tray-head"><span><b>No date yet</b> <span class="muted num">(${list.length})</span> <span class="muted" style="font-size:13px">Drag an event here to take it off the calendar without deleting it. Drag it onto a day when you have a date.</span></span>
+      <span class="row">${others.map(([x, n]) => `<button class="btn small ghost" data-sem="${x.id}">${n} in ${esc(x.label)} →</button>`).join('')}<button class="btn small" data-act="addIdea">+ Add an idea</button></span></div>
+    <div class="tray-chips">${list.map(e => chip(e, p)).join('') || '<span class="muted" style="font-size:13px">Nothing here yet.</span>'}</div>
+  </div>`;
+}
+
 function viewList() {
   const p = plan(); const s = stats(p);
   const ev = p.events.filter(e => e.kind !== 'themed');
   const rows = ev.map(e => {
     const fu = funding(e); const w = warnings(p, e);
-    return `<tr><td class="num" style="white-space:nowrap">${fmt(e.date)}${e.end ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
+    return `<tr><td class="num" style="white-space:nowrap">${e.parked ? '<span class="muted">No date yet</span>' : fmt(e.date)}${e.end && !e.parked ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
       <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
       <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div>${fu.f === 'sg' ? `<div style="font-size:12px;margin-top:3px">Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}</div>` : ''}${e.rsvpUrl ? `<div style="font-size:12px;margin-top:3px"><a href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Invite link ↗</a></div>` : ''}</td>
       <td class="r num">${e.kind === 'sloan' ? '' : e.costPP ? money(e.costPP) : 'Free'}</td><td class="r num">${e.headcount ?? ''}</td><td class="r num">${sloCost(e) ? money(sloCost(e)) : ''}</td>
@@ -1098,7 +1146,7 @@ function birthdaysBetween(a, b) {
 }
 function weeklyDigest(p, from) {
   const to = addDays(from, 6);
-  const ev = [...p.events.filter(e => e.kind !== 'sloan' && inRange(e.date, from, to)), ...birthdaysBetween(from, to)].sort((a, b) => a.date.localeCompare(b.date));
+  const ev = [...p.events.filter(e => e.kind !== 'sloan' && !e.parked && inRange(e.date, from, to)), ...birthdaysBetween(from, to)].sort((a, b) => a.date.localeCompare(b.date));
   if (!ev.length) return `Nothing on the CBC calendar for the week of ${fmtShort(from)}.`;
   const lines = ev.map(e => {
     const f = funding(e).f;
@@ -1403,7 +1451,7 @@ function viewDetails(e, semId) {
   const head = `<div class="d-head">
     <div class="row" style="justify-content:space-between"><button class="btn small" data-act="back">← Back to ${app.tab === 'list' ? 'budget & promos' : 'calendar'}</button>
       <span class="row">${money_ ? platBadge(fu.f) : ''}<a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">Open in new tab ↗</a><button class="btn small danger" data-act="delDetail">Delete event</button></span></div>
-    <span class="eyebrow">${esc(p.label)} · ${fmt(e.date)}${e.end ? ' to ' + fmt(e.end) : ''}${e.startTime ? ' · ' + esc(e.startTime) : ''}</span>
+    <span class="eyebrow">${esc(p.label)} · ${e.parked ? 'No date yet (pick a date below to put it on the calendar)' : fmt(e.date) + (e.end ? ' to ' + fmt(e.end) : '')}${e.startTime ? ' · ' + esc(e.startTime) : ''}</span>
     ${editedBy(e.id)}
     <input class="d-title" type="text" aria-label="Event name" data-d="title" value="${esc(e.title)}" placeholder="Name this event">
     ${money_ ? `<div class="seg" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-d="status" data-v="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>
@@ -1688,8 +1736,11 @@ function doUndo() {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   save(); render(); toast('Undone');
 }
+function parkEvent(e) { e.parked = true; e.locked = true; }
 function moveEvent(e, date) {
-  if (!date || date === e.date) return;
+  if (!date) return;
+  if (e.parked) { delete e.parked; e.locked = true; }
+  if (date === e.date) return;
   const delta = diffDays(e.date, date); e.date = date; if (e.end) e.end = addDays(e.end, delta);
   (e.tasks || []).forEach(t => { if (t.due) t.due = addDays(t.due, delta); });
   e.locked = true;
@@ -1716,11 +1767,12 @@ function renderSelBar() {
   const e = app.selected && !app.detailId && app.tab === 'calendar' ? plan().events.find(x => x.id === app.selected) : null;
   if (!e || ro()) { host.innerHTML = ''; return; }
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
-    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}${funding(e).f === 'sg' ? ` · Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}` : ''}</span></div>
+    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${e.parked ? 'No date yet' : fmt(e.date) + (e.end ? ' to ' + fmtShort(e.end) : '')}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}${funding(e).f === 'sg' ? ` · Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}` : ''}</span></div>
     ${e.kind === 'event' || e.kind === 'pre' ? `<div class="seg sel-status" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-selstatus="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
     <div class="row">
       <button class="btn small primary" data-open="${e.id}">Open details</button><a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">New tab ↗</a>
-      <label class="field sel-move">Move to<input type="date" id="selMove" value="${e.date}"></label>
+      <label class="field sel-move">${e.parked ? 'Schedule on' : 'Move to'}<input type="date" id="selMove" value="${e.parked ? '' : e.date}"></label>
+      ${e.parked ? '' : '<button class="btn small" data-act="park">No date yet</button>'}
       <button class="btn small" data-act="dup">Duplicate</button>
       <button class="btn small danger" data-act="delSel">Delete</button>
       <button class="btn small ghost" data-act="desel" aria-label="Clear selection">✕</button>
@@ -1861,6 +1913,12 @@ document.addEventListener('click', async ev => {
   }
   if (act === 'back') { if (app.dirty || (typeof SYNC !== 'undefined' && SYNC.timer)) await saveNow(); if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; return; }
   if (act === 'desel') { select(null); return; }
+  if (act === 'park') { const e = p.events.find(x => x.id === app.selected); if (!e) return; snapshot(); parkEvent(e); save(); render(); toastUndo(`${e.title} moved to No date yet`); return; }
+  if (act === 'addIdea') {
+    const e = { id: uid(), kind: 'event', title: 'New idea', date: inRange(TODAY, p.start, p.end) ? TODAY : p.start, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true, parked: true };
+    p.events.push(e); p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)); save();
+    openDetails(e.id); setTimeout(() => { const i = $('.d-title'); if (i) { i.focus(); i.select(); } }, 50); return;
+  }
   if (act === 'delSel') { const id = app.selected; deleteEvent(id); render(); return; }
   if (act === 'dup') {
     const e = p.events.find(x => x.id === app.selected); if (!e) return;
@@ -1921,15 +1979,17 @@ document.addEventListener('dragstart', ev => {
   requestAnimationFrame(() => c.classList.add('dragging')); select(c.dataset.ev);
 });
 document.addEventListener('dragover', ev => {
-  if (!app.drag) return; const d = ev.target.closest?.('[data-day]'); if (!d) return;
+  if (!app.drag) return; const d = ev.target.closest?.('[data-day], [data-park]'); if (!d) return;
   ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
   if (app.dropEl !== d) { app.dropEl?.classList.remove('drop'); d.classList.add('drop'); app.dropEl = d; }
 });
 document.addEventListener('drop', ev => {
-  const d = ev.target.closest?.('[data-day]'); if (!d || !app.drag) return; ev.preventDefault();
+  const d = ev.target.closest?.('[data-day], [data-park]'); if (!d || !app.drag) return; ev.preventDefault();
   const { id, off } = app.drag; const e = plan().events.find(x => x.id === id); app.drag = null; app.dropEl?.classList.remove('drop');
-  if (!e) return; const target = addDays(d.dataset.day, -off);
-  if (target === e.date) return render();
+  if (!e) return;
+  if (d.dataset.park != null) { if (e.parked) return render(); snapshot(); parkEvent(e); save(); render(); toastUndo(`${e.title} moved to No date yet`); return; }
+  const target = addDays(d.dataset.day, -off);
+  if (target === e.date && !e.parked) return render();
   snapshot(); moveEvent(e, target); save(); render(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`);
 });
 document.addEventListener('dragend', () => { app.drag = null; app.dropEl?.classList.remove('drop'); app.dropEl = null; document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
@@ -2001,7 +2061,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteEvent(e.id); render(); return; }
   if (ev.key === 'Enter') { ev.preventDefault(); openDetails(e.id); return; }
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
-  if (step) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
+  if (step && !e.parked) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
 });
 window.addEventListener('hashchange', routeFromHash);
 document.addEventListener('paste', ev => {
@@ -2156,7 +2216,7 @@ async function pushChanges() {
     venues.forEach(v => { vSeen.add(v.id); if (SYNC.synced.venues[v.id] !== venueKey(v)) venueRows.push({ id: v.id, data: v }); });
     const vGone = Object.keys(SYNC.synced.venues).filter(id => !vSeen.has(id));
     const pubRows = [], pubSeen = new Set();
-    if (!SYNC.pubMissing) Object.values(app.plans).forEach(p => p.events.forEach(e => { pubSeen.add(e.id); const d = pubOf(e); const j = JSON.stringify(d); if (SYNC.synced.pub[e.id] !== j) pubRows.push({ id: e.id, plan_id: p.id, data: d }); }));
+    if (!SYNC.pubMissing) Object.values(app.plans).forEach(p => p.events.forEach(e => { if (e.parked) return; pubSeen.add(e.id); const d = pubOf(e); const j = JSON.stringify(d); if (SYNC.synced.pub[e.id] !== j) pubRows.push({ id: e.id, plan_id: p.id, data: d }); }));
     const pubGone = SYNC.pubMissing ? [] : Object.keys(SYNC.synced.pub).filter(id => !pubSeen.has(id));
     if (planRows.length) { const { error } = await SYNC.sb.from('plans').upsert(planRows); if (error) throw error; planRows.forEach(r => SYNC.synced.plans[r.id] = JSON.stringify(r.data)); }
     if (eventRows.length) { const { error } = await SYNC.sb.from('events').upsert(eventRows); if (error) throw error; eventRows.forEach(r => { SYNC.synced.events[r.id] = JSON.stringify(r.data); SYNC.synced.eventPlan[r.id] = r.plan_id; SYNC.meta[r.id] = { by: SYNC.user?.email, at: new Date().toISOString() }; }); }
@@ -2307,6 +2367,279 @@ function migratePlans() {
   lsSet('cbc-plan-spring-2027', JSON.stringify(p));
   return true;
 }
+
+/* ---------- Event assistant: type an event in plain English, it fills in the details ---------- */
+/* Uses Claude through /api/assistant when it's set up; otherwise a built-in reader handles the basics. */
+const BOT = { open: false, msgs: [], busy: false, eventId: null, pending: null, mode: null };
+const BOT_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const BOT_STOP = ['the', 'museum', 'central', 'member', 'charles', 'cambridge', 'night', 'graduate', 'market', 'site', 'watermark', 'carlson', 'honey', 'little', 'glass'];
+const BOT_WD = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+const BOT_KINDS = [
+  [/\bpre-?game\b/, 'pregame'], [/\bkaraoke\b/, 'karaoke'], [/\bbar crawl\b/, 'bar_crawl'], [/\bmurder mystery\b/, 'murder'], [/\b(game night|board games?)\b/, 'game_night'],
+  [/\bski(ing)?\b/, 'ski'], [/\b(picnic|volleyball)\b/, 'picnic'], [/\bhouse party\b/, 'house_party'], [/\bhalloween\b/, 'halloween'], [/\bfriendsgiving\b/, 'friendsgiving'],
+  [/\b(holiday party|christmas|white elephant|ugly sweater party)\b/, 'holiday_party'], [/\bspring (break )?retreat\b/, 'spring_retreat'], [/\bfall retreat\b/, 'fall_retreat'], [/\b(retreat|getaway|weekend trip)\b/, 'other_retreat'],
+  [/\b(hbs|harvard business)\b/, 'hbs_mix'], [/\bmixer\b/, 'ocean_mix'], [/\b(happy hour|watch party|marathon|head of the charles)\b/, 'boston_hh'], [/\b(last day of class(es)?|end of (the )?term)\b/, 'term_end'],
+  [/\b(coffee|pastr(y|ies)|slafe|breakfast|bagels?)\b/, 'slafe'], [/\b(cultural|diwali|lunar new year|carnival|holi)\b/, 'cultural'], [/\b(museum|field trip|aquarium|harbor islands|walking tour)\b/, 'field_trips'],
+  [/\bapple picking\b/, 'apple'], [/\bpolar plunge\b/, 'polar'], [/\b(workout|yoga|spin class|pilates|barre|climbing|bouldering)\b/, 'workout'], [/\bbook club\b/, 'book_club'],
+  [/\b(group run|run club|bike ride|cycling)\b/, 'run'], [/\b(dinner|brunch)\b/, 'small_dinners']
+];
+const botYear = (m, d, today) => { const y = +today.slice(0, 4); const s = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; return diffDays(today, s) < -60 ? `${y + 1}${s.slice(4)}` : s; };
+const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(D(s)) && S(D(s)) === s;
+const to24 = (h, m, ap) => { h = +h; m = +(m || 0); ap = (ap || '').replace(/\./g, '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; if (!ap && h >= 1 && h <= 11) h += 12; return h > 23 || m > 59 ? null : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
+
+/* Built-in reader: pulls dates, times, people, price, place and type out of a sentence */
+function parseEventText(text, today, venues) {
+  const f = {}; const low = ' ' + text.toLowerCase().replace(/[’']/g, "'") + ' ';
+  const hits = []; const add = (i, s) => { if (validDate(s)) hits.push([i, s]); };
+  for (const m of low.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) add(m.index, m[0]);
+  for (const m of low.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:am|pm|:|people|ppl|guests))/g)) add(m.index, botYear(BOT_MON[m[1].slice(0, 3)], +m[2], today));
+  for (const m of low.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/g)) add(m.index, botYear(BOT_MON[m[2].slice(0, 3)], +m[1], today));
+  for (const m of low.matchAll(/(?<![\d$.])\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)) { const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null; add(m.index, y ? `${y}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}` : botYear(+m[1], +m[2], today)); }
+  for (const m of low.matchAll(/\b(today|tonight|tomorrow)\b/g)) add(m.index, m[1] === 'tomorrow' ? addDays(today, 1) : today);
+  if (!hits.length) for (const m of low.matchAll(/\b(next\s+|this\s+)?(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(day|nesday|sday|rsday|urday)?\b/g)) {
+    if (/themed\s*$/.test(low.slice(0, m.index))) continue;
+    let d = today; const w = BOT_WD[m[2].slice(0, 3)]; while (dow(d) !== w) d = addDays(d, 1);
+    if (m[1] && m[1].trim() === 'next' && weekKey(d) === weekKey(today)) d = addDays(d, 7);
+    add(m.index, d);
+  }
+  hits.sort((a, b) => a[0] - b[0]);
+  if (hits[0]) f.date = hits[0][1];
+  const second = hits.find(h => h[1] > f.date);
+  if (second && /\b(to|through|thru|until|till)\b|[–-]/.test(low.slice(hits[0][0], second[0]))) f.end = second[1];
+  const r = low.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/);
+  if (r) { f.startTime = to24(r[1], r[2], r[3] || (+r[1] <= +r[4] || +r[4] === 12 ? r[6] : '')); f.endTime = to24(r[4], r[5], r[6]); }
+  else {
+    const t = low.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/) || low.match(/(?<![\d$.])\b(\d{1,2}):(\d{2})\b/) || low.match(/\b(?:at|@)\s+(\d{1,2})\b(?!\s*(?:people|ppl|guests|%|\/|st|nd|rd|th|[a-z]))/);
+    if (t) f.startTime = to24(t[1], t[2], t[3]);
+    if (/\bnoon\b/.test(low) && !f.startTime) f.startTime = '12:00';
+  }
+  if (!f.startTime) delete f.startTime; if (!f.endTime) delete f.endTime;
+  const hc = low.match(/\b(\d{1,4})\s*(?:-\s*\d{1,4}\s*)?(?:people|ppl|guests|persons|attendees|rsvps?|folks|of us|members)\b/) || low.match(/\b(?:for|about|around|~|expecting|headcount(?: of)?)\s*(\d{1,4})\b(?!\s*(?:am|pm|hours?|hrs?|min|days?|nights?|dollars|bucks|%|:|\/|st|nd|rd|th))/);
+  if (hc) f.headcount = +hc[1];
+  const cap = low.match(/\b(?:fits|capacity(?: of)?|holds)\s*(\d{1,4})\b/); if (cap) f.capacity = +cap[1];
+  if (/\bfree\b/.test(low) && !/\balcohol[- ]free\b/.test(low)) f.chargePP = 0;
+  const pr = low.match(/(?<!budget\s|budget of\s|budget is\s)\$\s*(\d+(?:\.\d{1,2})?)(?!\s*(?:budget|total|k\b))/) || low.match(/\b(\d+)\s*(?:dollars|bucks)\b/);
+  if (pr) f.chargePP = Number(pr[1]);
+  if (/\b(no alcohol|alcohol[- ]free|dry event|it's dry|is dry|sober|no drinks|mocktails?)\b/.test(low)) f.alcohol = false;
+  else if (/\b(alcohol|drinks|beers?|wine|cocktails?|byob|booze|seltzers?|shots|bar|pre-?game|happy hour|brewery|taproom|pub)\b/.test(low)) f.alcohol = true;
+  if (/\bsocial fund\b/.test(low)) f.payer = 'social';
+  else if (/\b(attendees pay|pay (?:their|your|our) own|venmo|ticketed|partiful|each person pays|split the cost)\b/.test(low)) f.payer = 'attendees';
+  else if (/\b(slo|sloan groups|club funds?|cbc funds?|club money|we('ll| will) cover|covered by (cbc|the club))\b/.test(low)) f.payer = 'slo';
+  for (const [re, id] of BOT_KINDS) if (re.test(low)) { f.tpl = id; break; }
+  if (f.tpl === 'pregame') f.kind = 'pre';
+  let best = null;
+  (venues || []).forEach(v => {
+    const full = v.name.toLowerCase(); const short = full.split(/\s[–(-]\s?|\s\(|\s&\s/)[0].trim();
+    [full, short].forEach(n => { if (n.length >= 4 && low.includes(' ' + n) && (!best || n.length > best[1].length)) best = [v, n]; });
+    const first = v.name.split(/[\s’']/)[0]; // "at Viva", "at Lamplighter"
+    if (!best && first.length >= 4 && !BOT_STOP.includes(first.toLowerCase()) && new RegExp('\\b' + first + '\\b').test(text)) best = [v, first.toLowerCase()];
+  });
+  if (best) { f.venueId = best[0].id; f.venue = best[0].name; }
+  else {
+    const at = text.match(/\b(?:at|@)\s+((?:the\s+)?[A-Z][\w'’&.-]*(?:\s+(?:[A-Z][\w'’&.-]*|of|and|&|on))*)/);
+    if (at && !/^(the\s+)?(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Noon)/i.test(at[1])) f.venue = at[1].replace(/\s+(on|and|&|of)$/, '').trim();
+    else if (/\b(my|our) (place|apartment|apt|house|home)\b/.test(low)) f.venue = "Member's home";
+  }
+  const ad = text.match(/\b\d{1,5}\s+[A-Z][\w.'’]*(?:\s+[A-Z][\w.'’]*)*\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Dr|Drive|Way|Pl|Place|Sq|Square|Ln|Lane|Pkwy|Wharf)\b\.?(?:,\s*[A-Z][a-z]+(?:\s[A-Z][a-z]+)*)?(?:,\s*MA)?(?:\s+\d{5})?/);
+  const ad2 = !ad && text.match(/\b\d{1,5}\s+[A-Z][\w.'’]*(?:\s+[A-Z][\w.'’]*)*,\s*(?:Cambridge|Boston|Somerville|Brookline|Allston|Brighton)\b(?:,\s*MA)?/);
+  if (ad || ad2) f.address = (ad || ad2)[0];
+  const url = text.match(/https?:\/\/[^\s<>"]+/); if (url) f.rsvpUrl = url[0].replace(/[).,]+$/, '');
+  const named = text.match(/["“]([^"”]{3,60})["”]/) || text.match(/\b(?:called|named|name it|call it|rename(?: it)? to|title(?: it)?)\s+([^,.;!?\n]{3,60})/i);
+  if (named) f.title = named[1].trim();
+  else {
+    const lead = text.replace(/^\s*(?:(?:hi|hey|ok|okay|so|please|can you|could you|i want to|i'd like to|let's|lets|we're|we are|we want to|i want)\s+)*(?:(?:plan|add|create|schedule|make|set up|setup|throw|host|have|do|doing|having|hosting|throwing|book)\s+)?(?:(?:a|an|the|our|another|new)\s+)*/i, '');
+    const cut = lead.split(/\s*(?:,|;|\.\s|!|\?|\bon\b|\bat\b|@|\bfor\b|\bthis\b|\bnext\b|\bfrom\b|\bwith\b|\btomorrow\b|\btonight\b|\bin\b|\bnear\b|\bno\b|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d|\d)/i)[0].trim();
+    if (cut && cut.split(/\s+/).length <= 7 && !/^(make|change|move|set|actually|it|its|it's|and|also|no|yes|starts?|ends?|about|around)\b/i.test(cut) && /[a-z]/i.test(cut)) f.title = cut.charAt(0).toUpperCase() + cut.slice(1);
+  }
+  return f;
+}
+
+/* Make sure fields from either reader are safe to use */
+function cleanFields(raw) {
+  const f = {}; if (!raw || typeof raw !== 'object') return f;
+  const str = (k, n) => { if (typeof raw[k] === 'string' && raw[k].trim()) f[k] = raw[k].trim().slice(0, n); };
+  str('title', 90); str('venue', 120); str('address', 160); str('notes', 1500);
+  if (validDate(raw.date)) f.date = raw.date; if (validDate(raw.end)) f.end = raw.end;
+  ['startTime', 'endTime'].forEach(k => { if (/^\d{2}:\d{2}$/.test(raw[k] || '')) f[k] = raw[k]; });
+  ['headcount', 'capacity'].forEach(k => { const n = Math.round(Number(raw[k])); if (raw[k] != null && raw[k] !== '' && n >= 0 && n < 5000) f[k] = n; });
+  if (raw.chargePP != null && raw.chargePP !== '' && Number(raw.chargePP) >= 0) f.chargePP = Math.round(Number(raw.chargePP) * 100) / 100;
+  if (typeof raw.alcohol === 'boolean') f.alcohol = raw.alcohol;
+  if (['slo', 'attendees', 'social'].includes(raw.payer)) f.payer = raw.payer;
+  if (raw.tpl === 'pregame' || TPL[raw.tpl]) f.tpl = raw.tpl;
+  if (['event', 'pre'].includes(raw.kind)) f.kind = raw.kind;
+  if (typeof raw.anchor === 'string' && sloanEvents().some(x => x.title === raw.anchor)) f.anchor = raw.anchor;
+  if (raw.venueId && allVenues().some(v => v.id === raw.venueId)) f.venueId = raw.venueId;
+  if (/^https?:\/\/\S+$/.test(raw.rsvpUrl || '')) f.rsvpUrl = raw.rsvpUrl.slice(0, 300);
+  return f;
+}
+
+const planForDate = d => Object.values(app.plans).find(p => inRange(d, p.start, p.end));
+const sloanEvents = () => Object.values(app.plans).flatMap(p => p.events.filter(e => e.kind === 'sloan').map(e => ({ title: e.title, date: e.date })));
+/* "Pregame for the Brazil C-F(x)" -> that Sloan event's date and name */
+function matchAnchor(text) {
+  const after = (text.match(/pre-?game\s+(?:for|before|ahead of)\s+(?:the\s+)?(.+)/i) || [])[1]; if (!after) return null;
+  const words = after.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !['the', 'and', 'cfx'].includes(w));
+  let best = null, score = 0;
+  sloanEvents().forEach(s => { const t = s.title.toLowerCase(); const n = words.filter(w => t.includes(w)).length; if (n > score) { score = n; best = s; } });
+  return best;
+}
+function useVenue(e, v) {
+  Object.assign(e, { venueId: v.id, venue: v.name, address: v.address || e.address || '', contact: [v.email, v.phone].filter(Boolean).join(' · ') || (v.cat === 'home' ? 'Ask in the cohort chat who offered this space' : ''), venueUrl: v.events || v.web || '' });
+  if (v.capMax && !e.capacity) e.capacity = v.capMax;
+  applyQuote(e, v);
+}
+const fmtVal = (k, v) => k === 'startTime' || k === 'endTime' ? fmtTime(v) : k === 'date' || k === 'end' ? fmt(v) : k === 'chargePP' ? (v ? `$${v} per person` : 'free') : k === 'alcohol' ? (v ? 'yes' : 'none') : k === 'payer' ? ({ slo: 'SLO funds', attendees: 'attendees', social: 'social fund' })[v] : String(v);
+/* Write fields onto an event. Returns a list of what changed. */
+function botSet(e, f) {
+  const done = [];
+  if (f.tpl && f.tpl !== e.tpl) { changeCategory(e, f.tpl); done.push(['tpl', TPL[f.tpl]?.name || 'Pregame']); }
+  if (f.kind && f.kind !== e.kind) e.kind = f.kind;
+  if (f.anchor) e.anchor = f.anchor;
+  if (f.title && f.title !== e.title) { e.title = f.title; done.push(['title', f.title]); }
+  if (f.date && f.date !== e.date) { moveEvent(e, f.date); done.push(['date', f.date]); }
+  if (f.end && f.end > e.date && f.end !== e.end) { e.end = f.end; done.push(['end', f.end]); }
+  ['startTime', 'endTime'].forEach(k => { if (f[k] && f[k] !== e[k]) { e[k] = f[k]; done.push([k, f[k]]); } });
+  if (f.headcount != null && f.headcount !== e.headcount) { e.headcount = f.headcount; syncCost(e); done.push(['headcount', f.headcount]); }
+  if (f.capacity != null) e.capacity = f.capacity;
+  const v = f.venueId && allVenues().find(x => x.id === f.venueId);
+  if (v && v.id !== e.venueId) { useVenue(e, v); done.push(['venue', v.name]); }
+  else if (!v && f.venue && f.venue !== e.venue) { e.venue = f.venue; e.venueId = null; done.push(['venue', f.venue]); }
+  if (f.address && f.address !== e.address) { e.address = f.address; done.push(['address', f.address]); }
+  if (typeof f.alcohol === 'boolean' && f.alcohol !== !!e.alcohol) { e.alcohol = f.alcohol; done.push(['alcohol', f.alcohol]); }
+  if (f.payer && f.payer !== e.payer) { e.payer = f.payer; e.fundingOverride = null; done.push(['payer', f.payer]); }
+  if (f.chargePP != null && f.chargePP !== e.chargePP) { e.chargePP = f.chargePP; if (!(e.budget || []).length) e.costPP = f.chargePP; done.push(['chargePP', f.chargePP]); }
+  if (f.rsvpUrl && f.rsvpUrl !== e.rsvpUrl) { e.rsvpUrl = f.rsvpUrl; done.push(['rsvpUrl', 'invite link']); }
+  if (f.notes && !(e.notes || '').includes(f.notes)) { e.notes = (e.notes ? e.notes.trim() + '\n\n' : '') + f.notes; done.push(['notes', 'notes']); }
+  return done;
+}
+function botCreate(f) {
+  const p = planForDate(f.date);
+  app.semId = p.id; snapshot();
+  const e = { id: uid(), kind: 'event', title: 'New event', date: f.date, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true };
+  const t = TPL[f.tpl];
+  if (t) { Object.assign(e, { tpl: t.id, title: t.name, alcohol: t.d.alcohol, payer: t.d.payer, costPP: t.d.costPP, headcount: t.d.headcount, notes: t.food ? DIET_NOTE : '' }); if (t.retreat) e.end = addDays(f.date, t.retreat); }
+  if (f.tpl === 'pregame' || f.kind === 'pre') Object.assign(e, { kind: 'pre', tpl: 'pregame', title: 'Pregame', alcohol: true, payer: 'attendees', costPP: 10, headcount: 40 });
+  p.events.push(e);
+  const g = { ...f }; delete g.tpl; delete g.kind; delete g.date;
+  const done = botSet(e, g);
+  p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+  return [e, done];
+}
+const BOT_LABEL = { date: 'date', end: 'last day', startTime: 'starts', endTime: 'ends', headcount: 'RSVPs', venue: 'place', address: 'address', alcohol: 'alcohol', payer: 'paid by', chargePP: 'price' };
+const doneText = done => done.filter(([k]) => !['tpl', 'title'].includes(k)).map(([k, v]) => k === 'rsvpUrl' ? 'the invite link' : k === 'notes' ? 'notes' : `${BOT_LABEL[k]} ${fmtVal(k, v)}`).join(', ');
+function nextQuestion(e) {
+  if (!e.startTime) return 'What time does it start?';
+  if (!e.venue) return 'Where is it happening?';
+  return 'Anything else? You can tell me the price, how many people, or an end time.';
+}
+
+/* Ask Claude; null means "use the built-in reader" */
+async function askAI(text, context) {
+  if (BOT.mode === 'local' || typeof SYNC === 'undefined' || !SYNC.sb || !SYNC.user) return null;
+  try {
+    const { data } = await SYNC.sb.auth.getSession(); const token = data.session?.access_token; if (!token) return null;
+    const key = String((window.CBC_CONFIG || {}).supabaseAnonKey || '').split('=').pop().trim().replace(/^['"]|['"]$/g, '');
+    const r = await fetch('/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'x-sb-key': key }, body: JSON.stringify({ message: text, history: BOT.msgs.slice(-9, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', text: m.text })), context }) });
+    const ct = r.headers.get('content-type') || '';
+    if (r.status === 404 || r.status === 503 || !ct.includes('json')) { BOT.mode = 'local'; return null; }
+    const d = await r.json(); if (!r.ok || d.error) return null;
+    BOT.mode = 'ai'; return d;
+  } catch { return null; }
+}
+const brief = e => e && { id: e.id, title: e.title, kind: e.kind, tpl: e.tpl || null, date: e.date, end: e.end || null, startTime: e.startTime || null, endTime: e.endTime || null, headcount: e.headcount ?? null, venue: e.venue || null, alcohol: !!e.alcohol, payer: e.payer || null, chargePP: e.chargePP ?? null };
+const semNames = (j = ' and ') => Object.values(SEMESTERS).map(s => s.label).join(j);
+
+async function botSend(text) {
+  text = String(text || '').trim(); if (!text || BOT.busy) return;
+  BOT.msgs.push({ role: 'user', text });
+  if (ro()) return botSay('Sign in as a committee member and I can fill in events for you.');
+  BOT.busy = true; renderBot();
+  const page = currentDetail();
+  const last = BOT.eventId ? findEvent(BOT.eventId)[1] : null;
+  const venues = allVenues();
+  const ai = await askAI(text, { today: TODAY, semesters: Object.values(SEMESTERS).map(s => ({ id: s.id, label: s.label, start: s.start, end: s.end })), page: brief(page), lastEvent: page && last && page.id === last.id ? null : brief(last), pendingNewEvent: BOT.pending, templates: [['pregame', 'Pregame before a Sloan event'], ...TEMPLATES.map(t => [t.id, t.name])], venues: venues.map(v => [v.id, v.name, v.area || '']), sloanEvents: sloanEvents() });
+  let f, action, reply = '';
+  if (ai) { f = cleanFields(ai.fields); action = ai.action; reply = String(ai.reply || ''); if (BOT.pending && action !== 'update' && Object.keys(f).length) action = 'create'; }
+  else {
+    f = cleanFields(parseEventText(text, TODAY, venues));
+    const anchor = /pre-?game/i.test(text) && matchAnchor(text);
+    if (anchor) { f.date = f.date || anchor.date; if (!f.title || /^pre-?game/i.test(f.title)) f.title = `Pregame: ${anchor.title}`; f.tpl = 'pregame'; f.kind = 'pre'; f.anchor = anchor.title; }
+    const target = page || last;
+    const editing = /\b(make it|change|switch|move it|actually|instead|rename|update)\b/i.test(text);
+    const wantsNew = (/\b(new|another|create|plan|schedule|set up|add an?)\b/i.test(text) && !!(f.tpl || f.title))
+      || (!editing && anchor && target && !(target.kind === 'pre' && target.anchor === anchor.title))
+      || (!editing && target && !!f.date && !!f.title && f.title.toLowerCase() !== target.title.toLowerCase());
+    action = !Object.keys(f).length ? 'none' : BOT.pending ? 'create' : !target || wantsNew ? 'create' : 'update';
+    if (action === 'update' && f.title && !/\b(called|named|name it|call it|rename|title)\b|["“]/i.test(text)) delete f.title; // "Make it 9pm" isn't a new name
+  }
+  if (action === 'create' && BOT.pending) f = { ...BOT.pending, ...f };
+  /* The draft already has a pregame for most Sloan events: open that one instead of making a copy */
+  let into = null;
+  if (action === 'create' && (f.kind === 'pre' || f.tpl === 'pregame') && f.date) {
+    into = Object.values(app.plans).flatMap(p => p.events).find(x => x.kind === 'pre' && x.date === f.date && ((f.anchor && x.anchor === f.anchor) || x.title === f.title)) || null;
+    if (into) { action = 'update'; ['date', 'title', 'tpl', 'kind', 'anchor'].forEach(k => delete f[k]); BOT.pending = null; }
+  }
+  if (action === 'create') {
+    if (!f.date) { BOT.pending = f; return botSay(reply && reply.includes('?') ? reply : `Sounds fun. What date is ${f.title ? `the ${f.title.toLowerCase()}` : 'it'}?`); }
+    if (!planForDate(f.date)) { const d = f.date; delete f.date; BOT.pending = f; return botSay(`${fmt(d)} isn’t in ${semNames(' or ')}. What date should it be?`); }
+    BOT.pending = null;
+    const [e, done] = botCreate(f);
+    BOT.eventId = e.id; app.dsec = 'overview'; touched(e); openDetails(e.id);
+    if (isPartifulUrl(e.rsvpUrl) && funding(e).f !== 'sg') setTimeout(() => fetchPartiful(e), 300);
+    toastUndo(`Added ${e.title}`);
+    const filled = doneText(done);
+    return botSay(reply || `Added **${e.title}** on ${fmt(e.date)} and opened its page.${filled ? ` Filled in ${filled}.` : ''} ${nextQuestion(e)}`);
+  }
+  if (action === 'update') {
+    const e = into || page || last;
+    if (!e) { if (Object.keys(f).length) BOT.pending = f; return botSay(reply || 'Which event? Tell me its name and date and I’ll set it up.'); }
+    if (f.date && !planForDate(f.date)) return botSay(`${fmt(f.date)} isn’t in ${semNames(' or ')}. Pick a date in one of those.`);
+    snapshot(); const done = botSet(e, f);
+    if (!done.length && into) { BOT.eventId = into.id; openDetails(into.id); return botSay(`The draft already has **${into.title}** on ${fmt(into.date)}, so I opened it. Tell me what to fill in: time, place, price or headcount.`); }
+    if (!done.length) return botSay(reply || 'That already matches what’s on the page. Anything else to change?');
+    BOT.eventId = e.id; touched(e);
+    if (app.detailId !== e.id) openDetails(e.id); else render();
+    if (f.rsvpUrl && isPartifulUrl(e.rsvpUrl) && funding(e).f !== 'sg') setTimeout(() => fetchPartiful(e), 300);
+    toastUndo(`Updated ${e.title}`);
+    const parts = [done.some(d => d[0] === 'title') ? 'renamed it' : '', done.some(d => d[0] === 'tpl') ? `set the type to ${done.find(d => d[0] === 'tpl')[1]}` : '', doneText(done)].filter(Boolean);
+    return botSay(reply || `${into ? `The draft already had **${e.title}**, so I updated it` : `Updated **${e.title}**`}: ${parts.join(', ')}.`);
+  }
+  return botSay(reply || 'Tell me about an event, like “Karaoke night Fri Dec 4 at 8pm at Viva, about 25 people, $20 each”, and I’ll set it up.');
+}
+function botSay(text) { BOT.msgs.push({ role: 'bot', text }); BOT.busy = false; renderBot(); }
+
+const BOT_EXAMPLES = ['Karaoke night Fri Dec 4 at 8pm at Viva, about 25 people, $20 each', 'Pregame for the Brazil C-F(x)', 'Game night next Thursday 7–10pm, no alcohol, club funds'];
+const botMd = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function renderBot() {
+  const host = $('#botHost'); if (!host) return;
+  if (ro()) { host.innerHTML = ''; return; }
+  if (!host.firstChild) host.innerHTML = `<button class="bot-fab" type="button" data-act="botToggle" aria-expanded="false" aria-controls="botPanel"><span class="spark" aria-hidden="true">✦</span><span class="lbl">Plan with AI</span></button>
+    <div class="bot-panel" id="botPanel" role="dialog" aria-label="Event assistant" hidden>
+      <div class="bot-head"><div><b>Event assistant</b><span>Describe an event and I’ll fill in its page</span></div><button type="button" class="bot-x" data-act="botToggle" aria-label="Close assistant">✕</button></div>
+      <div class="bot-log" id="botLog" aria-live="polite"></div>
+      <form class="bot-form" id="botForm"><textarea id="botIn" rows="2" aria-label="Describe the event" placeholder="What, when, where, how many, price…"></textarea><button class="btn primary" type="submit">Send</button></form>
+    </div>`;
+  host.querySelector('.bot-fab').setAttribute('aria-expanded', String(BOT.open));
+  host.querySelector('.bot-panel').hidden = !BOT.open;
+  host.classList.toggle('open', BOT.open);
+  if (!BOT.open) return;
+  const target = currentDetail(); const log = $('#botLog');
+  const intro = `<div class="bot-msg bot">${target ? `Tell me what to change on <b>${esc(target.title)}</b>, or describe a new event.` : 'Tell me about an event in your own words: what, when, where, how many people, the price. I’ll create it and open its page.'}</div>`;
+  const ex = !BOT.msgs.length ? `<div class="bot-ex">${(target ? ['Starts at 7pm, ends at 10', 'About 30 people, $15 each', 'No alcohol, paid from club funds'] : BOT_EXAMPLES).map(x => `<button type="button" data-botex="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  log.innerHTML = intro + ex + BOT.msgs.map(m => `<div class="bot-msg ${m.role === 'user' ? 'user' : 'bot'}">${botMd(m.text)}</div>`).join('') + (BOT.busy ? '<div class="bot-msg bot typing" aria-label="Working">…</div>' : '');
+  log.scrollTop = log.scrollHeight;
+  const btn = host.querySelector('.bot-form button'); if (btn) btn.disabled = BOT.busy;
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-act="botToggle"], [data-botex]'); if (!t) return;
+  if (t.dataset.botex) { botSend(t.dataset.botex); return; }
+  BOT.open = !BOT.open; renderBot(); if (BOT.open) setTimeout(() => $('#botIn')?.focus(), 30); else $('.bot-fab')?.focus();
+});
+document.addEventListener('submit', ev => { if (ev.target.id !== 'botForm') return; ev.preventDefault(); const i = $('#botIn'); const v = i.value; i.value = ''; botSend(v); });
+document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'botIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $('#botForm').requestSubmit(); }
+  if (ev.key === 'Escape' && BOT.open && ev.target.closest?.('#botHost')) { ev.stopImmediatePropagation(); BOT.open = false; renderBot(); $('.bot-fab')?.focus(); }
+}, true);
 
 /* ---------- Boot ---------- */
 ensurePlan('fall-2026'); ensurePlan('spring-2027');
