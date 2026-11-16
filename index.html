@@ -798,7 +798,13 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const PLAT = { partiful: 'Partiful', sg: 'Sloan Groups' };
 const platBadge = f => f ? `<span class="plat ${f}">${PLAT[f]}</span>` : `<span class="plat sloan">Sloan-wide</span>`;
 
-const app = { semId: 'spring-2027', tab: 'calendar', plans: {}, editing: null, confirmDel: false, skipped: [], db: null, store: 'local', saveMsg: '' };
+/* Open on the semester we're in today; between semesters, the next one coming up */
+function semForToday() {
+  const sems = Object.values(SEMESTERS).sort((a, b) => a.start.localeCompare(b.start));
+  const now = sems.find(s => inRange(TODAY, s.start, s.end)) || sems.find(s => s.start > TODAY) || sems[sems.length - 1];
+  return now.id;
+}
+const app = { semId: semForToday(), tab: 'calendar', plans: {}, editing: null, confirmDel: false, skipped: [], db: null, store: 'local', saveMsg: '' };
 const plan = () => app.plans[app.semId];
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
