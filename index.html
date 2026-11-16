@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-ocean="caribbean">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: plum masthead like the shared calendar, step tabs, then one working surface per step */
 :root {
@@ -51,31 +51,40 @@ button, input, select, textarea { font: inherit; color: inherit }
 :focus-visible { outline: 2px solid var(--plum); outline-offset: 2px }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :focus-visible { outline-color: var(--bar1) } }
 
-/* masthead */
-.mast { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='40' viewBox='0 0 240 40'%3E%3Cpath d='M0 20 Q30 6 60 20 T120 20 T180 20 T240 20' fill='none' stroke='white' stroke-opacity='.08' stroke-width='3'/%3E%3C/svg%3E") repeat-x 0 calc(100% - 34px) / 240px 40px, radial-gradient(120% 140% at 85% 110%, rgba(232,140,60,.55) 0%, rgba(232,140,60,0) 55%), linear-gradient(175deg, #172530 0%, #1F3A44 60%, #3B3A33 100%); color: #F4EAD5; border-bottom: 3px solid #D98B3A }
-.brand { display: flex; align-items: flex-end; gap: 14px }
-.mascot { width: 104px; height: 104px; flex: none; filter: drop-shadow(0 0 1px rgba(244,234,213,.9)) drop-shadow(0 4px 10px rgba(0,0,0,.35)); transform-origin: 50% 90% }
-@media (prefers-reduced-motion: no-preference) { .mascot:hover { animation: bob 1.2s ease-in-out infinite } @keyframes bob { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) translateY(-2px) } } }
-@media (max-width: 560px) { .mascot { width: 72px; height: 72px } .tagline { display: none } }
+/* shell: charcoal header + left sidebar (MIT theme, Nov 2026) */
+.mast { background: var(--chrome); color: #fff; border-top: 5px solid var(--mit-red); border-bottom: 1px solid var(--chrome-2) }
+.mast-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px max(24px, env(safe-area-inset-right, 0px)) 14px max(20px, env(safe-area-inset-left, 0px)) }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0 }
+.mascot { width: 52px; height: 52px; flex: none; object-fit: contain }
 .mascot-sm { width: 56px; height: 56px; flex: none }
-.mast .wrap { padding-block: 22px 0; display: flex; flex-direction: column; gap: 16px }
-.mast-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px }
-.mast .eyebrow { color: color-mix(in srgb, var(--plum-ink) 70%, transparent) }
-.mast h1 { display: flex; flex-direction: column; line-height: 1; margin: 0 }
-.mast h1 .brush { font-family: var(--brush); font-weight: 400; font-size: clamp(34px, 5.4vw, 54px); letter-spacing: .02em; color: #F4EAD5; text-shadow: 0 2px 0 rgba(0,0,0,.35); transform: rotate(-2deg); transform-origin: left bottom; display: inline-block }
-.mast h1 .sub { font-family: var(--display); font-size: clamp(16px, 2vw, 20px); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #E7B66B; margin-top: 6px }
-.compass { display: flex; align-items: center; gap: 8px; color: rgba(244,234,213,.75); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase }
-.compass svg { width: 18px; height: 18px; flex: none }
-.compass::before, .compass::after { content: ""; height: 1px; width: 26px; background: rgba(244,234,213,.45) }
-.tagline { font-family: var(--brush); font-size: 14px; color: rgba(244,234,213,.8); margin-top: 6px }
-.sem { display: inline-flex; background: color-mix(in srgb, var(--plum-ink) 14%, transparent); border-radius: 999px; padding: 3px }
-.sem button { border: 0; background: none; color: var(--plum-ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-weight: 600 }
-.sem button[aria-pressed="true"] { background: #F4EAD5; color: #1F3A44 }
-.save { font-size: 12px; opacity: .85; display: block; text-align: right; margin-top: 6px }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none }
-.tabs button { border: 0; background: none; color: color-mix(in srgb, var(--plum-ink) 75%, transparent); padding: 10px 14px 12px; cursor: pointer; font-weight: 600; white-space: nowrap; border-radius: 10px 10px 0 0 }
-.tabs button span { font-family: var(--display); opacity: .7; margin-right: 6px }
-.tabs button[aria-selected="true"] { background: var(--bg); color: var(--ink) }
+.brand small { display: block; font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); margin-bottom: 2px }
+.brand h1 { margin: 0; font: 400 clamp(26px, 3.2vw, 34px)/1.05 var(--display); color: #fff; letter-spacing: 0 }
+.mast-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px }
+.sem { display: flex; gap: 6px }
+.sem button { border: 0; background: none; color: var(--silver); padding: 6px 6px 4px; min-height: 36px; cursor: pointer; font-weight: 500; font-size: 14px }
+.sem button:hover { color: #fff }
+.sem button[aria-pressed="true"] { color: #fff; font-weight: 700; box-shadow: inset 0 -2px 0 var(--mit-bright) }
+.sem button:focus-visible, .tabs button:focus-visible, .auth button:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.save { font-size: 12px; color: var(--silver); display: block; text-align: right }
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 90px) }
+.side { background: var(--chrome); color: #f2f4f8; padding: 18px 0 24px }
+.side-lbl { font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); padding: 0 18px 7px; margin-right: 18px; border-bottom: 1px solid var(--chrome-2); margin-bottom: 6px }
+.tabs { display: flex; flex-direction: column; position: sticky; top: calc(var(--mast-h, 60px) + 12px) }
+.tabs button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: none; color: #f2f4f8; padding: 8px 16px 8px 15px; min-height: 42px; cursor: pointer; font-weight: 500; font-size: 14.5px; white-space: nowrap }
+.tabs button span { font: 400 15px var(--display); color: var(--silver); width: 12px; text-align: center }
+.tabs button:hover { background: #2c2f33 }
+.tabs button[aria-selected="true"] { border-left-color: var(--mit-bright); background: var(--chrome-2); font-weight: 700; color: #fff }
+.shell > main { min-width: 0 }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); min-height: 0 }
+  .side { padding: 0; position: sticky; top: var(--mast-h, 52px); z-index: 25 }
+  .side-lbl { display: none }
+  .tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; position: static }
+  .tabs button { width: auto; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 46px }
+  .tabs button[aria-selected="true"] { border-bottom-color: var(--mit-bright) }
+  .mast-r { align-items: flex-start } .save { text-align: left }
+  .mascot { width: 40px; height: 40px }
+}
 
 main .wrap { padding-block: 24px 64px; display: flex; flex-direction: column; gap: 24px }
 section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
@@ -218,6 +227,12 @@ pre.promo { white-space: pre-wrap; background: var(--sunk); border-radius: 10px;
 .chip.dragging { opacity: .4 }
 .chip[draggable="true"] { cursor: grab }
 .day.drop { background: var(--plum-soft); box-shadow: inset 0 0 0 2px var(--plum) }
+.tray { border: 2px dashed var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--sunk) }
+.tray.drop { background: var(--plum-soft); border-color: var(--plum) }
+.tray-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px }
+.tray-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center }
+.tray-chips .chip { width: auto; max-width: 100%; font-size: 13px; padding: 5px 9px }
+.ro .tray { display: none }
 .chip .st { margin-right: 4px; font-weight: 800 }
 .chip .st.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px }
 #selHost { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none }
@@ -363,7 +378,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .pop-stack a { color: var(--sg); font-weight: 600 }
 .ro .chip { cursor: pointer }
 .save-bar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(10, 30, 40, .18) }
-body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto }
+body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(var(--mast-h, 0px) + 12px + env(safe-area-inset-top, 0px)); bottom: auto }
 .save-state { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px }
 .save-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor }
 .save-state.ok { color: var(--ev-fg) } .save-state.saving { color: var(--muted) } .save-state.dirty { color: var(--warn) } .save-state.err { color: var(--brk) }
@@ -385,27 +400,203 @@ body:has(.save-bar) .toast, body:has(.selbar) .toast { top: calc(16px + env(safe
 .pf-l { font-weight: 600; color: var(--muted) }
 .pf-v { display: flex; flex-direction: column; white-space: pre-wrap; overflow-wrap: anywhere }
 @media (max-width: 560px) { .pf-row { grid-template-columns: 20px 1fr } .pf-v { grid-column: 2 } }
+/* event assistant */
+.bot-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 12px 18px; background: var(--plum); color: var(--plum-ink); font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(10, 30, 40, .28) }
+.bot-fab .spark { color: var(--sun); font-size: 16px; line-height: 1 }
+.bot-fab:hover { filter: brightness(1.08) }
+body:has(.save-bar) .bot-fab, body:has(.selbar) .bot-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) }
+.bot-panel { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 46; width: min(400px, calc(100vw - 32px)); height: min(560px, calc(100vh - 110px)); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgba(10, 30, 40, .3); display: flex; flex-direction: column; overflow: hidden }
+body:has(.save-bar) .bot-panel, body:has(.selbar) .bot-panel { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); height: min(560px, calc(100vh - 180px)) }
+.bot-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--plum); color: var(--plum-ink) }
+.bot-head div { display: flex; flex-direction: column; gap: 2px }
+.bot-head span { font-size: 12px; opacity: .8 }
+.bot-x { border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 6px }
+.bot-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px }
+.bot-msg { max-width: 88%; padding: 8px 11px; border-radius: 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere }
+.bot-msg.bot { align-self: flex-start; background: var(--sunk); border-bottom-left-radius: 4px }
+.bot-msg.user { align-self: flex-end; background: var(--plum-soft); border-bottom-right-radius: 4px }
+.bot-msg.typing { color: var(--muted); letter-spacing: .2em }
+.bot-ex { display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
+.bot-ex button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; font-size: 13px; text-align: left; cursor: pointer; color: var(--ink) }
+.bot-ex button:hover { background: var(--sunk) }
+.bot-form { display: flex; gap: 8px; align-items: flex-end; padding: 10px; border-top: 1px solid var(--line) }
+.bot-form textarea { flex: 1; resize: none; max-height: 120px }
+@media (max-width: 560px) {
+  .bot-fab .lbl { display: none } .bot-fab { padding: 14px 16px }
+  .bot-panel, body:has(.save-bar) .bot-panel, body:has(.selbar) .bot-panel { left: 8px; right: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); height: auto }
+  #botHost.open .bot-fab { display: none }
+}
+@media print { #botHost, #fbHost { display: none } }
+/* sticky header: shrinks to a slim bar once you scroll (class set by the script at the end of the page) */
+html { scroll-padding-top: calc(var(--mast-h, 60px) + 8px) }
+.mast { position: sticky; top: 0; z-index: 40 }
+.mast .mast-in, .mast .mascot, .mast h1 { transition: padding .18s ease, width .18s ease, height .18s ease, font-size .18s ease }
+.mast.compact .mast-in { padding-top: 6px; padding-bottom: 6px; flex-wrap: nowrap }
+.mast.compact .mascot { width: 30px; height: 30px }
+.mast.compact .brand { gap: 10px }
+.mast.compact .brand small, .mast.compact .save { display: none }
+.mast.compact h1 { font-size: 21px }
+.mast.compact .mast-r { flex-direction: row; align-items: center; gap: 12px }
+.mast.compact .auth { margin-top: 0 }
+.mast.compact h1, .mast.compact .sem button { white-space: nowrap }
+.mast.compact h1 { overflow: hidden; text-overflow: ellipsis }
+.mast.compact .brand > div { min-width: 0 }
+@media (max-width: 560px) { .mast.compact h1 { font-size: 19px } .mast.compact .sem button { font-size: 13px; padding-inline: 4px } }
+@media (max-width: 560px) { .mast.compact .auth { display: none } }
+@media (prefers-reduced-motion: reduce) { .mast .mast-in, .mast .mascot, .mast h1 { transition: none } }
+/* ===== MIT theme (Nov 2026): MIT colors + one color per Ocean. Set the Ocean with <html data-ocean="..."> ===== */
+html[data-ocean="atlantic"]      { --oc-text: #00747A; --oc-fill: #2AB3B1; --oc-tint: #E3F4F3; --oc-on: #212326 }
+html[data-ocean="baltic"]        { --oc-text: #5B2A86; --oc-fill: #8A4FD1; --oc-tint: #EFE8F8; --oc-on: #FFFFFF }
+html[data-ocean="caribbean"]     { --oc-text: #BA4330; --oc-fill: #FF7F66; --oc-tint: #FDECE8; --oc-on: #212326 }
+html[data-ocean="indian"]        { --oc-text: #7A5A00; --oc-fill: #E3B23C; --oc-tint: #FBF3DC; --oc-on: #212326 }
+html[data-ocean="mediterranean"] { --oc-text: #1E5631; --oc-fill: #3F7F4F; --oc-tint: #E6F0E8; --oc-on: #FFFFFF }
+html[data-ocean="pacific"]       { --oc-text: #14285A; --oc-fill: #3B5BA5; --oc-tint: #E6EAF3; --oc-on: #FFFFFF }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --mit-red: #750014; --mit-bright: #ff1423; --chrome: #212326; --chrome-2: #40464c; --silver: #b8c2cc; --ok: #2F6B3A;
+  --bg: #FFFFFF; --surface: #FFFFFF; --sunk: #F2F4F8; --line: #DDE1E6; --ink: #212326; --muted: #626A73;
+  --plum: var(--mit-red); --plum-deep: #5A0010; --plum-ink: #FFFFFF; --plum-soft: var(--oc-tint); --coral: var(--oc-fill); --sun: #FFEB00;
+  --tt-bg: transparent; --tt-fg: #40464C; --pre-bg: transparent; --pre-fg: var(--oc-text); --ev-bg: transparent; --ev-fg: var(--oc-text);
+  --sl-bg: transparent; --sl-fg: #40464C; --brk: #B42318; --brk-bg: #FDECEA;
+  --pf: #750062; --pf-bg: #F7E6F4; --sg: #002896; --sg-bg: #E6EAF6;
+  --bd-bg: transparent; --bd-fg: #750062; --warn: #B42318; --warn-bg: #FDECEA;
+  --bar1: var(--oc-text); --bar2: var(--oc-fill); --bar3: #B8C2CC; --bar4: #EEF0F3;
+  --display: "Tinos", "Times New Roman", Times, serif; --body: "Arimo", Arial, Helvetica, sans-serif; --brush: var(--display);
+}
+:focus-visible { outline: 2px solid #1966FF; outline-offset: 2px }
+/* type: serif for headings and numbers, never extra-bold */
+h1, h2, .tile b, .est-total b, .charge b, .pub-title, input.d-title, .price-row input, .price-row .dollar, .month h3, .split b { font-weight: 400; letter-spacing: 0 }
+h2 { font-size: 26px }
+h3 { font-family: var(--body); font-weight: 700; font-size: 15px }
+.eyebrow { letter-spacing: .12em }
+/* lines instead of rounded boxes */
+section.panel { border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 14px 0 0; background: transparent }
+section.panel.start, section.panel.est { background: var(--sunk); padding: 16px; border-top-color: var(--oc-fill) }
+.tile { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0 0; background: transparent }
+.tile b { font-size: 30px }
+.summary .tile.budget { border-top: 2px solid var(--ink) }
+.banner { border-radius: 0; background: var(--sunk); border-left: 3px solid var(--oc-fill) }
+.card, .vcard, .sumcard, .dialog, .tablewrap, .adj-result, .split > div, .charge, .slo-rule, .pf-box, .sl-step, .selbar, .save-bar, .bot-panel, .verdict, pre.promo, .tray,
+.btn, .seg, .fchips button, input[type=text], input[type=number], input[type=date], input[type=time], input[type=email], select, textarea, .toast, .bot-msg, .bot-ex button { border-radius: 2px }
+.pill, .plat, .warnchip, .cnt { border-radius: 2px }
+.card.on { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--oc-fill) }
+.btn { border-color: var(--ink) }
+.btn:hover { background: var(--sunk) }
+.btn.ghost { border-color: transparent }
+.btn.primary, .btn.primary:hover { background: var(--mit-red); border-color: var(--mit-red); color: #fff }
+.btn.primary:hover { background: #5A0010 }
+.seg { border-color: var(--ink) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.charge { background: var(--chrome) }
+.charge .eyebrow { color: var(--silver) }
+.split > div { border: 1px solid var(--line) }
+.meter i { background: var(--oc-fill) }
+.minibar i { background: var(--oc-fill) }
+.save-state.ok, .ar-row.ok { color: var(--ok) }
+.pill.help { background: #E7F1E9; color: var(--ok) }
+.pill.rec { background: var(--oc-tint); color: var(--oc-text) }
+.sl-step.done { background: var(--sunk) }
+.vcard.chosen { border-color: var(--oc-text); box-shadow: inset 3px 0 0 var(--oc-fill) }
+.dtabs { border-bottom-color: var(--ink) }
+.dtabs button[aria-selected="true"] { border-bottom-color: var(--mit-red) }
+.tabs.in-detail button[aria-selected="true"] { border-color: transparent; background: none; font-weight: 500; color: #f2f4f8 }
+/* calendar: Almanac style */
+.month h3 { font-size: 34px; color: var(--ink) }
+.mgrid { border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: var(--line) }
+.mgrid .dh { background: #fff; color: var(--muted); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; text-align: left; padding: 7px 8px; box-shadow: inset 0 -1px 0 var(--ink) }
+.day { min-height: 104px; padding: 5px 6px 7px }
+.day.out { background: #FAFBFC }
+.day.blk { background: var(--sunk) }
+.dn .num { font: 400 20px/1 var(--display) }
+.day.today { background: var(--oc-tint); box-shadow: inset 0 3px 0 var(--oc-fill) }
+.day.today .dn { background: none; color: var(--oc-text); padding: 0; border-radius: 0 }
+.day.drop { background: var(--oc-tint); box-shadow: inset 0 0 0 2px var(--oc-text) }
+.pchip, .pchip.soft { background: none; color: var(--muted); font: italic 400 14px/1.2 var(--display); text-transform: none; letter-spacing: 0; padding: 0; border-radius: 0 }
+.cal-legend .pchip { background: var(--sunk); border: 1px solid var(--line); padding: 1px 8px; font-style: normal; font-family: var(--body); font-size: 12px }
+.chip { border-radius: 2px; padding: 2px 4px; font-size: 12px; background: transparent; box-shadow: none }
+.chip::before { content: var(--sy, none); color: var(--sc, currentColor); font-size: 8px; margin-right: 5px; vertical-align: 1px; font-style: normal }
+.chip:hover { filter: none; background: var(--sunk) }
+.chip.event { --sy: "●"; --sc: var(--oc-text); color: var(--ink); font-weight: 600 }
+.chip.pre { --sy: "◆"; --sc: var(--oc-text); color: var(--ink) }
+.chip.themed { --sy: "○"; --sc: var(--muted); color: #40464C; font-style: italic }
+.chip.sloan { --sy: "□"; --sc: var(--ink); color: #40464C; box-shadow: none }
+.chip.bday { color: var(--bd-fg) }
+.chip.warn { box-shadow: none; text-decoration: underline wavy var(--warn); text-decoration-thickness: 1px; text-underline-offset: 3px }
+.chip.ghost-chip { color: var(--muted); font-weight: 400 }
+.chip.ghost-chip::before { content: none }
+.chip .tag { background: var(--sunk); border-radius: 2px }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink) }
+.chip.lg { padding: 0; background: transparent }
+.tray { border: 1px dashed var(--muted); background: #FAFBFC }
+.tray.drop { background: var(--oc-tint); border-color: var(--oc-text) }
+/* tables */
+th { background: transparent; border-bottom: 1px solid var(--ink) }
+.tablewrap { border: 0; border-top: 2px solid var(--ink) }
+tfoot td { background: var(--sunk) }
+/* assistant */
+.bot-fab { background: var(--mit-red) }
+.bot-head { background: var(--chrome) }
+.bot-msg.user { background: var(--oc-tint) }
+input.d-title, input.d-title[type=text] { font-weight: 400; font-size: clamp(30px, 4.2vw, 40px) }
+.btn { white-space: nowrap }
+.chip .st.dot { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor }
+input[type=checkbox], input[type=radio] { accent-color: var(--ink) }
+/* ===== Feedback (anonymous visits, 👍/👎, optional notes; editors-only totals) ===== */
+#fbHost:empty { display: none }
+main:has(#fbHost:not(:empty)) #view { padding-bottom: 0 }
+#fbHost.wrap { padding-block: 32px 64px; gap: 0 }
+.fb { border-top: 2px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 12px }
+.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
+.fb-q { font: 400 22px/1.2 var(--display) }
+.fb-votes { display: inline-flex; gap: 8px }
+.fb-votes .btn { font-weight: 600; min-width: 74px; border-color: var(--ink) }
+.fb-votes .btn[aria-pressed="true"] { background: var(--oc-tint); box-shadow: inset 0 0 0 1px var(--ink) }
+.fb-thanks { font-size: 13px }
+.fb-more summary { cursor: pointer; font-weight: 600; width: fit-content; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line) }
+.fb-more[open] summary { margin-bottom: 10px }
+.fb-form { display: flex; flex-direction: column; gap: 10px; max-width: 640px }
+.fb-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center }
+.fb-form legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; float: left; width: 100% }
+.fb-form textarea { min-height: 96px; resize: vertical; font: inherit }
+.fb-form .row { justify-content: space-between; align-items: center }
+.fb-priv { font-size: 12.5px; margin: 0 }
+.fb-stats { background: var(--sunk); border-left: 3px solid var(--oc-fill); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px }
+.fb-stats-head { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.fb-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.fb-tiles > div { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0 }
+.fb-tiles b { display: block; font: 400 28px/1.1 var(--display) }
+.fb-tiles span { font-size: 13px; color: var(--muted) }
+.fb-stats p { margin: 0; font-size: 13px }
+.fb-notes summary { cursor: pointer; font-weight: 600; font-size: 13px; width: fit-content }
+.fb-note { border-top: 1px solid var(--line); padding: 8px 0; font-size: 14px }
+.fb-note .muted { font-size: 12px; display: block; margin-bottom: 2px }
+.fb-note p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.fb-notes-list { max-height: 360px; overflow: auto; margin-top: 6px }
+@media (max-width: 560px) { .fb-tiles { grid-template-columns: 1fr 1fr } .fb-tiles > div:first-child { grid-column: 1 / -1 } }
 </style>
+
 
 </head>
 <body>
-<header class="mast"><div class="wrap">
-  <div class="mast-top">
-    <div class="brand"><img class="mascot" src="logo.png" alt="CBC skeleton pirate logo" width="104" height="104">
-
-<div><div class="compass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 2l2.2 9.8L12 22l-2.2-10.2z" fill="currentColor"/><path d="M2 12l9.8-2.2L22 12l-10.2 2.2z" fill="currentColor" opacity=".6"/></svg>CBC Social Committee</div><h1><span class="brush">Caribbean</span><span class="sub">Event Planner</span></h1><div class="tagline">Same crew, new latitude.</div></div></div>
-    <div><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="survey"><span>1</span>Survey results</button>
-    <button role="tab" data-tab="plan"><span>2</span>Plan questions</button>
-    <button role="tab" data-tab="calendar"><span>3</span>Draft calendar</button>
-    <button role="tab" data-tab="list"><span>4</span>Budget & promos</button>
-  </nav>
+<header class="mast"><div class="mast-in">
+  <div class="brand"><img class="mascot" src="logo.png" alt="CBC logo" width="52" height="52"><div><small>Social committee planner</small><h1>The Caribbean</h1></div></div>
+  <div class="mast-r"><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
 </div></header>
-<main><div class="wrap" id="view"></div></main>
+<div class="shell">
+  <aside class="side" aria-label="Planner sections">
+    <div class="side-lbl">Plan</div>
+    <nav class="tabs" role="tablist" aria-orientation="vertical">
+      <button role="tab" data-tab="survey"><span>1</span>Survey results</button>
+      <button role="tab" data-tab="plan"><span>2</span>Plan questions</button>
+      <button role="tab" data-tab="calendar"><span>3</span>Calendar</button>
+      <button role="tab" data-tab="list"><span>4</span>Budget &amp; promos</button>
+    </nav>
+  </aside>
+  <main><div class="wrap" id="view"></div><div class="wrap" id="fbHost"></div></main>
+</div>
 <div id="selHost"></div>
 <div id="modalHost"></div>
+<div id="botHost"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="birthdays.js"></script>
@@ -486,7 +677,15 @@ const SEMESTERS = {
       { name: "Patriots' Day", start: '2027-04-19', end: '2027-04-19', kind: 'soft' },
       { name: 'Finals', start: '2027-05-14', end: '2027-05-19', kind: 'finals' }
     ],
-    anchors: [],
+    anchors: [
+      { date: '2027-02-11', name: 'MSIC (Israel) C-F(x)', pre: true },
+      { date: '2027-02-18', name: 'Japan x Korea C-F(x) at Walker', pre: true },
+      { date: '2027-02-25', name: 'Brazil C-F(x)', pre: true },
+      { date: '2027-03-04', name: 'Wine C-F(x) at Walker', pre: true },
+      { date: '2027-04-08', name: 'Vets C-F(x) at Walker', pre: true },
+      { date: '2027-04-22', name: 'AAA C-F(x)', pre: true },
+      { date: '2027-04-29', name: 'Pride C-F(x)', pre: true }
+    ],
     themes: ['Red & Pink', 'Carnival Colors', 'Home Country Flag', 'Business Formal', 'Wear Green', 'Sloan Merch', 'Decades Day', 'Spring Florals', 'Twin With a Friend', 'All White', 'Denim on Denim', 'Hats', 'Tropical', 'Jerseys'],
     holidays: 'Lunar New Year (Feb 6), Carnival (Feb 8–9), Eid al-Fitr (around Mar 10), Holi (late March).'
   }
@@ -578,14 +777,14 @@ function periodOn(plan, s) { return plan.periods.find(p => inRange(s, p.start, p
 function warnings(plan, e) {
   const w = [];
   const f = funding(e).f;
-  if (f === 'sg' && !e._pub && (e.kind === 'event' || e.kind === 'pre')) {
+  if (f === 'sg' && !e._pub && !e.parked && (e.kind === 'event' || e.kind === 'pre')) {
     const today = new Date().toISOString().slice(0, 10); const days = diffDays(today, e.date);
     const left = [!(e.sloan || {}).dawn && 'email Dawn', !(e.sloan || {}).submitted && 'submit to Sloan Groups'].filter(Boolean);
     if (left.length && days >= 0 && days <= 21) w.push(`${days} days away: still need to ${left.join(' and ')}.`);
   }
   if (f === 'sg' && e.alcohol && !isSplit(e)) w.push('SLO funds can’t pay for alcohol. Switch to Partiful or make it dry.');
   const p = periodOn(plan, e.date);
-  if (p && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
+  if (p && !e.parked && p.kind !== 'soft' && !TPL[e.tpl]?.retreat && e.kind === 'event') w.push(`Falls during ${p.name}.`);
   if (TPL[e.tpl]?.retreat) { if (e.costPP > 750) w.push('Above the $500–750 most people said they’d spend on a retreat.'); }
   if (!TPL[e.tpl]?.retreat && f === 'partiful' && e.costPP > 25 && e.kind === 'event' && e.tpl !== 'small_dinners') w.push('Above $25. About 40% of the cohort said under $20 for evening events.');
   return w;
@@ -645,7 +844,7 @@ function generate(plan) {
   const out = [...keep];
   const main = new Set(), weeks = {}, pre = new Set();
   const occupy = (s, n = 1) => { for (let i = 0; i < n; i++) { const d = addDays(s, i); main.add(d); weeks[weekKey(d)] = (weeks[weekKey(d)] || 0) + 1; } };
-  keep.filter(e => e.kind === 'event').forEach(e => occupy(e.date, e.end ? diffDays(e.date, e.end) + 1 : 1));
+  keep.filter(e => e.kind === 'event' && !e.parked).forEach(e => occupy(e.date, e.end ? diffDays(e.date, e.end) + 1 : 1));
 
   // Sloan-wide events and pregames
   plan.anchors.forEach(a => {
@@ -731,7 +930,7 @@ function newPlan(semId) {
   return {
     id: sem.id, label: sem.label, season: sem.season, start: sem.start, end: sem.end,
     periods: sem.periods.map(p => ({ ...p })), anchors: sem.anchors.map(a => ({ ...a })),
-    sloBudget: SLO_PER_SEMESTER, themed: { on: true, themes: [...sem.themes] }, picks, events: [], generatedAt: null
+    migrations: { cfx2027: true }, sloBudget: SLO_PER_SEMESTER, themed: { on: true, themes: [...sem.themes] }, picks, events: [], generatedAt: null
   };
 }
 
@@ -770,14 +969,14 @@ function toCSV(plan) {
   const rows = [['Date', 'End', 'Start time', 'Event', 'Type', 'Status', 'Platform', 'Why', 'Alcohol', 'Cost per person', 'Headcount', 'SLO cost', 'Venue', 'Address', 'Open to-dos', 'Notes']];
   plan.events.filter(e => e.kind !== 'themed').forEach(e => {
     const fu = funding(e);
-    rows.push([e.date, e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '']);
+    rows.push([e.parked ? 'No date yet' : e.date, e.parked ? '' : e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '']);
   });
   return rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
 
 function toICS(plan) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CBC Event Planner//EN'];
-  plan.events.forEach(e => {
+  plan.events.filter(e => !e.parked).forEach(e => {
     const fu = funding(e).f;
     L.push('BEGIN:VEVENT', `UID:${e.id}@cbc-planner`, `DTSTAMP:20261020T000000Z`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(e.end || e.date, 1).replace(/-/g, '')}`,
       `SUMMARY:${e.title.replace(/[,;]/g, '\\$&')}`, `DESCRIPTION:${(fu === 'sg' ? 'Sloan Groups (SLO funds)' : fu === 'partiful' ? 'Partiful' : '')}${e.venue ? ' · ' + e.venue.replace(/[,;]/g, '\\$&') : ''}`, 'END:VEVENT');
@@ -795,7 +994,13 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const PLAT = { partiful: 'Partiful', sg: 'Sloan Groups' };
 const platBadge = f => f ? `<span class="plat ${f}">${PLAT[f]}</span>` : `<span class="plat sloan">Sloan-wide</span>`;
 
-const app = { semId: 'spring-2027', tab: 'calendar', plans: {}, editing: null, confirmDel: false, skipped: [], db: null, store: 'local', saveMsg: '' };
+/* Open on the semester we're in today; between semesters, the next one coming up */
+function semForToday() {
+  const sems = Object.values(SEMESTERS).sort((a, b) => a.start.localeCompare(b.start));
+  const now = sems.find(s => inRange(TODAY, s.start, s.end)) || sems.find(s => s.start > TODAY) || sems[sems.length - 1];
+  return now.id;
+}
+const app = { semId: semForToday(), tab: 'calendar', plans: {}, editing: null, confirmDel: false, skipped: [], db: null, store: 'local', saveMsg: '' };
 const plan = () => app.plans[app.semId];
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -863,6 +1068,7 @@ function render() {
   document.querySelectorAll('.sem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sem === app.semId)));
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === app.tab)));
   if (ro() && (app.tab === 'plan' || app.tab === 'list')) app.tab = 'calendar';
+  if (app.detailId && !plan().events.some(x => x.id === app.detailId)) { const [s2] = findEvent(app.detailId); if (s2) app.semId = s2; }
   const de = app.detailId && plan().events.find(x => x.id === app.detailId);
   if (app.detailId && !de) app.detailId = null;
   document.querySelector('.tabs').classList.toggle('in-detail', !!de);
@@ -871,6 +1077,8 @@ function render() {
   applyReadOnly(); renderAuth();
   renderSave();
   renderSelBar();
+  renderBot();
+  renderFeedback();
 }
 
 function viewSurvey() {
@@ -971,7 +1179,7 @@ function viewPlan() {
 }
 
 function stats(p) {
-  const ev = p.events.filter(e => (e.kind === 'event' || e.kind === 'pre') && inRange(e.date, p.start, p.end));
+  const ev = p.events.filter(e => (e.kind === 'event' || e.kind === 'pre') && !e.parked && inRange(e.date, p.start, p.end));
   const slo = ev.reduce((s, e) => s + sloCost(e), 0);
   const nSG = ev.filter(e => funding(e).f === 'sg').length, nP = ev.filter(e => funding(e).f === 'partiful').length;
   const nW = ev.filter(e => warnings(p, e).length).length;
@@ -1000,19 +1208,23 @@ function chip(e, p) {
   const label = e.kind === 'themed' ? `Themed Thursday: <b>${esc(e.theme)}</b>` : esc(e.title);
   const tag = f ? `<span class="tag ${f}">${f === 'sg' ? 'SG' : 'P'}</span>` : '';
   const st = e.status === 'confirmed' ? '<span class="st" aria-label="Confirmed">✓</span>' : e.status === 'done' ? '<span class="st" aria-label="Done">✓✓</span>' : isPlanned(e) ? '<span class="st dot" aria-label="Has a plan"></span>' : '';
-  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · double-click for details">${tag}${st}${label}${e.end ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
+  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · double-click for details">${tag}${st}${label}${e.end && !e.parked ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
 }
 
 function viewCalendar() {
   const p = plan();
   const byDate = {};
-  p.events.forEach(e => {
+  p.events.filter(e => !e.parked).forEach(e => {
     const last = e.end && e.kind === 'event' ? e.end : e.date;
     for (let d = e.date; d <= last; d = addDays(d, 1)) (byDate[d] = byDate[d] || []).push(d === e.date ? e : { ...e, cont: true });
   });
   if (showBd()) birthdaysBetween(p.start, p.end).forEach(b => (byDate[b.date] = byDate[b.date] || []).push(b));
   const months = [];
   for (let d = p.start.slice(0, 7) + '-01'; d <= p.end; d = (() => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; })()) months.push(d);
+  const thisMonth = TODAY.slice(0, 7) + '-01';
+  const pastMonths = months.filter(m => m < thisMonth).reverse(); // newest first
+  const upcoming = months.filter(m => m >= thisMonth);
+  if (!pastMonths.length) app.calPast = false;
   const cell = (d, inMonth) => {
     const per = periodOn(p, d); const inSem = inRange(d, p.start, p.end);
     const list = (byDate[d] || []).sort((a, b) => kindOrder(a) - kindOrder(b));
@@ -1036,10 +1248,26 @@ function viewCalendar() {
   <section class="panel">
     <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span><span class="chip bday lg">🎂 Birthday</span><span class="pchip">Break / Finals</span>
       <span class="plat partiful">P = Partiful</span><span class="plat sg">SG = Sloan Groups</span></div>
-      <span class="row"><button class="btn small" data-act="toggleBd">${showBd() ? 'Hide' : 'Show'} birthdays</button><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
+      <span class="row">${app.calPast ? '<button class="btn small" data-act="calUpcoming">← Back to this month</button>' : pastMonths.length ? `<button class="btn small" data-act="calPast">Past months (${pastMonths.length})</button>` : ''}<button class="btn small" data-act="toggleBd">${showBd() ? 'Hide' : 'Show'} birthdays</button><button class="btn small" data-tab="plan">Change answers</button><button class="btn small primary" data-act="build">Rebuild draft</button></span></div>
     <p class="muted cal-hint" style="margin:0"><span class="on-mouse"><b>Drag</b> an event to move it. <b>Click</b> to select it (then use the arrow keys to move or Delete to remove). <b>Double-click</b> to open its planning page. Hover a day and click + to add one.</span><span class="on-touch"><b>Tap</b> an event to move it, delete it, or open its planning page.</span></p>
-    ${months.map(monthHtml).join('')}
+    ${trayHtml(p)}
+    ${app.calPast
+      ? `<div class="banner"><span><b>Past months</b> · ${esc(p.label)}, most recent first</span><button class="btn small" data-act="calUpcoming">← Back to this month</button></div>${pastMonths.map(monthHtml).join('')}`
+      : upcoming.length ? upcoming.map(monthHtml).join('')
+      : `<div class="banner"><span>${esc(p.label)} has wrapped up. All its months are on the past months page.</span><button class="btn small" data-act="calPast">See past months</button></div>`}
   </section>`;
+}
+
+/* Holding area for events we want but haven't dated. Committee only; viewers never see these. */
+function trayHtml(p) {
+  if (ro()) return '';
+  const list = p.events.filter(e => e.parked).sort((a, b) => a.title.localeCompare(b.title));
+  const others = Object.values(app.plans).filter(x => x.id !== p.id).map(x => [x, x.events.filter(e => e.parked).length]).filter(([, n]) => n);
+  return `<div class="tray" data-park aria-label="No date yet">
+    <div class="tray-head"><span><b>No date yet</b> <span class="muted num">(${list.length})</span> <span class="muted" style="font-size:13px">Drag an event here to take it off the calendar without deleting it. Drag it onto a day when you have a date.</span></span>
+      <span class="row">${others.map(([x, n]) => `<button class="btn small ghost" data-sem="${x.id}">${n} in ${esc(x.label)} →</button>`).join('')}<button class="btn small" data-act="addIdea">+ Add an idea</button></span></div>
+    <div class="tray-chips">${list.map(e => chip(e, p)).join('') || '<span class="muted" style="font-size:13px">Nothing here yet.</span>'}</div>
+  </div>`;
 }
 
 function viewList() {
@@ -1047,7 +1275,7 @@ function viewList() {
   const ev = p.events.filter(e => e.kind !== 'themed');
   const rows = ev.map(e => {
     const fu = funding(e); const w = warnings(p, e);
-    return `<tr><td class="num" style="white-space:nowrap">${fmt(e.date)}${e.end ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
+    return `<tr><td class="num" style="white-space:nowrap">${e.parked ? '<span class="muted">No date yet</span>' : fmt(e.date)}${e.end && !e.parked ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
       <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
       <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div>${fu.f === 'sg' ? `<div style="font-size:12px;margin-top:3px">Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}</div>` : ''}${e.rsvpUrl ? `<div style="font-size:12px;margin-top:3px"><a href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Invite link ↗</a></div>` : ''}</td>
       <td class="r num">${e.kind === 'sloan' ? '' : e.costPP ? money(e.costPP) : 'Free'}</td><td class="r num">${e.headcount ?? ''}</td><td class="r num">${sloCost(e) ? money(sloCost(e)) : ''}</td>
@@ -1082,7 +1310,7 @@ function birthdaysBetween(a, b) {
 }
 function weeklyDigest(p, from) {
   const to = addDays(from, 6);
-  const ev = [...p.events.filter(e => e.kind !== 'sloan' && inRange(e.date, from, to)), ...birthdaysBetween(from, to)].sort((a, b) => a.date.localeCompare(b.date));
+  const ev = [...p.events.filter(e => e.kind !== 'sloan' && !e.parked && inRange(e.date, from, to)), ...birthdaysBetween(from, to)].sort((a, b) => a.date.localeCompare(b.date));
   if (!ev.length) return `Nothing on the CBC calendar for the week of ${fmtShort(from)}.`;
   const lines = ev.map(e => {
     const f = funding(e).f;
@@ -1096,29 +1324,29 @@ function weeklyDigest(p, from) {
 /* ---------- Venue directory (public info, researched Oct 2026; "check" = confirm details before booking) ---------- */
 const VENUE_CATS = { bar: 'Bar / brewery', restaurant: 'Restaurant', karaoke: 'Karaoke', activity: 'Games & activities', museum: 'Museum', outdoor: 'Outdoor', orchard: 'Orchard', ski: 'Ski', campus: 'MIT campus', catering: 'Coffee & catering', home: 'Member-hosted' };
 const VENUES = [
-  { id: 'lamp-bway', name: 'Lamplighter Brewing – Broadway Taproom', cat: 'bar', area: 'The Port, Cambridge', address: '284 Broadway, Cambridge, MA', phone: '617-945-0450', web: 'https://lamplighterbrewing.com', events: 'https://lamplighterbrewing.com/pages/private-events', email: 'events@lamplighterbrewing.com', cap: 'Private back taproom 40–100', capMax: 100, alcohol: true, price: '$$', tags: ['mixer', 'pregame', 'happy_hour', 'party'], note: 'About 12 min walk from Sloan. Fits the whole cohort.' },
-  { id: 'lamp-cx', name: 'Lamplighter Brewing – CX Taproom', cat: 'bar', area: 'Cambridge Crossing', address: '110 N First St, Cambridge, MA', phone: '617-945-2743', web: 'https://lamplighterbrewing.com', events: 'https://lamplighterbrewing.com/pages/private-events', email: 'events@lamplighterbrewing.com', cap: 'Upstairs 60–160; patio 25–50; shuffleboard lounge 15–30', capMax: 160, alcohol: true, price: '$$', tags: ['mixer', 'pregame', 'happy_hour', 'games', 'party'], note: 'Lawn games and trivia add-ons. About 20 min walk.' },
+  { id: 'lamp-bway', name: 'Lamplighter Brewing – Broadway Taproom', cat: 'bar', area: 'The Port, Cambridge', address: '284 Broadway, Cambridge, MA', phone: '617-945-0450', web: 'https://lamplighterbrewing.com', events: 'https://lamplighterbrewing.com/pages/private-events', email: 'events@lamplighterbrewing.com', cap: 'Private back taproom 40–100', capMax: 100, alcohol: true, price: '$$', tags: ['mixer', 'pregame', 'happy_hour', 'party'], note: 'About 12 min walk from Sloan. Fits the whole cohort.', quote: { text: 'No published prices. Expect a beverage minimum, an hourly room fee, a 20% event fee and 7% meal tax. Email them for a quote.', lines: [], src: 'https://lamplighterbrewing.com/pages/private-events', asOf: 'checked Nov 2026' } },
+  { id: 'lamp-cx', name: 'Lamplighter Brewing – CX Taproom', cat: 'bar', area: 'Cambridge Crossing', address: '110 N First St, Cambridge, MA', phone: '617-945-2743', web: 'https://lamplighterbrewing.com', events: 'https://lamplighterbrewing.com/pages/private-events', email: 'events@lamplighterbrewing.com', cap: 'Upstairs 60–160; patio 25–50; shuffleboard lounge 15–30', capMax: 160, alcohol: true, price: '$$', tags: ['mixer', 'pregame', 'happy_hour', 'games', 'party'], note: 'Lawn games and trivia add-ons. About 20 min walk.', quote: { text: 'No published prices. Expect a beverage minimum, an hourly room fee, a 20% event fee and 7% meal tax. Email them for a quote.', lines: [], src: 'https://lamplighterbrewing.com/pages/private-events', asOf: 'checked Nov 2026' } },
   { id: 'glasshouse', name: 'Glass House', cat: 'bar', area: 'Kendall Square', address: '450 Kendall St, Cambridge, MA 02142', phone: '617-945-9450', web: 'https://www.glasshousecambridge.com', events: 'https://www.glasshousecambridge.com/private-events/', email: '', cap: 'Up to 125 reception / 60 seated; patio with fireplace', capMax: 125, alcohol: true, price: '$$', tags: ['mixer', 'happy_hour', 'party', 'dinner'], note: 'About 8 min walk from Sloan.' },
   { id: 'shybird', name: 'Shy Bird – Kendall Square', cat: 'bar', area: 'Kendall Square', address: '390 Third St, Cambridge, MA 02142', phone: '', web: 'https://www.shybird.com/location/shy-bird-kendall-square/', events: 'https://www.shybird.com/events/', email: '', cap: 'Semi-private for 20+; full buyout available', capMax: 80, alcohol: true, price: '$$', tags: ['happy_hour', 'mixer', 'dinner'], note: 'About 10 min walk. Call the restaurant for groups under 20.' },
   { id: 'nightshift', name: 'Night Shift Brewing – Lovejoy Wharf', cat: 'bar', area: 'North Station, Boston', address: '1 Lovejoy Wharf #101, Boston, MA 02114', phone: '617-456-7687', web: 'https://nightshiftbrewing.com/locations/lovejoy-wharf/', events: 'https://nightshiftbrewing.com/private-events/', email: '', cap: 'Private parties (ask for size)', capMax: null, alcohol: true, price: '$$', tags: ['mixer', 'happy_hour', 'party'], note: 'Inquiry form; replies within 24 hours.' },
   { id: 'camcommon', name: 'Cambridge Common', cat: 'bar', area: 'Harvard / Porter', address: '1667 Massachusetts Ave, Cambridge, MA 02138', phone: '617-547-1228', web: 'https://cambridgecommonrestaurant.com/', events: 'https://cambridgecommonrestaurant.com/contact/#plan-an-event', email: '', cap: '', capMax: null, alcohol: true, price: '$', tags: ['happy_hour', 'pregame'], note: 'Casual pub; good for an HBS mixer halfway point.' },
-  { id: 'muddy', name: 'Muddy Charles Pub', cat: 'campus', area: 'MIT campus (Walker, Bldg 50)', address: '142 Memorial Dr, Cambridge, MA 02139', phone: '', web: 'https://muddy.mit.edu', events: 'https://muddy.mit.edu', email: '', cap: 'Weekend private rentals for MIT organizers (2+ weeks ahead)', capMax: null, alcohol: true, price: '$, cash only', tags: ['happy_hour', 'pregame', 'mixer'], note: 'MIT affiliates and guests, 21+. Bring your own food.' },
+  { id: 'muddy', name: 'Muddy Charles Pub', cat: 'campus', area: 'MIT campus (Walker, Bldg 50)', address: '142 Memorial Dr, Cambridge, MA 02139', phone: '', web: 'https://muddy.mit.edu', events: 'https://muddy.mit.edu', email: '', cap: 'Weekend private rentals for MIT organizers (2+ weeks ahead)', capMax: null, alcohol: true, price: '$, cash only', tags: ['happy_hour', 'pregame', 'mixer'], note: 'MIT affiliates and guests, 21+. Bring your own food.', quote: { text: 'No rental fee published. Drinks at pub prices; bring your own food.', lines: [], src: 'https://muddy.mit.edu', asOf: 'checked Nov 2026' } },
   { id: 'areafour', name: 'Area Four', cat: 'restaurant', area: 'Kendall Square', address: '500 Technology Square, Cambridge, MA 02139', phone: '617-758-4444', web: 'https://www.areafour.com/', events: 'https://www.areafour.com/order-catering/', email: '', cap: '', capMax: null, alcohol: true, price: '$$', tags: ['dinner', 'happy_hour', 'coffee', 'party'], note: 'Pizza catering by phone; good for home parties.' },
   { id: 'row34', name: 'Row 34 Cambridge', cat: 'restaurant', area: 'Kendall Square', address: '314 Main St, Cambridge, MA 02142', phone: '617-819-1120', web: 'https://www.row34.com/location/row34-cambridge/', events: 'https://www.row34.com/private-events/', email: '', cap: 'Three private rooms; buyout up to 150', capMax: 150, alcohol: true, price: '$$$', tags: ['dinner', 'party'], note: '5 min from Sloan. Seafood-heavy: check the shellfish allergies.' },
   { id: 'legal', name: 'Legal Sea Foods – Kendall', cat: 'restaurant', area: 'Kendall Square', address: '355 Main St, Cambridge, MA 02142', phone: '617-864-3400', web: 'https://legalseafoods.com/locations/cambridge-kendall-square', events: 'https://party-request.tripleseat.com/venues/8tLJeRbI', email: '', cap: 'Private room 35 seated / 45 standing; lounge 50', capMax: 50, alcohol: true, price: '$$–$$$', tags: ['dinner', 'happy_hour', 'mixer'], note: '5 min from Sloan.' },
   { id: 'sumiao', name: 'Sumiao Hunan Kitchen', cat: 'restaurant', area: 'Kendall Square', address: '270 Third St, Cambridge, MA 02142', phone: '617-945-0907', web: 'https://www.sumiaohunan.com/', events: 'https://www.sumiaohunan.com/private-events/', email: '', cap: 'Private spaces, seated or standing', capMax: null, alcohol: true, price: '$$', tags: ['dinner', 'party', 'cultural'], note: '8 min from Sloan.' },
   { id: 'littledonkey', name: 'Little Donkey', cat: 'restaurant', area: 'Central Square', address: '505 Massachusetts Ave, Cambridge, MA 02139', phone: '617-945-1008', web: 'https://www.littledonkeycambridge.com/', events: 'https://www.littledonkeycambridge.com/events', email: '', cap: 'Private patio 25 seated; buyout 70 seated / 100 standing', capMax: 100, alcohol: true, price: '$$$', tags: ['dinner', 'party'], note: 'Small plates, good for 10–25.' },
   { id: 'harvest', name: 'Harvest', cat: 'restaurant', area: 'Harvard Square', address: '44 Brattle St, Cambridge, MA 02138', phone: '617-868-2255', web: 'https://www.harvestcambridge.com/', events: 'https://www.harvestcambridge.com/private-dining-harvest', email: 'info@harvestcambridge.com', cap: 'Fireplace Room 28 seated; Brattle Room 58 seated / 70 reception', capMax: 70, alcohol: true, price: '$$$', tags: ['dinner', 'party'], note: 'Nice pick for an HBS dinner.' },
-  { id: 'viva', name: 'Viva Karaoke & Studios', cat: 'karaoke', area: 'Theatre District, Boston', address: '204 Tremont St, Boston, MA 02116', phone: '617-208-8302', web: 'https://www.vivakaraoke.com', events: 'https://www.vivakaraoke.com/book-now', email: 'info@vivakaraoke.com', cap: '23 private rooms (~9–20 each) + main stage', capMax: 113, alcohol: true, price: 'Hourly room rental', tags: ['karaoke', 'party'], note: 'Room rates were about $75–125/hr in 2024.', check: true },
-  { id: 'flightclub', name: 'Flight Club Darts', cat: 'activity', area: 'Seaport, Boston', address: '60 Seaport Blvd, Suite 215, Boston, MA 02210', phone: '617-855-9888', web: 'https://flightclubdartsusa.com/boston/seaport/venue', events: 'https://www.flightclubdartsusa.com/boston/events', email: '', cap: 'Harbor Room 75–80; main room 200', capMax: 200, alcohol: true, price: '$$', tags: ['games', 'mixer', 'party'], note: 'Groups of 13+ book through events.' },
-  { id: 'puttshack', name: 'Puttshack', cat: 'activity', area: 'Seaport, Boston', address: '58 Pier 4 Blvd, Boston, MA 02210', phone: '', web: 'https://www.puttshack.com/locations/boston', events: 'https://www.puttshack.com/parties/boston/', email: '', cap: 'Events 13–18; buyouts up to 500', capMax: 500, alcohol: true, price: 'From $36/guest', tags: ['games', 'party', 'mixer'], note: 'Mini golf + bar. Online inquiry form.' },
-  { id: 'luckystrike', name: 'Lucky Strike Fenway', cat: 'activity', area: 'Fenway, Boston', address: '145 Ipswich St, Boston, MA 02215', phone: '617-437-0300', web: 'https://www.luckystrikeent.com/location/lucky-strike-boston', events: 'https://www.luckystrikeent.com/en/location/lucky-strike-fenway/parties', email: '', cap: '16 lanes, 8 per lane; packages 10–25 and 26+', capMax: 128, alcohol: true, price: '$$', tags: ['games', 'party'], note: '21+ after 7pm.' },
+  { id: 'viva', name: 'Viva Karaoke & Studios', cat: 'karaoke', area: 'Theatre District, Boston', address: '204 Tremont St, Boston, MA 02116', phone: '617-208-8302', web: 'https://www.vivakaraoke.com', events: 'https://www.vivakaraoke.com/book-now', email: 'info@vivakaraoke.com', cap: '23 private rooms (~9–20 each) + main stage', capMax: 113, alcohol: true, price: 'Hourly room rental', tags: ['karaoke', 'party'], note: 'Rates vary by room size and night.', check: true, quote: { text: 'Private rooms about $45 an hour, so about $135 for 3 hours. Drinks extra.', lines: [{ k: 'venue', cost: 135 }], src: 'https://www.atly.com/location/VivaKaraokeXStudios', asOf: 'checked Nov 2026', check: true } },
+  { id: 'flightclub', name: 'Flight Club Darts', cat: 'activity', area: 'Seaport, Boston', address: '60 Seaport Blvd, Suite 215, Boston, MA 02210', phone: '617-855-9888', web: 'https://flightclubdartsusa.com/boston/seaport/venue', events: 'https://www.flightclubdartsusa.com/boston/events', email: '', cap: 'Harbor Room 75–80; main room 200', capMax: 200, alcohol: true, price: '$$', tags: ['games', 'mixer', 'party'], note: 'Groups of 13+ book through events.', quote: { text: '2-hour packages per person: food $46 and beer, wine & seltzer $36, with unlimited darts. Tax and an admin fee are extra. Darts alone from $14 per person per hour.', lines: [{ k: 'food', opt: 'meal', cost: 46 }, { k: 'alcohol', opt: 'beerwine', cost: 36 }], src: 'https://www.flightclubdartsusa.com/assets/sales-brochure-spring-2026/fc_bos_spring-2026_sales-brochure_digital.pdf', asOf: 'Spring 2026 brochure' } },
+  { id: 'puttshack', name: 'Puttshack', cat: 'activity', area: 'Seaport, Boston', address: '58 Pier 4 Blvd, Boston, MA 02210', phone: '', web: 'https://www.puttshack.com/locations/boston', events: 'https://www.puttshack.com/parties/boston/', email: '', cap: 'Events 13–18; buyouts up to 500', capMax: 500, alcohol: true, price: 'From $36/guest', tags: ['games', 'party', 'mixer'], note: 'Mini golf + bar. Online inquiry form.', quote: { text: 'Group events from $36 per guest (13–18 guests); larger groups and buyouts are quoted separately. Mini golf alone from $18 per course.', lines: [{ k: 'activity', cost: 36 }], src: 'https://www.puttshack.com/parties/boston', asOf: 'checked Nov 2026' } },
+  { id: 'luckystrike', name: 'Lucky Strike Fenway', cat: 'activity', area: 'Fenway, Boston', address: '145 Ipswich St, Boston, MA 02215', phone: '617-437-0300', web: 'https://www.luckystrikeent.com/location/lucky-strike-boston', events: 'https://www.luckystrikeent.com/en/location/lucky-strike-fenway/parties', email: '', cap: '16 lanes, 8 per lane; packages 10–25 and 26+', capMax: 128, alcohol: true, price: '$$', tags: ['games', 'party'], note: '21+ after 7pm.', quote: { text: 'Event packages from $55 per person per session.', lines: [{ k: 'activity', cost: 55 }], src: 'https://www.tagvenue.com/us/venues/boston/53183/lucky-strike-fenway-2', asOf: 'checked Nov 2026' } },
   { id: 'kings', name: 'Kings – Back Bay', cat: 'activity', area: 'Back Bay, Boston', address: '50 Dalton St, Boston, MA 02115', phone: '617-266-2695', web: 'https://www.kings-de.com/boston', events: '', email: '', cap: 'Bowling plus a karaoke bar for events', capMax: null, alcohol: true, price: '$$', tags: ['games', 'karaoke', 'party'], note: 'Confirm it’s open before booking.', check: true },
   { id: 'roxys', name: 'Roxy’s Arcade', cat: 'activity', area: 'Central Square', address: '292 Massachusetts Ave, Cambridge, MA 02139', phone: '617-714-4858', web: 'https://www.roxysgrilledcheese.com/roxys-arcade', events: '', email: '', cap: 'Private daytime buyouts possible', capMax: null, alcohol: true, price: '$', tags: ['games', 'pregame', 'happy_hour'], note: 'Bar arcade behind Roxy’s. Closed Sundays.' },
   { id: 'saccos', name: 'Sacco’s Bowl Haven', cat: 'activity', area: 'Davis Square, Somerville', address: '45 Day St, Somerville, MA', phone: '', web: 'http://www.afbsaccos.com', events: 'https://party-request.tripleseat.com/venues/SeBeCEM9/', email: '', cap: 'Lanes + dining room for groups', capMax: null, alcohol: true, price: '$', tags: ['games', 'party', 'dinner'], note: 'Candlepin bowling + flatbread pizza.', check: true },
   { id: 'crg', name: 'Central Rock Gym – Cambridge', cat: 'activity', area: 'Alewife', address: '170 Alewife Brook Pkwy, Cambridge, MA 02138', phone: '617-714-5254', web: 'https://centralrockgym.com/cambridge', events: 'https://centralrockgym.com/host-your-event/', email: '', cap: 'Group events (ask for size)', capMax: null, alcohol: false, price: 'Day pass or group rate', tags: ['workout', 'outing'], note: 'Red Line to Alewife.' },
-  { id: 'mitmuseum', name: 'MIT Museum', cat: 'museum', area: 'Kendall Square', address: '314 Main St, Bldg E28, Cambridge, MA 02142', phone: '', web: 'https://mitmuseum.mit.edu/visit/hours-admission-directions', events: '', email: '', cap: '', capMax: null, alcohol: false, price: 'Free with MIT ID + 1 guest', tags: ['cultural', 'outing'], note: 'Steps from Sloan. Free tours Wednesdays 11am.' },
-  { id: 'mos', name: 'Museum of Science', cat: 'museum', area: 'Science Park', address: '1 Science Park, Boston, MA 02114', phone: '617-723-2500', web: 'https://www.mos.org/', events: 'https://www.mos.org/visit', email: '', cap: '', capMax: null, alcohol: false, price: 'Paid admission', tags: ['cultural', 'outing'], note: 'Exhibit halls daily 9–5.' },
+  { id: 'mitmuseum', name: 'MIT Museum', cat: 'museum', area: 'Kendall Square', address: '314 Main St, Bldg E28, Cambridge, MA 02142', phone: '', web: 'https://mitmuseum.mit.edu/visit/hours-admission-directions', events: '', email: '', cap: '', capMax: null, alcohol: false, price: 'Free with MIT ID + 1 guest', tags: ['cultural', 'outing'], note: 'Steps from Sloan. Free tours Wednesdays 11am.', quote: { text: 'Free with an MIT ID, plus one guest.', lines: [{ k: 'activity', cost: 0 }], src: 'https://mitmuseum.mit.edu/visit/hours-admission-directions', asOf: 'checked Nov 2026' } },
+  { id: 'mos', name: 'Museum of Science', cat: 'museum', area: 'Science Park', address: '1 Science Park, Boston, MA 02114', phone: '617-723-2500', web: 'https://www.mos.org/', events: 'https://www.mos.org/visit', email: '', cap: '', capMax: null, alcohol: false, price: 'Paid admission', tags: ['cultural', 'outing'], note: 'Exhibit halls daily 9–5.', quote: { text: 'Exhibit halls $33 per adult.', lines: [{ k: 'activity', cost: 33 }], src: 'https://www.mos.org/visit/faq', asOf: 'checked Nov 2026' } },
   { id: 'danehy', name: 'Danehy Park', cat: 'outdoor', area: 'North Cambridge', address: '99 Sherman St, Cambridge, MA 02140', phone: '617-349-6200', web: 'https://www.cambridgema.gov/Departments/HumanServicePrograms/Recreation/DanehyPark', events: 'https://cambridgema.gov/iwantto/obtainadanehyparkbbqpermit', email: '', cap: 'Picnic permits for 30–100 (May–Nov)', capMax: 100, alcohol: false, price: 'Free; permit needed', tags: ['picnic', 'outing', 'workout'], note: 'A Cambridge resident must request the permit.' },
   { id: 'esplanade', name: 'Charles River Esplanade', cat: 'outdoor', area: 'Back Bay riverfront', address: 'Storrow Dr riverfront, Boston', phone: '617-227-0365', web: 'https://esplanade.org/', events: 'https://esplanade.org/the-esplanade/esplanade-faqs/', email: 'info@esplanade.org', cap: '', capMax: null, alcohol: false, price: 'Free', tags: ['picnic', 'outing', 'workout'], note: 'No alcohol or grilling.', check: true },
   { id: 'lstreet', name: 'L Street Beach', cat: 'outdoor', area: 'South Boston', address: '1663 Columbia Rd, Boston, MA 02127', phone: '617-635-5104', web: 'https://www.boston.gov/departments/boston-centers-youth-families/bcyf-curley', events: '', email: '', cap: '', capMax: null, alcohol: false, price: 'Free', tags: ['polar_plunge', 'outing'], note: 'Home of the L Street Brownies plunge.' },
@@ -1128,7 +1356,7 @@ const VENUES = [
   { id: 'wachusett', name: 'Wachusett Mountain', cat: 'ski', area: 'Princeton, MA (~1 hr)', address: '499 Mountain Rd, Princeton, MA 01541', phone: '978-464-2300', web: 'https://www.wachusett.com/', events: 'https://www.wachusett.com/tickets-passes/group-season-passes/group-trips/', email: '', cap: 'Group trip program', capMax: null, alcohol: true, price: 'Group lift rates', tags: ['ski', 'outing'], note: 'Check opening date for the season.' },
   { id: 'cac', name: 'MIT Campus Activities Complex (CAC)', cat: 'campus', area: 'MIT campus', address: '77 Massachusetts Ave, Cambridge, MA', phone: '617-253-3913', web: 'https://studentlife.mit.edu/campus-communities/events/host-an-event/', events: 'https://mymazevo.com/main-home', email: 'cacscheduling@mit.edu', cap: 'Bookable rooms for student groups', capMax: null, alcohol: 'rules', price: 'Free or low cost', tags: ['mixer', 'party', 'dinner', 'cultural', 'games'], note: 'Book in Mazevo. Alcohol follows MIT event rules.' },
   { id: 'sloanspace', name: 'MIT Sloan rooms (Sloan Educational Services)', cat: 'campus', area: 'Sloan E52/E62', address: 'E52-133, MIT Sloan', phone: '', web: 'https://mbapolicyhandbook.mit.edu/mit-sloan-facilities', events: 'https://sloanspace.mit.edu/', email: '', cap: 'Classrooms; 3+ business days notice', capMax: null, alcohol: false, price: 'Free', tags: ['coffee', 'mixer', 'cultural', 'games', 'book_club'], note: 'Only approved signatories can book.' },
-  { id: 'tatte', name: 'Tatte Bakery – Third Street (catering)', cat: 'catering', area: 'Kendall Square', address: '318 Third St, Cambridge, MA 02142', phone: '617-945-1205', web: 'http://tattebakery.com/locations/cambridge-third-st', events: 'https://www.toasttab.com/catering/tatte-boston-catering-kitchen/', email: 'catering@tattebakery.com', cap: '$100 catering minimum', capMax: null, alcohol: false, price: '$$', tags: ['coffee'], note: 'Pastries + coffee for a ~30-person morning.' },
+  { id: 'tatte', name: 'Tatte Bakery – Third Street (catering)', cat: 'catering', area: 'Kendall Square', address: '318 Third St, Cambridge, MA 02142', phone: '617-945-1205', web: 'http://tattebakery.com/locations/cambridge-third-st', events: 'https://www.toasttab.com/catering/tatte-boston-catering-kitchen/', email: 'catering@tattebakery.com', cap: '$100 catering minimum', capMax: null, alcohol: false, price: '$$', tags: ['coffee'], note: 'Pastries + coffee for a ~30-person morning.', quote: { text: 'Pastry assortment $54 (serves 10–12) and Box of Joe coffee $25 (serves 6–8): about $5 + $3.60 per person. $100 order minimum.', lines: [{ k: 'food', opt: 'snacks', cost: 5 }, { k: 'hot', cost: 3.6 }], src: 'https://tattebakery.com/wp-content/uploads/2023/05/Catering_BOS_Summer2023.pdf', asOf: '2023 menu; current prices aren’t online', check: true } },
   { id: 'flour', name: 'Flour Bakery – Central Square (catering)', cat: 'catering', area: 'Central Square', address: '190 Massachusetts Ave, Cambridge, MA 02139', phone: '617-225-2525', web: 'https://www.flourbakery.com/catering', events: 'https://www.flourbakery.com/catering', email: 'catering@flourbakery.com', cap: 'Coffee box ~$37 serves 8–10; 24–48h notice', capMax: null, alcohol: false, price: '$', tags: ['coffee'], note: 'Close to MIT.', check: true },
   /* Member-hosted spaces offered in the census (no names here; ask in the cohort chat who offered) */
   { id: 'h-site4', name: 'Site 4 common kitchen / common areas', cat: 'home', area: 'MIT grad housing', address: '', phone: '', web: '', events: '', email: '', cap: '30–40', capMax: 40, alcohol: 'rules', price: 'Free', tags: ['party', 'pregame', 'cultural', 'games', 'dinner'], note: 'Offered by a member in the census. Check building rules.' },
@@ -1141,6 +1369,18 @@ const VENUES = [
 const EVENT_TAGS = { ocean_mix: ['mixer'], hbs_mix: ['mixer', 'happy_hour'], boston_hh: ['happy_hour'], small_dinners: ['dinner'], holiday_party: ['party'], friendsgiving: ['party', 'dinner'], fall_retreat: ['retreat'], spring_retreat: ['retreat'], other_retreat: ['retreat'], slafe: ['coffee'], cultural: ['cultural'], field_trips: ['outing'], apple: ['apple_picking'], polar: ['polar_plunge'], workout: ['workout'], book_club: ['book_club'], game_night: ['games'], murder: ['games', 'party'], karaoke: ['karaoke'], bar_crawl: ['happy_hour'], ski: ['ski'], picnic: ['picnic'], run: ['workout'], house_party: ['party'], halloween: ['party'], term_end: ['happy_hour', 'mixer'], pregame: ['pregame'] };
 function customVenues() { try { return JSON.parse(lsGet('cbc-venues') || '[]'); } catch { return []; } }
 function allVenues() { return [...customVenues(), ...VENUES]; }
+/* Copy a venue's researched prices into the event's budget checklist */
+function applyQuote(e, v) {
+  const q = v && v.quote; if (!q || !q.lines || !q.lines.length) return 0;
+  e.builder = e.builder || initBuilder(e); let n = 0;
+  q.lines.forEach(l => { if (l.k === 'alcohol' && !e.alcohol) return; const r = e.builder.rows[l.k]; if (!r) return; r.on = true; if (l.opt) r.opt = l.opt; r.cost = l.cost; n++; });
+  e.builder.quoteFrom = v.id; return n;
+}
+function quoteBox(e) {
+  const v = e.venueId && allVenues().find(x => x.id === e.venueId); const q = v && v.quote; if (!q) return '';
+  const used = e.builder && e.builder.quoteFrom === v.id;
+  return `<div class="slo-rule"><b>${esc(v.name)} prices:</b> ${esc(q.text)} <a href="${esc(q.src)}" target="_blank" rel="noopener">Source ↗</a> <span class="muted">(${esc(q.asOf)})</span>${q.lines && q.lines.length ? (used ? ' <span class="pill help">Used below</span>' : ' <button class="btn small" data-act="applyQuote">Use these prices</button>') : ''}${q.check ? ' <span class="pill warnpill">Confirm when booking</span>' : ''}</div>`;
+}
 function venueMatches(e) {
   const tags = EVENT_TAGS[e.tpl] || (e.kind === 'pre' ? ['pregame'] : []);
   const hc = Number(e.headcount) || 0;
@@ -1375,7 +1615,7 @@ function viewDetails(e, semId) {
   const head = `<div class="d-head">
     <div class="row" style="justify-content:space-between"><button class="btn small" data-act="back">← Back to ${app.tab === 'list' ? 'budget & promos' : 'calendar'}</button>
       <span class="row">${money_ ? platBadge(fu.f) : ''}<a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">Open in new tab ↗</a><button class="btn small danger" data-act="delDetail">Delete event</button></span></div>
-    <span class="eyebrow">${esc(p.label)} · ${fmt(e.date)}${e.end ? ' to ' + fmt(e.end) : ''}${e.startTime ? ' · ' + esc(e.startTime) : ''}</span>
+    <span class="eyebrow">${esc(p.label)} · ${e.parked ? 'No date yet (pick a date below to put it on the calendar)' : fmt(e.date) + (e.end ? ' to ' + fmt(e.end) : '')}${e.startTime ? ' · ' + esc(e.startTime) : ''}</span>
     ${editedBy(e.id)}
     <input class="d-title" type="text" aria-label="Event name" data-d="title" value="${esc(e.title)}" placeholder="Name this event">
     ${money_ ? `<div class="seg" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-d="status" data-v="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>
@@ -1512,7 +1752,7 @@ function secLocation(e) {
     <div class="vtop"><div style="min-width:0"><h4>${esc(v.name)}</h4><span class="muted">${esc(VENUE_CATS[v.cat] || v.cat)} · ${esc(v.area || '')}</span></div>
       ${e.venueId === v.id ? '<span class="pill help">Chosen</span>' : `<button class="btn small primary" data-usevenue="${v.id}">Use this</button>`}</div>
     ${v.cap ? `<div class="vline"><span class="vk">Space</span>${esc(v.cap)}</div>` : ''}
-    ${v.price ? `<div class="vline"><span class="vk">Price</span>${esc(v.price)}</div>` : ''}
+    ${v.quote ? `<div class="vline"><span class="vk">Price</span><span>${esc(v.quote.text)} <a href="${esc(v.quote.src)}" target="_blank" rel="noopener">Source ↗</a> <span class="muted">(${esc(v.quote.asOf)})</span></span></div>` : v.price ? `<div class="vline"><span class="vk">Price</span>${esc(v.price)}</div>` : ''}
     <div class="vline"><span class="vk">Contact</span><span class="vcontact">${v.email ? `<span class="sel">${esc(v.email)}</span>` : ''}${v.phone ? `<span class="sel">${esc(v.phone)}</span>` : ''}${v.events ? `<a href="${esc(v.events)}" target="_blank" rel="noopener">Events page ↗</a>` : ''}${v.web && v.web !== v.events ? `<a href="${esc(v.web)}" target="_blank" rel="noopener">Website ↗</a>` : ''}${!v.email && !v.phone && !v.events && !v.web ? '<span class="muted">Ask in the cohort chat who offered</span>' : ''}</span></div>
     <p class="muted vnote">${esc(v.note || '')}</p>
     <div class="row" style="gap:6px">${why.map(x => `<span class="pill ${/small|No alcohol/.test(x) ? 'warnpill' : 'wi'}">${esc(x)}</span>`).join('')}${v.alcohol === false ? '<span class="pill wi">No alcohol</span>' : ''}${v.check ? '<span class="pill warnpill">Confirm details</span>' : ''}${v.custom ? '<span class="pill rec">Added by committee</span>' : ''}</div>
@@ -1571,7 +1811,8 @@ function secBudget(e, p, fu) {
       <button class="btn ghost small x" data-act="delItem" data-list="budget" data-i="${i}" aria-label="Remove ${esc(x.item)}">✕</button></div>`).join('');
   return `<div class="d-grid">
     <section class="panel"><div class="panel-head"><h3>1. What will this event need?</h3><span class="muted">${c.hc} expected RSVPs</span></div>
-      <p class="muted hint">Tick what you want, pick the style, and adjust the cost. Defaults are typical Cambridge prices; change them once you have real quotes.</p>
+      <p class="muted hint">Tick what you want, pick the style, and adjust the cost. Defaults are typical Cambridge prices. When the chosen venue has published prices, those are used instead.</p>
+      ${quoteBox(e)}
       <div class="slo-rule"><b>SLO rules:</b> SLO money only goes to Sloan Groups events, and never to alcohol or retreats. ${isSplit(e) ? `Split event: SLO pays food and other non-alcohol costs; ${alcBy(e)} cover the alcohol lines.` : fu.f === 'sg' ? 'This event can use SLO for everything except alcohol.' : sloBlockReason(e) ? `This event has ${sloBlockReason(e) === 'alcohol' ? 'alcohol' : 'a retreat format'}, so attendees or the social fund cover it.` : 'This is a Partiful event, so attendees or the social fund cover it.'}</div>
       <div class="bb">${rows}</div>
       <div class="row"><label class="field" style="flex:0 1 200px">Buffer for surprises<select data-bbset="buffer">${opt([['0', 'None'], ['5', '5%'], ['10', '10%'], ['15', '15%'], ['20', '20%']], String(b.buffer ?? 10))}</select></label>
@@ -1659,8 +1900,11 @@ function doUndo() {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   save(); render(); toast('Undone');
 }
+function parkEvent(e) { e.parked = true; e.locked = true; }
 function moveEvent(e, date) {
-  if (!date || date === e.date) return;
+  if (!date) return;
+  if (e.parked) { delete e.parked; e.locked = true; }
+  if (date === e.date) return;
   const delta = diffDays(e.date, date); e.date = date; if (e.end) e.end = addDays(e.end, delta);
   (e.tasks || []).forEach(t => { if (t.due) t.due = addDays(t.due, delta); });
   e.locked = true;
@@ -1687,11 +1931,12 @@ function renderSelBar() {
   const e = app.selected && !app.detailId && app.tab === 'calendar' ? plan().events.find(x => x.id === app.selected) : null;
   if (!e || ro()) { host.innerHTML = ''; return; }
   host.innerHTML = `<div class="selbar" role="toolbar" aria-label="Selected event">
-    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${fmt(e.date)}${e.end ? ' to ' + fmtShort(e.end) : ''}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}${funding(e).f === 'sg' ? ` · Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}` : ''}</span></div>
+    <div class="sel-t"><b>${esc(e.title)}</b><span class="muted">${e.parked ? 'No date yet' : fmt(e.date) + (e.end ? ' to ' + fmtShort(e.end) : '')}${(e.owners || []).length ? ' · Owners: ' + e.owners.map(o => esc(nameFor(o))).join(', ') : ''}${funding(e).f === 'sg' ? ` · Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}` : ''}</span></div>
     ${e.kind === 'event' || e.kind === 'pre' ? `<div class="seg sel-status" role="group" aria-label="Status">${STATUS.map(([v, l]) => `<button type="button" data-selstatus="${v}" aria-pressed="${(e.status || 'idea') === v}">${l}</button>`).join('')}</div>` : ''}
     <div class="row">
       <button class="btn small primary" data-open="${e.id}">Open details</button><a class="btn small" href="#event-${e.id}" target="_blank" rel="noopener">New tab ↗</a>
-      <label class="field sel-move">Move to<input type="date" id="selMove" value="${e.date}"></label>
+      <label class="field sel-move">${e.parked ? 'Schedule on' : 'Move to'}<input type="date" id="selMove" value="${e.parked ? '' : e.date}"></label>
+      ${e.parked ? '' : '<button class="btn small" data-act="park">No date yet</button>'}
       <button class="btn small" data-act="dup">Duplicate</button>
       <button class="btn small danger" data-act="delSel">Delete</button>
       <button class="btn small ghost" data-act="desel" aria-label="Clear selection">✕</button>
@@ -1745,8 +1990,8 @@ document.addEventListener('click', async ev => {
   }
   if (t.dataset.ev) { if (ro()) { publicPopup(t.dataset.ev); return; } select(t.dataset.ev); return; }
   if (t.dataset.open) { openDetails(t.dataset.open); return; }
-  if (t.dataset.sem) { app.semId = t.dataset.sem; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
-  if (t.dataset.tab) { app.tab = t.dataset.tab; app.selected = null; if (app.detailId) { app.detailId = null; history.replaceState(null, '', location.pathname); } render(); window.scrollTo({ top: 0 }); return; }
+  if (t.dataset.sem) { app.semId = t.dataset.sem; app.calPast = false; app.skipped = []; app.selected = null; ensurePlan(app.semId); if (app.detailId) location.hash = ''; render(); loadRemote(app.semId); return; }
+  if (t.dataset.tab) { app.tab = t.dataset.tab; app.calPast = false; app.selected = null; if (app.detailId) { app.detailId = null; history.replaceState(null, '', location.pathname); } render(); window.scrollTo({ top: 0 }); return; }
   if (t.dataset.add) {
     const e = { id: uid(), kind: 'event', title: 'New event', date: t.dataset.add, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true };
     p.events.push(e); p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)); save();
@@ -1761,7 +2006,7 @@ document.addEventListener('click', async ev => {
     const e = currentDetail(); const v = allVenues().find(x => x.id === t.dataset.usevenue); if (!e || !v) return;
     snapshot(); Object.assign(e, { venueId: v.id, venue: v.name, address: v.address || '', contact: [v.email, v.phone].filter(Boolean).join(' · ') || (v.cat === 'home' ? 'Ask in the cohort chat who offered this space' : ''), venueUrl: v.events || v.web || '' });
     if (v.capMax && !e.capacity) e.capacity = v.capMax;
-    touched(e); render(); toastUndo(v.alcohol === false && e.alcohol ? `Using ${v.name}. Heads up: no alcohol allowed there.` : `Using ${v.name}`); return;
+    const nq = applyQuote(e, v); touched(e); render(); toastUndo(v.alcohol === false && e.alcohol ? `Using ${v.name}. Heads up: no alcohol allowed there.` : nq ? `Using ${v.name}. The budget now uses its published prices.` : `Using ${v.name}`); return;
   }
   const act = t.dataset.act;
   if (act === 'closeModal') { if (t.classList.contains('scrim') && (ev.target !== t || Date.now() - (app.modalAt || 0) < 450)) return; modal(''); return; }
@@ -1795,6 +2040,7 @@ document.addEventListener('click', async ev => {
     if (act === 'saveVenue' && e) { e.venueId = rec.id; touched(e); }
     app.addVenueOpen = false; render(); toast(`Added ${rec.name} to the venue list`); return;
   }
+  if (act === 'applyQuote') { const e = currentDetail(); const v = e && allVenues().find(x => x.id === e.venueId); if (!v) return; snapshot(); applyQuote(e, v); touched(e); render(); toastUndo(`Budget now uses ${v.name}’s prices`); return; }
   if (act === 'useBudget') { const e = currentDetail(); if (!e) return; snapshot(); builderToBudget(e); touched(e); render(); toastUndo('Budget lines updated'); return; }
   if (act === 'makeShopping') { const e = currentDetail(); if (!e) return; e.builder = e.builder || initBuilder(e); const n = shoppingFromBuilder(e); touched(e); app.dsec = 'shopping'; render(); toast(n ? `Added ${n} items to the shopping list` : 'The shopping list already has these items'); return; }
   if (act === 'priceStep' || act === 'priceReset') {
@@ -1805,6 +2051,7 @@ document.addEventListener('click', async ev => {
   if (act === 'setCharge') { const e = currentDetail(); if (!e) return; e.chargePP = Number(t.dataset.v) || 0; touched(e); render(); toast('Saved. The promo now uses this price.'); return; }
   if (act === 'addTasks') { const e = currentDetail(); if (!e) return; addTasks(e); touched(e); render(); return; }
   if (act === 'copyShopping') { const e = currentDetail(); if (!e) return; copy(`🛒 Shopping list: ${e.title}\n` + (e.supplies || []).map(s => `${s.done ? '✅' : '▫️'} ${s.item}${s.qty ? ' × ' + s.qty : ''}${s.owner ? ' (' + s.owner + ')' : ''}`).join('\n')); return; }
+  if (act === 'calPast' || act === 'calUpcoming') { app.calPast = act === 'calPast'; app.selected = null; render(); window.scrollTo({ top: 0 }); return; }
   if (act === 'toggleBd') { try { localStorage.setItem('cbc-show-bd', showBd() ? '0' : '1'); } catch {} render(); return; }
   if (act === 'undo') { doUndo(); return; }
   if (act === 'pfFetch') { const e = currentDetail(); if (e) fetchPartiful(e); return; }
@@ -1830,6 +2077,12 @@ document.addEventListener('click', async ev => {
   }
   if (act === 'back') { if (app.dirty || (typeof SYNC !== 'undefined' && SYNC.timer)) await saveNow(); if (history.length > 1 && app.cameFromApp) history.back(); else location.hash = ''; return; }
   if (act === 'desel') { select(null); return; }
+  if (act === 'park') { const e = p.events.find(x => x.id === app.selected); if (!e) return; snapshot(); parkEvent(e); save(); render(); toastUndo(`${e.title} moved to No date yet`); return; }
+  if (act === 'addIdea') {
+    const e = { id: uid(), kind: 'event', title: 'New idea', date: inRange(TODAY, p.start, p.end) ? TODAY : p.start, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true, parked: true };
+    p.events.push(e); p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)); save();
+    openDetails(e.id); setTimeout(() => { const i = $('.d-title'); if (i) { i.focus(); i.select(); } }, 50); return;
+  }
   if (act === 'delSel') { const id = app.selected; deleteEvent(id); render(); return; }
   if (act === 'dup') {
     const e = p.events.find(x => x.id === app.selected); if (!e) return;
@@ -1890,15 +2143,17 @@ document.addEventListener('dragstart', ev => {
   requestAnimationFrame(() => c.classList.add('dragging')); select(c.dataset.ev);
 });
 document.addEventListener('dragover', ev => {
-  if (!app.drag) return; const d = ev.target.closest?.('[data-day]'); if (!d) return;
+  if (!app.drag) return; const d = ev.target.closest?.('[data-day], [data-park]'); if (!d) return;
   ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
   if (app.dropEl !== d) { app.dropEl?.classList.remove('drop'); d.classList.add('drop'); app.dropEl = d; }
 });
 document.addEventListener('drop', ev => {
-  const d = ev.target.closest?.('[data-day]'); if (!d || !app.drag) return; ev.preventDefault();
+  const d = ev.target.closest?.('[data-day], [data-park]'); if (!d || !app.drag) return; ev.preventDefault();
   const { id, off } = app.drag; const e = plan().events.find(x => x.id === id); app.drag = null; app.dropEl?.classList.remove('drop');
-  if (!e) return; const target = addDays(d.dataset.day, -off);
-  if (target === e.date) return render();
+  if (!e) return;
+  if (d.dataset.park != null) { if (e.parked) return render(); snapshot(); parkEvent(e); save(); render(); toastUndo(`${e.title} moved to No date yet`); return; }
+  const target = addDays(d.dataset.day, -off);
+  if (target === e.date && !e.parked) return render();
   snapshot(); moveEvent(e, target); save(); render(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`);
 });
 document.addEventListener('dragend', () => { app.drag = null; app.dropEl?.classList.remove('drop'); app.dropEl = null; document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
@@ -1970,7 +2225,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteEvent(e.id); render(); return; }
   if (ev.key === 'Enter') { ev.preventDefault(); openDetails(e.id); return; }
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
-  if (step) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
+  if (step && !e.parked) { ev.preventDefault(); snapshot(); moveEvent(e, addDays(e.date, step)); save(); render(); document.querySelector(`[data-ev="${e.id}"]`)?.focus(); toastUndo(`Moved ${e.title} to ${fmt(e.date)}`); }
 });
 window.addEventListener('hashchange', routeFromHash);
 document.addEventListener('paste', ev => {
@@ -2125,7 +2380,7 @@ async function pushChanges() {
     venues.forEach(v => { vSeen.add(v.id); if (SYNC.synced.venues[v.id] !== venueKey(v)) venueRows.push({ id: v.id, data: v }); });
     const vGone = Object.keys(SYNC.synced.venues).filter(id => !vSeen.has(id));
     const pubRows = [], pubSeen = new Set();
-    if (!SYNC.pubMissing) Object.values(app.plans).forEach(p => p.events.forEach(e => { pubSeen.add(e.id); const d = pubOf(e); const j = JSON.stringify(d); if (SYNC.synced.pub[e.id] !== j) pubRows.push({ id: e.id, plan_id: p.id, data: d }); }));
+    if (!SYNC.pubMissing) Object.values(app.plans).forEach(p => p.events.forEach(e => { if (e.parked) return; pubSeen.add(e.id); const d = pubOf(e); const j = JSON.stringify(d); if (SYNC.synced.pub[e.id] !== j) pubRows.push({ id: e.id, plan_id: p.id, data: d }); }));
     const pubGone = SYNC.pubMissing ? [] : Object.keys(SYNC.synced.pub).filter(id => !pubSeen.has(id));
     if (planRows.length) { const { error } = await SYNC.sb.from('plans').upsert(planRows); if (error) throw error; planRows.forEach(r => SYNC.synced.plans[r.id] = JSON.stringify(r.data)); }
     if (eventRows.length) { const { error } = await SYNC.sb.from('events').upsert(eventRows); if (error) throw error; eventRows.forEach(r => { SYNC.synced.events[r.id] = JSON.stringify(r.data); SYNC.synced.eventPlan[r.id] = r.plan_id; SYNC.meta[r.id] = { by: SYNC.user?.email, at: new Date().toISOString() }; }); }
@@ -2263,18 +2518,455 @@ function syncBanner() {
   return '';
 }
 
+/* One-time update: add the Spring 2027 C-Functions to a plan made before they were announced */
+function migratePlans() {
+  const p = app.plans['spring-2027']; if (!p || (p.migrations || {}).cfx2027) return false;
+  SEMESTERS['spring-2027'].anchors.forEach(a => {
+    if (!p.anchors.some(x => x.date === a.date && x.name === a.name)) p.anchors.push({ ...a });
+    if (!p.events.some(e => e.kind === 'sloan' && e.anchor === a.name)) p.events.push({ id: uid(), kind: 'sloan', anchor: a.name, title: a.name, date: a.date, locked: true });
+    if (a.pre && !p.events.some(e => e.kind === 'pre' && e.anchor === a.name)) p.events.push({ id: uid(), kind: 'pre', anchor: a.name, tpl: 'pregame', title: `Pregame: ${a.name}`, date: a.date, alcohol: true, payer: 'attendees', costPP: 10, headcount: 40, venue: "Member's apartment", locked: true });
+  });
+  p.anchors.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+  p.migrations = { ...(p.migrations || {}), cfx2027: true };
+  lsSet('cbc-plan-spring-2027', JSON.stringify(p));
+  return true;
+}
+
+/* ---------- Event assistant: type an event in plain English, it fills in the details ---------- */
+/* Uses Claude through /api/assistant when it's set up; otherwise a built-in reader handles the basics. */
+const BOT = { open: false, msgs: [], busy: false, eventId: null, pending: null, mode: null };
+const BOT_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const BOT_STOP = ['the', 'museum', 'central', 'member', 'charles', 'cambridge', 'night', 'graduate', 'market', 'site', 'watermark', 'carlson', 'honey', 'little', 'glass'];
+const BOT_WD = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+const BOT_KINDS = [
+  [/\bpre-?game\b/, 'pregame'], [/\bkaraoke\b/, 'karaoke'], [/\bbar crawl\b/, 'bar_crawl'], [/\bmurder mystery\b/, 'murder'], [/\b(game night|board games?)\b/, 'game_night'],
+  [/\bski(ing)?\b/, 'ski'], [/\b(picnic|volleyball)\b/, 'picnic'], [/\bhouse party\b/, 'house_party'], [/\bhalloween\b/, 'halloween'], [/\bfriendsgiving\b/, 'friendsgiving'],
+  [/\b(holiday party|christmas|white elephant|ugly sweater party)\b/, 'holiday_party'], [/\bspring (break )?retreat\b/, 'spring_retreat'], [/\bfall retreat\b/, 'fall_retreat'], [/\b(retreat|getaway|weekend trip)\b/, 'other_retreat'],
+  [/\b(hbs|harvard business)\b/, 'hbs_mix'], [/\bmixer\b/, 'ocean_mix'], [/\b(happy hour|watch party|marathon|head of the charles)\b/, 'boston_hh'], [/\b(last day of class(es)?|end of (the )?term)\b/, 'term_end'],
+  [/\b(coffee|pastr(y|ies)|slafe|breakfast|bagels?)\b/, 'slafe'], [/\b(cultural|diwali|lunar new year|carnival|holi)\b/, 'cultural'], [/\b(museum|field trip|aquarium|harbor islands|walking tour)\b/, 'field_trips'],
+  [/\bapple picking\b/, 'apple'], [/\bpolar plunge\b/, 'polar'], [/\b(workout|yoga|spin class|pilates|barre|climbing|bouldering)\b/, 'workout'], [/\bbook club\b/, 'book_club'],
+  [/\b(group run|run club|bike ride|cycling)\b/, 'run'], [/\b(dinner|brunch)\b/, 'small_dinners']
+];
+const botYear = (m, d, today) => { const y = +today.slice(0, 4); const s = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; return diffDays(today, s) < -60 ? `${y + 1}${s.slice(4)}` : s; };
+const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(D(s)) && S(D(s)) === s;
+const to24 = (h, m, ap) => { h = +h; m = +(m || 0); ap = (ap || '').replace(/\./g, '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; if (!ap && h >= 1 && h <= 11) h += 12; return h > 23 || m > 59 ? null : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
+
+/* Built-in reader: pulls dates, times, people, price, place and type out of a sentence */
+function parseEventText(text, today, venues) {
+  const f = {}; const low = ' ' + text.toLowerCase().replace(/[’']/g, "'") + ' ';
+  const hits = []; const add = (i, s) => { if (validDate(s)) hits.push([i, s]); };
+  for (const m of low.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) add(m.index, m[0]);
+  for (const m of low.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:am|pm|:|people|ppl|guests))/g)) add(m.index, botYear(BOT_MON[m[1].slice(0, 3)], +m[2], today));
+  for (const m of low.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/g)) add(m.index, botYear(BOT_MON[m[2].slice(0, 3)], +m[1], today));
+  for (const m of low.matchAll(/(?<![\d$.])\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)) { const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null; add(m.index, y ? `${y}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}` : botYear(+m[1], +m[2], today)); }
+  for (const m of low.matchAll(/\b(today|tonight|tomorrow)\b/g)) add(m.index, m[1] === 'tomorrow' ? addDays(today, 1) : today);
+  if (!hits.length) for (const m of low.matchAll(/\b(next\s+|this\s+)?(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(day|nesday|sday|rsday|urday)?\b/g)) {
+    if (/themed\s*$/.test(low.slice(0, m.index))) continue;
+    let d = today; const w = BOT_WD[m[2].slice(0, 3)]; while (dow(d) !== w) d = addDays(d, 1);
+    if (m[1] && m[1].trim() === 'next' && weekKey(d) === weekKey(today)) d = addDays(d, 7);
+    add(m.index, d);
+  }
+  hits.sort((a, b) => a[0] - b[0]);
+  if (hits[0]) f.date = hits[0][1];
+  const second = hits.find(h => h[1] > f.date);
+  if (second && /\b(to|through|thru|until|till)\b|[–-]/.test(low.slice(hits[0][0], second[0]))) f.end = second[1];
+  const r = low.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/);
+  if (r) { f.startTime = to24(r[1], r[2], r[3] || (+r[1] <= +r[4] || +r[4] === 12 ? r[6] : '')); f.endTime = to24(r[4], r[5], r[6]); }
+  else {
+    const t = low.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/) || low.match(/(?<![\d$.])\b(\d{1,2}):(\d{2})\b/) || low.match(/\b(?:at|@)\s+(\d{1,2})\b(?!\s*(?:people|ppl|guests|%|\/|st|nd|rd|th|[a-z]))/);
+    if (t) f.startTime = to24(t[1], t[2], t[3]);
+    if (/\bnoon\b/.test(low) && !f.startTime) f.startTime = '12:00';
+  }
+  const endM = low.match(/\b(?:ends?|ending|until|till|til|wraps? up|done by|over by|finish(?:es)? (?:at|by))\s*(?:at|around|by)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/);
+  if (endM && !r) {
+    f.endTime = to24(endM[1], endM[2], endM[3]);
+    const rest = low.slice(0, endM.index) + ' ' + low.slice(endM.index + endM[0].length); // look for a start time in what's left
+    const t2 = rest.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/) || rest.match(/(?<![\d$.])\b(\d{1,2}):(\d{2})\b/) || rest.match(/\b(?:at|@)\s+(\d{1,2})\b(?!\s*(?:people|ppl|guests|%|\/|st|nd|rd|th|[a-z]))/);
+    f.startTime = t2 ? to24(t2[1], t2[2], t2[3]) : null;
+  }
+  if (!f.startTime) delete f.startTime; if (!f.endTime) delete f.endTime;
+  const hc = low.match(/\b(\d{1,4})\s*(?:-\s*\d{1,4}\s*)?(?:people|ppl|guests|persons|attendees|rsvps?|folks|of us|members)\b/) || low.match(/\b(?:for|about|around|~|expecting|headcount(?: of)?)\s*(\d{1,4})\b(?!\s*(?:am|pm|hours?|hrs?|min|days?|nights?|dollars|bucks|%|:|\/|st|nd|rd|th))/);
+  if (hc) f.headcount = +hc[1];
+  const cap = low.match(/\b(?:fits|capacity(?: of)?|holds)\s*(\d{1,4})\b/); if (cap) f.capacity = +cap[1];
+  if (/\bfree\b/.test(low) && !/\balcohol[- ]free\b/.test(low)) f.chargePP = 0;
+  const pr = low.match(/(?<!budget\s|budget of\s|budget is\s)\$\s*(\d+(?:\.\d{1,2})?)(?!\s*(?:budget|total|k\b))/) || low.match(/\b(\d+)\s*(?:dollars|bucks)\b/);
+  if (pr) f.chargePP = Number(pr[1]);
+  if (/\b(no alcohol|alcohol[- ]free|dry event|it's dry|is dry|sober|no drinks|mocktails?)\b/.test(low)) f.alcohol = false;
+  else if (/\b(alcohol|drinks|beers?|wine|cocktails?|byob|booze|seltzers?|shots|bar|pre-?game|happy hour|brewery|taproom|pub)\b/.test(low)) f.alcohol = true;
+  if (/\bsocial fund\b/.test(low)) f.payer = 'social';
+  else if (/\b(attendees pay|pay (?:their|your|our) own|venmo|ticketed|partiful|each person pays|split the cost)\b/.test(low)) f.payer = 'attendees';
+  else if (/\b(slo|sloan groups|club funds?|cbc funds?|club money|we('ll| will) cover|covered by (cbc|the club))\b/.test(low)) f.payer = 'slo';
+  for (const [re, id] of BOT_KINDS) if (re.test(low)) { f.tpl = id; break; }
+  if (f.tpl === 'pregame') f.kind = 'pre';
+  let best = null;
+  (venues || []).forEach(v => {
+    const full = v.name.toLowerCase(); const short = full.split(/\s[–(-]\s?|\s\(|\s&\s/)[0].trim();
+    [full, short].forEach(n => { if (n.length >= 4 && low.includes(' ' + n) && (!best || n.length > best[1].length)) best = [v, n]; });
+    const first = v.name.split(/[\s’']/)[0]; // "at Viva", "at Lamplighter"
+    if (!best && first.length >= 4 && !BOT_STOP.includes(first.toLowerCase()) && new RegExp('\\b' + first + '\\b').test(text)) best = [v, first.toLowerCase()];
+  });
+  if (best) { f.venueId = best[0].id; f.venue = best[0].name; }
+  else {
+    const at = text.match(/\b(?:at|@)\s+((?:the\s+)?[A-Z][\w'’&.-]*(?:\s+(?:[A-Z][\w'’&.-]*|of|and|&|on))*)/);
+    if (at && !/^(the\s+)?(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Noon)/i.test(at[1])) f.venue = at[1].replace(/\s+(on|and|&|of)$/, '').trim();
+    else if (/\b(my|our) (place|apartment|apt|house|home)\b/.test(low)) f.venue = "Member's home";
+  }
+  const ad = text.match(/\b\d{1,5}\s+[A-Z][\w.'’]*(?:\s+[A-Z][\w.'’]*)*\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Dr|Drive|Way|Pl|Place|Sq|Square|Ln|Lane|Pkwy|Wharf)\b\.?(?:,\s*[A-Z][a-z]+(?:\s[A-Z][a-z]+)*)?(?:,\s*MA)?(?:\s+\d{5})?/);
+  const ad2 = !ad && text.match(/\b\d{1,5}\s+[A-Z][\w.'’]*(?:\s+[A-Z][\w.'’]*)*,\s*(?:Cambridge|Boston|Somerville|Brookline|Allston|Brighton)\b(?:,\s*MA)?/);
+  if (ad || ad2) f.address = (ad || ad2)[0];
+  const note = text.match(/\bnotes?\s*(?::|that|saying|-)\s*(.{2,400})/i); if (note) f.notes = note[1].trim();
+  const url = text.match(/https?:\/\/[^\s<>"]+/); if (url) f.rsvpUrl = url[0].replace(/[).,]+$/, '');
+  const named = text.match(/["“]([^"”]{3,60})["”]/) || text.match(/\b(?:called|named|name it|call it|rename(?: it)? to|title(?: it)?)\s+([^,.;!?\n]{3,60})/i);
+  if (named) f.title = named[1].trim();
+  else {
+    const lead = text.replace(/^\s*(?:(?:hi|hey|ok|okay|so|please|can you|could you|i want to|i'd like to|let's|lets|we're|we are|we want to|i want)\s+)*(?:(?:plan|add|create|schedule|make|set up|setup|throw|host|have|do|doing|having|hosting|throwing|book)\s+)?(?:(?:a|an|the|our|another|new)\s+)*/i, '');
+    const cut = lead.split(/\s*(?:,|;|\.\s|!|\?|\bon\b|\bat\b|@|\bfor\b|\bthis\b|\bnext\b|\bfrom\b|\bwith\b|\btomorrow\b|\btonight\b|\bin\b|\bnear\b|\bno\b|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d|\d)/i)[0].trim();
+    const cut2 = cut.replace(/^(?:(?:new|another|separate)\s+)?(?:event|one)\s*[:\-–]?\s*/i, '');
+    if (cut2 !== cut) { if (cut2) f.title = cut2.charAt(0).toUpperCase() + cut2.slice(1); }
+    else if (note && cut.toLowerCase().startsWith('note')) { /* a note, not a name */ }
+    else if (cut && cut.split(/\s+/).length <= 7 && !/^(make|change|move|set|actually|it|its|it's|and|also|no|yes|starts?|ends?|about|around)\b/i.test(cut) && /[a-z]/i.test(cut)) f.title = cut.charAt(0).toUpperCase() + cut.slice(1);
+  }
+  return f;
+}
+
+/* Make sure fields from either reader are safe to use */
+function cleanFields(raw) {
+  const f = {}; if (!raw || typeof raw !== 'object') return f;
+  const str = (k, n) => { if (typeof raw[k] === 'string' && raw[k].trim()) f[k] = raw[k].trim().slice(0, n); };
+  str('title', 90); str('venue', 120); str('address', 160); str('notes', 1500);
+  if (validDate(raw.date)) f.date = raw.date; if (validDate(raw.end)) f.end = raw.end;
+  ['startTime', 'endTime'].forEach(k => { if (/^\d{2}:\d{2}$/.test(raw[k] || '')) f[k] = raw[k]; });
+  ['headcount', 'capacity'].forEach(k => { const n = Math.round(Number(raw[k])); if (raw[k] != null && raw[k] !== '' && n >= 0 && n < 5000) f[k] = n; });
+  if (raw.chargePP != null && raw.chargePP !== '' && Number(raw.chargePP) >= 0) f.chargePP = Math.round(Number(raw.chargePP) * 100) / 100;
+  if (typeof raw.alcohol === 'boolean') f.alcohol = raw.alcohol;
+  if (['slo', 'attendees', 'social'].includes(raw.payer)) f.payer = raw.payer;
+  if (raw.tpl === 'pregame' || TPL[raw.tpl]) f.tpl = raw.tpl;
+  if (['event', 'pre'].includes(raw.kind)) f.kind = raw.kind;
+  if (typeof raw.anchor === 'string' && sloanEvents().some(x => x.title === raw.anchor)) f.anchor = raw.anchor;
+  if (raw.venueId && allVenues().some(v => v.id === raw.venueId)) f.venueId = raw.venueId;
+  if (/^https?:\/\/\S+$/.test(raw.rsvpUrl || '')) f.rsvpUrl = raw.rsvpUrl.slice(0, 300);
+  return f;
+}
+
+const planForDate = d => Object.values(app.plans).find(p => inRange(d, p.start, p.end));
+const sloanEvents = () => Object.values(app.plans).flatMap(p => p.events.filter(e => e.kind === 'sloan').map(e => ({ title: e.title, date: e.date })));
+/* "Pregame for the Brazil C-F(x)" -> that Sloan event's date and name */
+function matchAnchor(text) {
+  const after = (text.match(/pre-?game\s+(?:for|before|ahead of)\s+(?:the\s+)?(.+)/i) || [])[1]; if (!after) return null;
+  const words = after.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !['the', 'and', 'cfx'].includes(w));
+  let best = null, score = 0;
+  sloanEvents().forEach(s => { const t = s.title.toLowerCase(); const n = words.filter(w => t.includes(w)).length; if (n > score) { score = n; best = s; } });
+  return best;
+}
+function useVenue(e, v) {
+  Object.assign(e, { venueId: v.id, venue: v.name, address: v.address || e.address || '', contact: [v.email, v.phone].filter(Boolean).join(' · ') || (v.cat === 'home' ? 'Ask in the cohort chat who offered this space' : ''), venueUrl: v.events || v.web || '' });
+  if (v.capMax && !e.capacity) e.capacity = v.capMax;
+  applyQuote(e, v);
+}
+const fmtVal = (k, v) => k === 'startTime' || k === 'endTime' ? fmtTime(v) : k === 'date' || k === 'end' ? fmt(v) : k === 'chargePP' ? (v ? `$${v} per person` : 'free') : k === 'alcohol' ? (v ? 'yes' : 'none') : k === 'payer' ? ({ slo: 'SLO funds', attendees: 'attendees', social: 'social fund' })[v] : String(v);
+/* Write fields onto an event. Returns a list of what changed. */
+function botSet(e, f) {
+  const done = [];
+  if (f.tpl && f.tpl !== e.tpl) { changeCategory(e, f.tpl); done.push(['tpl', TPL[f.tpl]?.name || 'Pregame']); }
+  if (f.kind && f.kind !== e.kind) e.kind = f.kind;
+  if (f.anchor) e.anchor = f.anchor;
+  if (f.title && f.title !== e.title) { e.title = f.title; done.push(['title', f.title]); }
+  if (f.date && f.date !== e.date) { moveEvent(e, f.date); done.push(['date', f.date]); }
+  if (f.end && f.end > e.date && f.end !== e.end) { e.end = f.end; done.push(['end', f.end]); }
+  ['startTime', 'endTime'].forEach(k => { if (f[k] && f[k] !== e[k]) { e[k] = f[k]; done.push([k, f[k]]); } });
+  if (f.headcount != null && f.headcount !== e.headcount) { e.headcount = f.headcount; syncCost(e); done.push(['headcount', f.headcount]); }
+  if (f.capacity != null) e.capacity = f.capacity;
+  const v = f.venueId && allVenues().find(x => x.id === f.venueId);
+  if (v && v.id !== e.venueId) { useVenue(e, v); done.push(['venue', v.name]); }
+  else if (!v && f.venue && f.venue !== e.venue) { e.venue = f.venue; e.venueId = null; done.push(['venue', f.venue]); }
+  if (f.address && f.address !== e.address) { e.address = f.address; done.push(['address', f.address]); }
+  if (typeof f.alcohol === 'boolean' && f.alcohol !== !!e.alcohol) { e.alcohol = f.alcohol; done.push(['alcohol', f.alcohol]); }
+  if (f.payer && f.payer !== e.payer) { e.payer = f.payer; e.fundingOverride = null; done.push(['payer', f.payer]); }
+  if (f.chargePP != null && f.chargePP !== e.chargePP) { e.chargePP = f.chargePP; if (!(e.budget || []).length) e.costPP = f.chargePP; done.push(['chargePP', f.chargePP]); }
+  if (f.rsvpUrl && f.rsvpUrl !== e.rsvpUrl) { e.rsvpUrl = f.rsvpUrl; done.push(['rsvpUrl', 'invite link']); }
+  if (f.notes && !(e.notes || '').includes(f.notes)) { e.notes = (e.notes ? e.notes.trim() + '\n\n' : '') + f.notes; done.push(['notes', 'notes']); }
+  return done;
+}
+function botCreate(f) {
+  const p = planForDate(f.date);
+  app.semId = p.id; snapshot();
+  const e = { id: uid(), kind: 'event', title: 'New event', date: f.date, end: null, alcohol: false, payer: 'slo', costPP: 0, headcount: 20, venue: '', notes: '', status: 'idea', locked: true };
+  const t = TPL[f.tpl];
+  if (t) { Object.assign(e, { tpl: t.id, title: t.name, alcohol: t.d.alcohol, payer: t.d.payer, costPP: t.d.costPP, headcount: t.d.headcount, notes: t.food ? DIET_NOTE : '' }); if (t.retreat) e.end = addDays(f.date, t.retreat); }
+  if (f.tpl === 'pregame' || f.kind === 'pre') Object.assign(e, { kind: 'pre', tpl: 'pregame', title: 'Pregame', alcohol: true, payer: 'attendees', costPP: 10, headcount: 40 });
+  p.events.push(e);
+  const g = { ...f }; delete g.tpl; delete g.kind; delete g.date;
+  const done = botSet(e, g);
+  p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b));
+  return [e, done];
+}
+const BOT_LABEL = { date: 'date', end: 'last day', startTime: 'starts', endTime: 'ends', headcount: 'RSVPs', venue: 'place', address: 'address', alcohol: 'alcohol', payer: 'paid by', chargePP: 'price' };
+const doneText = done => done.filter(([k]) => !['tpl', 'title'].includes(k)).map(([k, v]) => k === 'rsvpUrl' ? 'the invite link' : k === 'notes' ? 'added a note' : `${BOT_LABEL[k]} ${fmtVal(k, v)}`).join(', ');
+function nextQuestion(e) {
+  if (!e.startTime) return 'What time does it start?';
+  if (!e.venue) return 'Where is it happening?';
+  return 'Anything else? You can tell me the price, how many people, or an end time.';
+}
+
+/* Ask Claude; null means "use the built-in reader" */
+async function askAI(text, context) {
+  if (BOT.mode === 'local' || typeof SYNC === 'undefined' || !SYNC.sb || !SYNC.user) return null;
+  try {
+    const { data } = await SYNC.sb.auth.getSession(); const token = data.session?.access_token; if (!token) return null;
+    const key = String((window.CBC_CONFIG || {}).supabaseAnonKey || '').split('=').pop().trim().replace(/^['"]|['"]$/g, '');
+    const r = await fetch('/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'x-sb-key': key }, body: JSON.stringify({ message: text, history: BOT.msgs.slice(-9, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', text: m.text })), context }) });
+    const ct = r.headers.get('content-type') || '';
+    if (r.status === 404 || r.status === 503 || !ct.includes('json')) { BOT.mode = 'local'; return null; }
+    const d = await r.json(); if (!r.ok || d.error) return null;
+    BOT.mode = 'ai'; return d;
+  } catch { return null; }
+}
+const brief = e => e && { id: e.id, title: e.title, kind: e.kind, tpl: e.tpl || null, date: e.date, end: e.end || null, startTime: e.startTime || null, endTime: e.endTime || null, headcount: e.headcount ?? null, venue: e.venue || null, alcohol: !!e.alcohol, payer: e.payer || null, chargePP: e.chargePP ?? null };
+const semNames = (j = ' and ') => Object.values(SEMESTERS).map(s => s.label).join(j);
+
+async function botSend(text) {
+  text = String(text || '').trim(); if (!text || BOT.busy) return;
+  BOT.msgs.push({ role: 'user', text });
+  if (ro()) return botSay('Sign in as a committee member and I can fill in events for you.');
+  BOT.busy = true; renderBot();
+  const page = currentDetail();
+  const last = BOT.eventId ? findEvent(BOT.eventId)[1] : null;
+  const venues = allVenues();
+  const ai = await askAI(text, { today: TODAY, semesters: Object.values(SEMESTERS).map(s => ({ id: s.id, label: s.label, start: s.start, end: s.end })), page: brief(page), lastEvent: page && last && page.id === last.id ? null : brief(last), pendingNewEvent: BOT.pending, templates: [['pregame', 'Pregame before a Sloan event'], ...TEMPLATES.map(t => [t.id, t.name])], venues: venues.map(v => [v.id, v.name, v.area || '']), sloanEvents: sloanEvents() });
+  let f, action, reply = '';
+  if (ai) { f = cleanFields(ai.fields); action = ai.action; reply = String(ai.reply || ''); if (BOT.pending && action !== 'update' && Object.keys(f).length) action = 'create'; }
+  else {
+    f = cleanFields(parseEventText(text, TODAY, venues));
+    const anchor = /pre-?game/i.test(text) && matchAnchor(text);
+    if (anchor) { f.date = f.date || anchor.date; if (!f.title || /^pre-?game/i.test(f.title)) f.title = `Pregame: ${anchor.title}`; f.tpl = 'pregame'; f.kind = 'pre'; f.anchor = anchor.title; }
+    const target = page || last;
+    const asksNew = /\b(new event|another (event|one)|a new|create|separate event)\b/i.test(text) || /\b(plan|schedule|set up|throw|host|add) (a|an)\b(?!\s+(note|line|item|to-?do|task|reminder|budget|owner|link))/i.test(text);
+    const otherPregame = anchor && target && !(target.kind === 'pre' && target.anchor === anchor.title);
+    const wantsNew = (asksNew && !!(f.tpl || f.title)) || otherPregame;
+    action = !Object.keys(f).length ? 'none' : BOT.pending ? 'create' : !target || wantsNew ? 'create' : 'update';
+    if (action === 'update' && f.tpl && !/\b(make it|change it to|switch (it )?to|it'?s (now |actually )?an?|turn it into|type)\b/i.test(text)) delete f.tpl; // "add coffee" shouldn't turn it into a coffee event
+    if (action === 'update' && f.title && !/\b(called|named|name it|call it|rename|title)\b|["“]/i.test(text)) delete f.title; // "Make it 9pm" isn't a new name
+  }
+  if (action === 'create' && BOT.pending) f = { ...BOT.pending, ...f };
+  /* The draft already has a pregame for most Sloan events: open that one instead of making a copy */
+  let into = null;
+  if (action === 'create' && (f.kind === 'pre' || f.tpl === 'pregame') && f.date) {
+    into = Object.values(app.plans).flatMap(p => p.events).find(x => x.kind === 'pre' && x.date === f.date && ((f.anchor && x.anchor === f.anchor) || x.title === f.title)) || null;
+    if (into) { action = 'update'; ['date', 'title', 'tpl', 'kind', 'anchor'].forEach(k => delete f[k]); BOT.pending = null; }
+  }
+  if (action === 'create') {
+    if (!f.date) { BOT.pending = f; return botSay(reply && reply.includes('?') ? reply : `Sounds fun. What date is ${f.title ? `the ${f.title.toLowerCase()}` : 'it'}?`); }
+    if (!planForDate(f.date)) { const d = f.date; delete f.date; BOT.pending = f; return botSay(`${fmt(d)} isn’t in ${semNames(' or ')}. What date should it be?`); }
+    BOT.pending = null;
+    const [e, done] = botCreate(f);
+    BOT.eventId = e.id; app.dsec = 'overview'; touched(e); openDetails(e.id);
+    if (isPartifulUrl(e.rsvpUrl) && funding(e).f !== 'sg') setTimeout(() => fetchPartiful(e), 300);
+    toastUndo(`Added ${e.title}`);
+    const filled = doneText(done);
+    return botSay(reply || `Added **${e.title}** on ${fmt(e.date)} and opened its page.${filled ? ` Filled in ${filled}.` : ''} ${nextQuestion(e)}`);
+  }
+  if (action === 'update') {
+    const e = into || page || last;
+    if (!e) { if (Object.keys(f).length) BOT.pending = f; return botSay(reply || 'Which event? Tell me its name and date and I’ll set it up.'); }
+    if (f.date && !planForDate(f.date)) return botSay(`${fmt(f.date)} isn’t in ${semNames(' or ')}. Pick a date in one of those.`);
+    snapshot(); const done = botSet(e, f);
+    if (!done.length && into) { BOT.eventId = into.id; openDetails(into.id); return botSay(`The draft already has **${into.title}** on ${fmt(into.date)}, so I opened it. Tell me what to fill in: time, place, price or headcount.`); }
+    if (!done.length) return botSay(reply || (Object.keys(f).length ? 'That already matches what’s on the page. Anything else to change?' : 'I can change the name, date, times, place, address, headcount, price, drinks, who pays, or add a note (“note: bring mugs”). For anything else, like the budget or shopping list, use the tabs on the page.'));
+    BOT.eventId = e.id; touched(e);
+    if (app.detailId !== e.id) openDetails(e.id); else render();
+    if (f.rsvpUrl && isPartifulUrl(e.rsvpUrl) && funding(e).f !== 'sg') setTimeout(() => fetchPartiful(e), 300);
+    toastUndo(`Updated ${e.title}`);
+    const parts = [done.some(d => d[0] === 'title') ? 'renamed it' : '', done.some(d => d[0] === 'tpl') ? `set the type to ${done.find(d => d[0] === 'tpl')[1]}` : '', doneText(done)].filter(Boolean);
+    return botSay(reply || `${into ? `The draft already had **${e.title}**, so I updated it` : `Updated **${e.title}**`}: ${parts.join(', ')}.`);
+  }
+  return botSay(reply || 'Tell me about an event, like “Karaoke night Fri Dec 4 at 8pm at Viva, about 25 people, $20 each”, and I’ll set it up.');
+}
+function botSay(text) { BOT.msgs.push({ role: 'bot', text }); BOT.busy = false; renderBot(); }
+
+const BOT_EXAMPLES = ['Karaoke night Fri Dec 4 at 8pm at Viva, about 25 people, $20 each', 'Pregame for the Brazil C-F(x)', 'Game night next Thursday 7–10pm, no alcohol, club funds'];
+const botMd = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function renderBot() {
+  const host = $('#botHost'); if (!host) return;
+  if (ro()) { host.innerHTML = ''; return; }
+  if (!host.firstChild) host.innerHTML = `<button class="bot-fab" type="button" data-act="botToggle" aria-expanded="false" aria-controls="botPanel"><span class="spark" aria-hidden="true">✦</span><span class="lbl">Plan with AI</span></button>
+    <div class="bot-panel" id="botPanel" role="dialog" aria-label="Event assistant" hidden>
+      <div class="bot-head"><div><b>Event assistant</b><span>Describe an event and I’ll fill in its page</span></div><button type="button" class="bot-x" data-act="botToggle" aria-label="Close assistant">✕</button></div>
+      <div class="bot-log" id="botLog" aria-live="polite"></div>
+      <form class="bot-form" id="botForm"><textarea id="botIn" rows="2" aria-label="Describe the event" placeholder="What, when, where, how many, price…"></textarea><button class="btn primary" type="submit">Send</button></form>
+    </div>`;
+  host.querySelector('.bot-fab').setAttribute('aria-expanded', String(BOT.open));
+  host.querySelector('.bot-panel').hidden = !BOT.open;
+  host.classList.toggle('open', BOT.open);
+  if (!BOT.open) return;
+  const target = currentDetail(); const log = $('#botLog');
+  const intro = `<div class="bot-msg bot">${target ? `Tell me what to change on <b>${esc(target.title)}</b>, or describe a new event.` : 'Tell me about an event in your own words: what, when, where, how many people, the price. I’ll create it and open its page.'}</div>`;
+  const ex = !BOT.msgs.length ? `<div class="bot-ex">${(target ? ['Starts at 7pm, ends at 10', 'About 30 people, $15 each', 'No alcohol, paid from club funds'] : BOT_EXAMPLES).map(x => `<button type="button" data-botex="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  log.innerHTML = intro + ex + BOT.msgs.map(m => `<div class="bot-msg ${m.role === 'user' ? 'user' : 'bot'}">${botMd(m.text)}</div>`).join('') + (BOT.busy ? '<div class="bot-msg bot typing" aria-label="Working">…</div>' : '');
+  log.scrollTop = log.scrollHeight;
+  const btn = host.querySelector('.bot-form button'); if (btn) btn.disabled = BOT.busy;
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-act="botToggle"], [data-botex]'); if (!t) return;
+  if (t.dataset.botex) { botSend(t.dataset.botex); return; }
+  BOT.open = !BOT.open; renderBot(); if (BOT.open) setTimeout(() => $('#botIn')?.focus(), 30); else $('.bot-fab')?.focus();
+});
+document.addEventListener('submit', ev => { if (ev.target.id !== 'botForm') return; ev.preventDefault(); const i = $('#botIn'); const v = i.value; i.value = ''; botSend(v); });
+document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'botIn' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $('#botForm').requestSubmit(); }
+  if (ev.key === 'Escape' && BOT.open && ev.target.closest?.('#botHost')) { ev.stopImmediatePropagation(); BOT.open = false; renderBot(); $('.bot-fab')?.focus(); }
+}, true);
+
+/* ---------- Feedback: anonymous visit counts, 👍/👎 on the calendar, optional notes, editors-only totals ----------
+   The visitor ID is random and lives only in this browser (localStorage). No names or emails are sent with it. */
+const FB = {
+  id: (() => {
+    let v = lsGet('cbc-visitor');
+    if (!v || !/^[A-Za-z0-9-]{8,64}$/.test(v)) {
+      v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 10)).join('-');
+      lsSet('cbc-visitor', v);
+    }
+    return v;
+  })(),
+  vote: [1, -1].includes(+lsGet('cbc-helpful')) ? +lsGet('cbc-helpful') : 0,
+  last: '', open: false, sent: false, draft: '', kind: 'idea', sending: false, err: '',
+  stats: null, statsErr: '', statsAt: 0, loading: false
+};
+const FB_PAGES = { survey: 'Survey', questions: 'Plan questions', calendar: 'Calendar', budget: 'Budget & promos', event: 'Event pages' };
+const FB_KINDS = [['idea', 'An idea'], ['problem', 'Something’s wrong'], ['other', 'Something else']];
+const fbPage = () => app.detailId ? 'event' : ({ list: 'budget', plan: 'questions' }[app.tab] || app.tab);
+const fbMissing = err => /function|schema cache|PGRST202|42883/i.test(String(err?.code || '') + ' ' + String(err?.message || ''));
+
+function fbStatsHtml() {
+  const s = FB.stats;
+  const head = `<div class="fb-stats-head"><span class="eyebrow">Feedback · only editors see this</span><button class="btn small ghost" data-fbact="refresh" ${FB.loading ? 'disabled' : ''}>${FB.loading ? 'Loading…' : 'Refresh'}</button></div>`;
+  if (FB.statsErr) return `<div class="fb-stats" role="region" aria-label="Feedback totals">${head}<p>${esc(FB.statsErr)}</p></div>`;
+  if (!s) return `<div class="fb-stats" role="region" aria-label="Feedback totals">${head}<p class="muted">Loading totals…</p></div>`;
+  const pages = Object.entries(s.pages_week || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(FB_PAGES[k] || k)} ${n}`).join(' · ');
+  const notes = s.feedback || [];
+  const kind = k => (FB_KINDS.find(x => x[0] === k) || FB_KINDS[2])[1];
+  return `<div class="fb-stats" role="region" aria-label="Feedback totals">${head}
+    <div class="fb-tiles">
+      <div><b class="num">${s.visits_week}</b><span>visits this week</span></div>
+      <div><b class="num">${s.unique_week}</b><span>unique visitors (${s.viewers_week} viewers · ${s.committee_week} committee)</span></div>
+      <div><b class="num">👍 ${s.up} · 👎 ${s.down}</b><span>helpful votes</span></div>
+    </div>
+    <p class="muted">This week = the last 7 days.${pages ? ` By page: ${pages}.` : ''} All time: ${s.visits_all} visits, ${s.unique_all} unique visitors.</p>
+    ${notes.length ? `<details class="fb-notes" ${FB.notesOpen ? 'open' : ''}><summary>Written feedback (${s.feedback_all}${s.feedback_week ? `, ${s.feedback_week} this week` : ''})</summary><div class="fb-notes-list">
+      ${notes.map(n => `<div class="fb-note"><span class="muted">${new Date(n.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${esc(kind(n.kind))} · ${esc(FB_PAGES[n.page] || n.page)}</span><p>${esc(n.message)}</p></div>`).join('')}
+    </div></details>` : '<p class="muted">No written feedback yet.</p>'}
+  </div>`;
+}
+function fbHtml() {
+  const down = FB.vote === -1;
+  const form = FB.sent
+    ? `<p style="margin:0">Thanks! The committee will read it.</p><div><button class="btn small" data-fbact="again">Send another note</button></div>`
+    : `<form id="fbForm" class="fb-form">
+        <fieldset><legend>What kind of feedback?</legend>${FB_KINDS.map(([k, l]) => `<label class="check"><input type="radio" name="fbKind" value="${k}" ${FB.kind === k ? 'checked' : ''}> ${l}</label>`).join('')}</fieldset>
+        <label class="field">Your feedback<textarea id="fbMsg" maxlength="2000" rows="4" placeholder="${down ? 'What didn’t work? What were you looking for?' : 'What would make the calendar more useful? Anything confusing or missing?'}">${esc(FB.draft)}</textarea></label>
+        <div class="row"><span class="muted num" id="fbCount" style="font-size:12.5px">${FB.draft.length} / 2,000 · Please leave out names and personal details.</span><button class="btn" type="submit" ${FB.sending ? 'disabled' : ''}>${FB.sending ? 'Sending…' : 'Send feedback'}</button></div>
+        ${FB.err ? `<p class="hint signin-err" role="alert">${esc(FB.err)}</p>` : ''}
+      </form>`;
+  return `<section class="fb" aria-label="Feedback">
+    ${SYNC.editor ? fbStatsHtml() : ''}
+    <div class="fb-row">
+      <span class="fb-q" id="fbQ">Was this helpful?</span>
+      <span class="fb-votes" role="group" aria-labelledby="fbQ">
+        <button class="btn small" data-fbvote="1" aria-pressed="${FB.vote === 1}">👍 Yes</button>
+        <button class="btn small" data-fbvote="-1" aria-pressed="${FB.vote === -1}">👎 No</button>
+      </span>
+      <span class="muted fb-thanks" role="status">${FB.vote === 1 ? 'Thanks for letting us know!' : down ? 'Thanks. Tell us what to fix below (optional).' : ''}</span>
+    </div>
+    <details class="fb-more" id="fbMore" ${FB.open ? 'open' : ''}><summary>${down ? 'What went wrong? (optional)' : 'Tell us more (optional)'}</summary>${form}</details>
+    <p class="muted fb-priv">Anonymous. We count visits with a random ID kept only in your browser. Votes and notes are saved without your name or email.</p>
+  </section>`;
+}
+async function fbLoadStats() {
+  if (FB.loading || !SYNC.editor) return;
+  FB.loading = true; renderFeedback();
+  const { data, error } = await SYNC.sb.rpc('feedback_stats');
+  FB.loading = false; FB.statsAt = Date.now();
+  if (error) { FB.statsErr = fbMissing(error) ? 'Feedback isn’t set up yet. Run supabase/feedback.sql in the Supabase SQL Editor.' : `Couldn’t load totals: ${error.message}`; console.warn('feedback_stats', error); }
+  else { FB.stats = data; FB.statsErr = ''; }
+  renderFeedback();
+}
+function renderFeedback() {
+  const host = $('#fbHost'); if (!host) return;
+  const page = fbPage();
+  if (SYNC.on && SYNC.ready && page !== FB.last) {
+    FB.last = page;
+    SYNC.sb.rpc('log_visit', { p_visitor: FB.id, p_page: page }).then(({ error }) => { if (error) console.warn('log_visit', error.message); });
+  }
+  const show = SYNC.on && SYNC.ready && page === 'calendar';
+  if (show && SYNC.editor && !FB.loading && Date.now() - FB.statsAt > 60000) { fbLoadStats(); return; }
+  const html = show ? fbHtml() : '';
+  if (host.dataset.key === html) return;
+  const a = document.activeElement; const keep = a && host.contains(a) ? { id: a.id, act: a.dataset?.fbvote || a.dataset?.fbact, s: a.selectionStart, e: a.selectionEnd } : null;
+  host.innerHTML = html; host.dataset.key = html;
+  if (keep) {
+    const el = keep.id ? document.getElementById(keep.id) : host.querySelector(keep.act ? `[data-fbvote="${keep.act}"], [data-fbact="${keep.act}"]` : 'x');
+    if (el) { el.focus(); if (keep.s != null && el.setSelectionRange) try { el.setSelectionRange(keep.s, keep.e); } catch {} }
+  }
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-fbvote], [data-fbact]'); if (!t) return;
+  if (t.dataset.fbact === 'refresh') { fbLoadStats(); return; }
+  if (t.dataset.fbact === 'again') { FB.sent = false; FB.open = true; renderFeedback(); setTimeout(() => $('#fbMsg')?.focus(), 0); return; }
+  const v = +t.dataset.fbvote; const before = FB.vote;
+  FB.vote = before === v ? 0 : v; // click again to take the vote back
+  if (FB.vote === -1) FB.open = true;
+  lsSet('cbc-helpful', String(FB.vote)); renderFeedback();
+  if (FB.vote === -1) setTimeout(() => $('#fbMsg')?.focus(), 0);
+  const { error } = await SYNC.sb.rpc('vote_helpful', { p_visitor: FB.id, p_vote: FB.vote, p_page: 'calendar' });
+  if (error) { FB.vote = before; lsSet('cbc-helpful', String(before)); renderFeedback(); toast(fbMissing(error) ? 'Feedback isn’t switched on yet.' : 'Couldn’t save your vote. Try again in a minute.'); console.warn('vote_helpful', error); return; }
+  if (SYNC.editor) fbLoadStats();
+});
+document.addEventListener('toggle', ev => {
+  if (ev.target.id === 'fbMore') FB.open = ev.target.open;
+  if (ev.target.classList?.contains('fb-notes')) FB.notesOpen = ev.target.open;
+}, true);
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'fbMsg') { FB.draft = ev.target.value; const c = $('#fbCount'); if (c) c.textContent = `${FB.draft.length} / 2,000 · Please leave out names and personal details.`; }
+  if (ev.target.name === 'fbKind') FB.kind = ev.target.value;
+});
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'fbForm') return;
+  ev.preventDefault();
+  const msg = FB.draft.trim();
+  if (!msg) { FB.err = 'Write a few words first.'; renderFeedback(); $('#fbMsg')?.focus(); return; }
+  FB.sending = true; FB.err = ''; renderFeedback();
+  const { error } = await SYNC.sb.rpc('send_feedback', { p_visitor: FB.id, p_message: msg, p_kind: FB.kind, p_page: 'calendar' });
+  FB.sending = false;
+  if (error) { FB.err = fbMissing(error) ? 'Feedback isn’t switched on yet. Please try again later.' : /Thanks!|Please/.test(error.message || '') ? error.message : 'Couldn’t send it. Check your connection and try again.'; console.warn('send_feedback', error); renderFeedback(); return; }
+  FB.sent = true; FB.draft = ''; FB.kind = 'idea'; renderFeedback();
+  if (SYNC.editor) fbLoadStats();
+});
+
 /* ---------- Boot ---------- */
 ensurePlan('fall-2026'); ensurePlan('spring-2027');
 Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.events.forEach(enforceSLO); Object.entries(pl.picks || {}).forEach(([id, k]) => { if (k.payer === 'slo' && (k.alcohol || TPL[id]?.retreat)) k.payer = 'attendees'; }); });
 if (location.hash.startsWith('#event-')) routeFromHash(); else render();
 (async () => {
   const on = await initSync().catch(err => { console.warn(err); return false; });
-  if (!on) { SYNC.connecting = false; app.saveMsg = SYNC.sb ? 'Can’t reach the shared plan' : 'Saved in this browser'; render(); return; }
+  if (!on) { SYNC.connecting = false; migratePlans(); app.saveMsg = SYNC.sb ? 'Can’t reach the shared plan' : 'Saved in this browser'; render(); return; }
   Object.values(app.plans).forEach(pl => { pl.sloBudget = SLO_PER_SEMESTER; pl.events.forEach(enforceSLO); });
   if (location.hash.startsWith('#event-')) routeFromHash(); else render();
+  if (SYNC.editor && migratePlans()) render();
   if (SYNC.editor && SYNC.seeded) pushChanges();
 })();
 
+</script>
+<script>
+/* Slim sticky header after scrolling; --mast-h keeps the sidebar and toasts just below it */
+(() => {
+  const m = document.querySelector('.mast'); if (!m) return;
+  const setH = () => document.documentElement.style.setProperty('--mast-h', m.offsetHeight + 'px');
+  let on = false;
+  const check = () => { const y = window.scrollY; const want = on ? y > 20 : y > 90; if (want !== on) { on = want; m.classList.toggle('compact', on); } };
+  window.addEventListener('scroll', check, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(setH).observe(m); else window.addEventListener('resize', setH);
+  setH(); check();
+})();
 </script>
 </body>
 </html>
