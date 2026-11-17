@@ -1,7 +1,28 @@
 # CBC Event Planner
 
-A planning tool for the Caribbean Ocean social committee (MIT Sloan MBA).
+A shared planning tool for the Caribbean Ocean social committee at MIT Sloan. The committee plans a semester of events on one drag-and-drop calendar, budgets each event against the $1,500 SLO allowance (with the SLO rules built in), and publishes a viewer-safe calendar for Ocean members. Changes appear live for everyone.
 
+**Live site:** [cbcplanning.vercel.app](https://cbcplanning.vercel.app/)
+
+![CBC Event Planner calendar view](docs/screenshot.png)
+
+## Features
+- **Calendar**: drag-and-drop semester calendar with C-Functions, pregames, themed Thursdays and Sloan-wide events, plus a "No date yet" tray for parked ideas.
+- **Event pages**: venue finder with ~40 researched venues and quoted prices, a budget builder that enforces SLO rules, supplies, to-dos and WhatsApp promos.
+- **Split funding**: SLO pays for food while attendees or the social fund cover drinks.
+- **✦ Plan with AI**: describe an event in plain English and the assistant fills in the details.
+- **Sharing**: committee editors sign in with their MIT email; everyone else sees a read-only calendar.
+- **Anonymous feedback**: 👍/👎 and notes from Ocean members, with a stats panel only editors see.
+
+## Tools
+- **Front end**: a single HTML/CSS/JavaScript page (fonts: Tinos, Arimo), styled with MIT brand colors
+- **Hosting**: [Vercel](https://vercel.com) (auto-deploys from this repo; serverless functions in `api/`; daily keep-alive cron)
+- **Database and sign-in**: [Supabase](https://supabase.com) (Postgres, row-level security, Realtime, email sign-in)
+- **AI**: Claude API (`api/assistant.js`) for the event assistant
+- **Integrations**: Partiful event reader (`api/partiful.js`); .csv and .ics export
+- **Built with**: Claude as a coding partner
+
+## What's inside
 - **Survey results**: combined numbers from the Caribbean census (no names, emails or birthdays).
 - **Plan questions**: semester dates, Sloan-wide events, which events to run, and how each is paid for.
 - **Draft calendar**: builds a semester calendar in the style of the Fall 2026 calendar.
@@ -32,6 +53,9 @@ With Supabase connected (see `SUPABASE_SETUP.md`), everyone sees the same plan a
 
 ## Files
 - `index.html`: the whole planner.
+- `api/`: Vercel functions (`assistant.js`, `partiful.js`, `keepalive.js`).
+- `docs/screenshot.png`: the screenshot above.
 - `config.js`: Supabase project URL and anon key (placeholders = this-browser-only mode).
 - `supabase/schema.sql`: tables, access rules and live updates. Run once in the Supabase SQL Editor.
+- `supabase/feedback.sql`: anonymous feedback tables and the editors-only stats.
 - `SUPABASE_SETUP.md`: step-by-step setup.
