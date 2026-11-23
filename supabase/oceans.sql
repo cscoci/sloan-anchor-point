@@ -17,13 +17,13 @@ begin;
 -- 1. Oceans -------------------------------------------------------------------
 create table if not exists public.oceans (
   id              text primary key check (id in ('atlantic', 'baltic', 'caribbean', 'indian', 'mediterranean', 'pacific')),
-  name            text not null,                     -- 'The Atlantic'
+  name            text not null,                     -- 'Atlantic'
   share_calendar  boolean not null default false,    -- opt in to the All Oceans calendar (dates + titles only)
   settings        jsonb not null default '{}'::jsonb, -- answers from the setup survey
   created_at      timestamptz not null default now(),
   created_by      text
 );
-insert into public.oceans (id, name, created_by) values ('caribbean', 'The Caribbean', 'setup')
+insert into public.oceans (id, name, created_by) values ('caribbean', 'Caribbean', 'setup')
 on conflict (id) do nothing;
 
 -- 2. Who may start an Ocean, and who runs the whole site ------------------------

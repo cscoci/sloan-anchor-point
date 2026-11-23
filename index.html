@@ -85,7 +85,8 @@
 <script src="config.js"></script>
 <script>
 const IDS = ['atlantic', 'baltic', 'caribbean', 'indian', 'mediterranean', 'pacific'];
-const NAMES = { atlantic: 'The Atlantic', baltic: 'The Baltic', caribbean: 'The Caribbean', indian: 'The Indian Ocean', mediterranean: 'The Mediterranean', pacific: 'The Pacific' };
+const NAMES = { atlantic: 'Atlantic', baltic: 'Baltic', caribbean: 'Caribbean', indian: 'Indian Ocean', mediterranean: 'Mediterranean', pacific: 'Pacific' };
+const noThe = n => String(n || '').replace(/^the\s+/i, '');
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const $ = s => document.querySelector(s);
@@ -165,9 +166,9 @@ async function load() {
   if (!cfg.url || !cfg.key) { S.ready = true; S.err = 'The planner database isn’t connected.'; renderCards(); renderCal(); return; }
   try {
     const rows = await api('/rest/v1/oceans?select=id,name,share_calendar');
-    rows.forEach(r => S.oceans[r.id] = r);
+    rows.forEach(r => S.oceans[r.id] = { ...r, name: noThe(r.name) });
   } catch (e) {
-    if (e.status === 404 || e.status === 400) { S.multi = false; S.oceans.caribbean = { id: 'caribbean', name: 'The Caribbean', share_calendar: false }; }
+    if (e.status === 404 || e.status === 400) { S.multi = false; S.oceans.caribbean = { id: 'caribbean', name: 'Caribbean', share_calendar: false }; }
     else S.err = 'Couldn’t reach the planner right now. Try again in a minute.';
   }
   S.ready = true; renderCards(); renderChips();

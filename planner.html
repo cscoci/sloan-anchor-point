@@ -8,7 +8,9 @@
 <script>
 /* Which Ocean is this? cbcplanning.vercel.app/atlantic → 'atlantic'. Local files fall back to ?ocean=… or the Caribbean. */
 const OCEAN_IDS = ['atlantic', 'baltic', 'caribbean', 'indian', 'mediterranean', 'pacific'];
-const OCEAN_NAMES = { atlantic: 'The Atlantic', baltic: 'The Baltic', caribbean: 'The Caribbean', indian: 'The Indian Ocean', mediterranean: 'The Mediterranean', pacific: 'The Pacific' };
+const OCEAN_NAMES = { atlantic: 'Atlantic', baltic: 'Baltic', caribbean: 'Caribbean', indian: 'Indian Ocean', mediterranean: 'Mediterranean', pacific: 'Pacific' };
+const noThe = n => String(n || '').replace(/^the\s+/i, ''); // titles read "Caribbean", not "The Caribbean"
+const inNameOf = n => Object.values(OCEAN_NAMES).includes(noThe(n)) ? 'the ' + noThe(n) : n; // "…from the Caribbean" in sentences
 const OCEAN = (() => {
   const seg = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
   const q = (new URLSearchParams(location.search).get('ocean') || '').toLowerCase();
@@ -16,7 +18,7 @@ const OCEAN = (() => {
   const name = OCEAN_NAMES[id];
   return {
     id, name, census: id === 'caribbean',          // census = the Caribbean's 60-response survey drives the Survey tab
-    short: name.replace(/^The /, '').replace(/ Ocean$/, ''), inName: name.replace(/^The /, 'the '),
+    short: name.replace(/ Ocean$/, ''), inName: inNameOf(name),
     emoji: id === 'caribbean' ? '🌴' : '🌊',
     multi: false, exists: id === 'caribbean', share: false, settings: {}
   };
@@ -633,7 +635,7 @@ main:has(#fbHost:not(:empty)) #view { padding-bottom: 0 }
 </head>
 <body>
 <header class="mast"><div class="mast-in">
-  <div class="brand"><img class="mascot" id="oceanLogo" src="logo.png" alt="CBC logo" width="52" height="52"><div><small>Social committee planner</small><h1 id="oceanName">The Caribbean</h1></div></div>
+  <div class="brand"><img class="mascot" id="oceanLogo" src="logo.png" alt="CBC logo" width="52" height="52"><div><small>Social committee planner</small><h1 id="oceanName">Caribbean</h1></div></div>
   <div class="mast-r"><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
 </div></header>
 <div class="shell">
@@ -3137,7 +3139,7 @@ async function loadOcean() {
       else if (res.status === 404 || res.status === 400) info = { multi: false, exists: OCEAN.census }; // oceans.sql not run yet: only the Caribbean
     } catch (err) { console.warn('Ocean lookup failed', err); }
   }
-  if (info) Object.assign(OCEAN, { multi: !!info.multi, exists: !!info.exists, share: !!info.share, settings: info.settings || {}, name: info.name || OCEAN.name });
+  if (info) Object.assign(OCEAN, { multi: !!info.multi, exists: !!info.exists, share: !!info.share, settings: info.settings || {}, name: noThe(info.name) || OCEAN.name, inName: inNameOf(info.name || OCEAN.name) });
   applyOcean(); if (info) cacheOcean();
 }
 function applyOcean() {
