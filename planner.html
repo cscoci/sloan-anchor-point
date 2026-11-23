@@ -601,7 +601,13 @@ main:has(#fbHost:not(:empty)) #view { padding-bottom: 0 }
 .up-item, .up-per { display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; text-align: left; padding: 10px 12px; min-height: 44px; border: 0; border-left: 3px solid var(--oc-fill); background: var(--sunk); border-radius: 2px; color: var(--ink) }
 .up-item { cursor: pointer }
 .up-item:hover { background: var(--oc-tint) }
-.up-per { border-left-color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line) }
+.up-item.ours { background: var(--oc-tint); border-left: 5px solid var(--oc-fill) }
+.up-item.school { background: var(--surface); border-left: 5px solid var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.up-item.school .up-d { color: var(--ink) }
+.up-per { border-left: 3px dashed var(--muted); background: transparent; box-shadow: none; border-top: 1px dashed var(--line); border-right: 1px dashed var(--line); border-bottom: 1px dashed var(--line) }
+.up-k { margin-top: 4px; font: 700 10.5px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.up-item.ours .up-k { color: var(--oc-text) }
+.up-item.school .up-k { color: var(--ink) }
 .up-d { font: 700 11px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--oc-text) }
 .up-per .up-d { color: var(--muted) }
 .up-t { font-weight: 700; overflow-wrap: anywhere }
@@ -1315,11 +1321,9 @@ function chip(e, p) {
 function comingUpItems() {
   const out = [];
   Object.values(app.plans).forEach(pl => {
-    const pres = new Set(pl.events.filter(e => e.kind === 'pre' && !e.parked).map(e => e.title));
     pl.events.forEach(e => {
       if (e.parked || !['event', 'pre', 'sloan'].includes(e.kind)) return;
       if ((e.end || e.date) < TODAY) return;
-      if (e.kind === 'sloan' && pres.has(`Pregame: ${e.title}`)) return; // the pregame card stands in for it
       out.push({ k: 'ev', date: e.date < TODAY ? TODAY : e.date, e });
     });
     pl.periods.forEach(x => { if (x.kind !== 'soft' && x.end >= TODAY) out.push({ k: 'per', date: x.start < TODAY ? TODAY : x.start, x }); });
@@ -1331,11 +1335,13 @@ function comingUpHtml() {
   if (app.calPast) return '';
   const items = comingUpItems(); if (!items.length) return '';
   const li = it => {
-    if (it.k === 'per') return `<li><div class="up-per"><span class="up-d">${esc(upDate(it.x.start, it.x.end))}</span><span class="up-t">${esc(it.x.name)}</span><span class="up-m">${it.x.kind === 'break' ? 'School break' : 'Exam week'}</span></div></li>`;
+    if (it.k === 'per') return `<li><div class="up-per"><span class="up-d">${esc(upDate(it.x.start, it.x.end))}</span><span class="up-t">${esc(it.x.name)}</span><span class="up-m">${it.x.kind === 'break' ? 'School break' : 'Exam week'}</span><span class="up-k">Sloan calendar</span></div></li>`;
     const e = it.e; const v = e._pub ? e : pubOf(e);
     const cost = v.platform === undefined ? '' : v.split ? 'Drinks extra' : v.price ? `$${v.price} per person` : 'Free';
     const meta = [v.startTime ? fmtTime(v.startTime) : '', v.venue || '', cost].filter(Boolean).map(esc).join(' · ');
-    return `<li><button class="up-item" data-up="${e.id}"><span class="up-d">${esc(upDate(e.date, e.end))}</span><span class="up-t">${esc(e.title)}</span>${meta ? `<span class="up-m">${meta}</span>` : ''}</button></li>`;
+    const school = e.kind === 'sloan';
+    const tag = school ? '□ Sloan-wide' : e.kind === 'pre' ? `◆ ${OCEAN.short} pregame` : `● ${OCEAN.short}`;
+    return `<li><button class="up-item ${school ? 'school' : 'ours'}" data-up="${e.id}"><span class="up-d">${esc(upDate(e.date, e.end))}</span><span class="up-t">${esc(e.title)}</span>${meta ? `<span class="up-m">${meta}</span>` : ''}<span class="up-k">${esc(tag)}</span></button></li>`;
   };
   const p = plan();
   return `<section class="upnext" aria-label="Coming up"><div class="up-head"><h2>Coming up</h2>${inRange(TODAY, p.start, p.end) ? '<button class="btn small ghost up-jump" data-act="jumpToday">Jump to today ↓</button>' : ''}</div><ul class="up-list">${items.map(li).join('')}</ul></section>`;
