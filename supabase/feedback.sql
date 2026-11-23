@@ -108,6 +108,9 @@ begin
     'viewers_week',   (select count(distinct visitor) from page_visits where at > since and role = 'viewer'),
     'committee_week', (select count(distinct visitor) from page_visits where at > since and role = 'committee'),
     'pages_week',     (select coalesce(jsonb_object_agg(page, n), '{}'::jsonb) from (select page, count(*) n from page_visits where at > since group by page) x),
+    'weekly',         (select coalesce(jsonb_agg(jsonb_build_object('week', to_char(w, 'YYYY-MM-DD'), 'unique', u, 'viewers', v) order by w), '[]'::jsonb)
+                       from (select date_trunc('week', at at time zone 'America/New_York') w, count(distinct visitor) u, count(distinct visitor) filter (where role = 'viewer') v
+                             from page_visits where at >= (date_trunc('week', now() at time zone 'America/New_York') - interval '7 weeks') at time zone 'America/New_York' group by 1) x),
     'visits_all',     (select count(*) from page_visits),
     'unique_all',     (select count(distinct visitor) from page_visits),
     'up',             (select count(*) from helpful_votes where vote = 1),
