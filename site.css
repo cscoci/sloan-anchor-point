@@ -1,0 +1,62 @@
+/* Shared look for the All Oceans home page and the Start-your-Ocean survey.
+   Same MIT theme as the planner: charcoal header with an MIT Red band, white page, Tinos headings, Arimo text. */
+:root {
+  color-scheme: light;
+  --mit-red: #750014; --mit-bright: #ff1423; --chrome: #212326; --chrome-2: #40464c; --silver: #b8c2cc;
+  --bg: #FFFFFF; --sunk: #F2F4F8; --line: #DDE1E6; --ink: #212326; --muted: #626A73; --warn: #B42318; --ok: #2F6B3A;
+  --display: "Tinos", "Times New Roman", Times, serif; --body: "Arimo", Arial, Helvetica, sans-serif;
+}
+[data-oc="atlantic"]      { --oc-text: #00747A; --oc-fill: #2AB3B1; --oc-tint: #E3F4F3 }
+[data-oc="baltic"]        { --oc-text: #5B2A86; --oc-fill: #8A4FD1; --oc-tint: #EFE8F8 }
+[data-oc="caribbean"]     { --oc-text: #BA4330; --oc-fill: #FF7F66; --oc-tint: #FDECE8 }
+[data-oc="indian"]        { --oc-text: #7A5A00; --oc-fill: #E3B23C; --oc-tint: #FBF3DC }
+[data-oc="mediterranean"] { --oc-text: #1E5631; --oc-fill: #3F7F4F; --oc-tint: #E6F0E8 }
+[data-oc="pacific"]       { --oc-text: #14285A; --oc-fill: #3B5BA5; --oc-tint: #E6EAF3 }
+
+* { box-sizing: border-box }
+html, body { margin: 0; background: var(--bg); color: var(--ink) }
+body { font: 15px/1.5 var(--body) }
+[hidden] { display: none !important }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance }
+h2 { font-size: 26px }
+h3 { font: 700 15px var(--body) }
+a { color: var(--mit-red) }
+:focus-visible { outline: 2px solid #1966FF; outline-offset: 2px }
+button, input, select, textarea { font: inherit; color: inherit }
+.muted { color: var(--muted) }
+.eyebrow { font: 700 11px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+.num { font-variant-numeric: tabular-nums }
+
+.mast { background: var(--chrome); color: #fff; border-top: 5px solid var(--mit-red) }
+.mast-in { max-width: 1180px; margin: 0 auto; padding: 16px 16px 18px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; justify-content: space-between }
+.mast small { display: block; font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); margin-bottom: 4px }
+.mast h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.05; color: #fff }
+.mast a { color: #fff }
+.mast nav { display: flex; gap: 18px; font-size: 14px }
+.mast nav a { color: var(--silver); text-decoration: none; padding: 6px 0 }
+.mast nav a:hover, .mast nav a[aria-current] { color: #fff; box-shadow: inset 0 -2px 0 var(--mit-bright) }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 72px; display: flex; flex-direction: column; gap: 36px }
+section.block { border-top: 2px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--chrome-2); border-radius: 2px; background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; font-weight: 600; font-size: 14px }
+.btn:hover { background: var(--sunk) }
+.btn.primary { background: var(--mit-red); border-color: var(--mit-red); color: #fff }
+.btn.primary:hover { background: #5A0010 }
+.btn.small { min-height: 34px; padding: 5px 10px; font-size: 13px }
+.btn.ghost { border-color: transparent; background: transparent }
+.btn[disabled] { opacity: .55; cursor: default }
+
+.banner { background: var(--sunk); border-left: 3px solid var(--oc-fill, var(--mit-red)); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.err { color: var(--warn) }
+.ok { color: var(--ok) }
+
+input[type=text], input[type=email], input[type=number], select, textarea { border: 1px solid #b8c2cc; border-radius: 2px; padding: 8px 10px; min-height: 40px; background: #fff; width: 100% }
+textarea { min-height: 84px; resize: vertical }
+label.field input, label.field select, label.field textarea { font-weight: 400; font-size: 15px; color: var(--ink) }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--chrome-2) }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end }
+.row > .field { flex: 1 1 180px; min-width: 0 }
+
+@media (max-width: 560px) { h2 { font-size: 22px } .wrap { padding-top: 20px; gap: 28px } }

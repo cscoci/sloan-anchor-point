@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start your Ocean · CBC Event Planner</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.wrap { max-width: 820px }
+.intro p { margin: 6px 0 0; max-width: 62ch }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+legend { padding: 0; font: 700 15px var(--body); margin-bottom: 8px }
+.hint { font-size: 13px; color: var(--muted); margin: 2px 0 0 }
+.oceans { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px }
+.oc { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); cursor: pointer; min-height: 48px }
+.oc input { width: 18px; height: 18px; accent-color: var(--oc-text) }
+.oc .sw { width: 12px; height: 12px; border-radius: 50%; background: var(--oc-fill); flex: none }
+.oc:has(input:checked) { border-color: var(--oc-text); background: var(--oc-tint); box-shadow: inset 3px 0 0 var(--oc-fill) }
+.oc.taken { color: var(--muted); cursor: not-allowed; background: var(--sunk) }
+.oc small { display: block; color: var(--muted); font-size: 12px }
+.people { display: flex; flex-direction: column; gap: 8px }
+.person { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto auto; gap: 8px; align-items: center }
+.person label.cb { font-size: 13px; display: flex; gap: 4px; align-items: center; white-space: nowrap }
+@media (max-width: 620px) { .person { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--line) } .person input[type=email] { grid-column: 1 / -1 } }
+.likes { display: flex; flex-direction: column }
+.like { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; border-top: 1px solid var(--line); padding: 6px 0 }
+.seg { display: inline-flex; border: 1px solid #b8c2cc; border-radius: 2px; overflow: hidden }
+.seg label { position: relative; cursor: pointer }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer }
+.seg span { display: block; padding: 6px 10px; font-size: 13px; min-width: 56px; text-align: center; border-left: 1px solid #dde1e6 }
+.seg label:first-child span { border-left: 0 }
+.seg input:checked + span { background: var(--chrome); color: #fff; font-weight: 700 }
+.seg input:focus-visible + span { outline: 2px solid #1966FF; outline-offset: -2px }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px }
+.checks label { display: flex; gap: 6px; align-items: center; font-size: 14px; min-height: 32px }
+.share { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; background: var(--sunk); border-left: 3px solid var(--mit-red) }
+.share input { width: 18px; height: 18px; margin-top: 3px; flex: none }
+.submit { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; bottom: 0; background: #fff; padding: 12px 0; border-top: 1px solid var(--line) }
+.done h2 { margin-bottom: 8px }
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div><small>MIT Sloan · Social committee planner</small><h1>Start your Ocean</h1></div>
+  <nav aria-label="Site"><a href="/">All Oceans</a><a href="/start" aria-current="page">Start your Ocean</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <span class="eyebrow">For CBCs · about 5 minutes</span>
+    <h2>Set up a planner for your Ocean</h2>
+    <p>Answer a few questions and the planner builds a first draft of your semester: Sloan-wide events and pregames, themed Thursdays, and the kinds of events your Ocean wants, on the nights that work. You and your committee can change everything afterwards.</p>
+  </div>
+
+  <!-- Step 1: check email + sign in -->
+  <section class="block" id="stepEmail" hidden>
+    <h3>First, sign in with your MIT email</h3>
+    <p class="muted" style="margin:0">Only CBCs on the pre-approved list can start an Ocean. We’ll email you a one-time sign-in link that brings you back here.</p>
+    <form id="emailForm" class="row"><label class="field" style="flex:1 1 260px">MIT email<input type="email" id="email" required autocomplete="email" placeholder="kerberos@mit.edu"></label><button class="btn primary" type="submit">Send sign-in link</button></form>
+    <p id="emailMsg" role="alert" style="margin:0"></p>
+  </section>
+
+  <!-- Signed in, but not approved / nothing left -->
+  <section class="block" id="stepBlocked" hidden></section>
+
+  <!-- Step 2: the setup survey -->
+  <form id="setup" hidden>
+    <div class="wrap" style="padding:0;gap:32px">
+      <section class="block">
+        <fieldset><legend>Which Ocean?</legend><div class="oceans" id="oceanPick"></div></fieldset>
+        <div class="row">
+          <label class="field">Name shown at the top of the planner<input type="text" id="oName" maxlength="40" required></label>
+          <label class="field" style="flex:0 1 160px">People in your Ocean<input type="number" id="cohort" min="5" max="200" value="70"></label>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Your social committee</h3>
+        <p class="muted" style="margin:0">Everyone listed can sign in and edit the plan. Add whoever you need: a co-CBC, a treasurer, people who run one-off events. You can add more later from the planner’s Committee button.</p>
+        <div class="row">
+          <label class="field">Your name<input type="text" id="myName" maxlength="60" required autocomplete="given-name"></label>
+          <label class="field">Your role<input type="text" id="myTitle" maxlength="60" value="CBC"></label>
+        </div>
+        <div class="people" id="people"></div>
+        <div><button class="btn small" type="button" id="addPerson">+ Add a committee member</button></div>
+      </section>
+
+      <section class="block">
+        <h3>What does your Ocean want?</h3>
+        <p class="muted" style="margin:0">Your best guess is fine. “Must” events go on the draft calendar first; “Skip” keeps them off.</p>
+        <div class="likes" id="likes"></div>
+      </section>
+
+      <section class="block">
+        <h3>When and how much</h3>
+        <fieldset><legend style="font-weight:600;font-size:14px">Best weeknights, in order</legend>
+          <div class="row" id="weekdays"></div>
+        </fieldset>
+        <div class="row">
+          <label class="field">Usual spend per person, evening event ($)<input type="number" id="budgetPP" min="0" max="200" value="20"></label>
+          <label class="field">SLO budget per semester ($)<input type="number" id="slo" min="0" max="20000" value="1500"></label>
+        </div>
+        <div class="row">
+          <label class="field">Retreat destination (optional)<input type="text" id="retreatPlace" maxlength="80" placeholder="e.g. Ski house in Vermont"></label>
+          <label class="field">Retreat budget per person ($)<input type="number" id="retreatBudget" min="0" max="5000" value="600"></label>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="themed" checked> Themed Thursdays</label>
+        </div>
+        <label class="field">Start planning in<select id="startSem"><option value="spring-2027" selected>Spring 2027</option><option value="fall-2026">Fall 2026 (rest of this term)</option></select></label>
+      </section>
+
+      <section class="block">
+        <h3>Food and ideas</h3>
+        <label class="field">Dietary needs to plan around<textarea id="diet" maxlength="400" placeholder="e.g. 4 vegetarian, 1 halal, 2 nut allergies"></textarea></label>
+        <label class="field">Anything else your Ocean has asked for<textarea id="ideas" maxlength="1500" placeholder="Write-in ideas, traditions, things that went well last year"></textarea></label>
+      </section>
+
+      <section class="block">
+        <h3>Sharing with other Oceans</h3>
+        <label class="share"><input type="checkbox" id="share"><span><b>Show our event dates and titles on the All Oceans calendar</b><br><span class="muted">Off by default. Other Oceans see only the date and name of each event, never prices, places, budgets or notes. You can change this any time.</span></span></label>
+      </section>
+
+      <div class="submit"><button class="btn primary" type="submit" id="go">Create our planner</button><span id="goMsg" role="alert"></span></div>
+    </div>
+  </form>
+
+  <section class="block done" id="stepDone" hidden></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const IDS = ['atlantic', 'baltic', 'caribbean', 'indian', 'mediterranean', 'pacific'];
+const NAMES = { atlantic: 'The Atlantic', baltic: 'The Baltic', caribbean: 'The Caribbean', indian: 'The Indian Ocean', mediterranean: 'The Mediterranean', pacific: 'The Pacific' };
+// Same event types as the planner's survey (keys must match the planner's templates)
+const LIKES = [
+  ['ocean_mix', 'Mixers with other Oceans', 'must'], ['boston_hh', 'Boston event happy hours (Head of the Charles, Marathon Monday)', 'maybe'],
+  ['holiday_party', 'Winter holiday party', 'must'], ['hbs_mix', 'Mixer with HBS', 'maybe'], ['small_dinners', 'Monthly small-group dinners', 'maybe'],
+  ['friendsgiving', 'Friendsgiving potluck', 'maybe'], ['spring_retreat', 'Spring break retreat', 'maybe'], ['fall_retreat', 'Fall retreat', 'maybe'],
+  ['slafe', 'Coffee or food in Slafe', 'maybe'], ['cultural', 'Cultural share nights', 'maybe'], ['field_trips', 'Field trips around Boston', 'maybe'],
+  ['apple', 'Apple picking', 'maybe'], ['other_retreat', 'Weekend getaway (Montreal, NYC, ski house)', 'maybe'], ['polar', 'Polar plunge', 'skip'],
+  ['workout', 'Workout classes', 'skip'], ['book_club', 'Book club', 'skip']
+];
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cfg = (() => { const c = window.CBC_CONFIG || {}; const clean = v => String(v || '').split('=').pop().trim().replace(/^['"]|['"]$/g, ''); return { url: clean(c.supabaseUrl), key: clean(c.supabaseAnonKey) }; })();
+const want = (new URLSearchParams(location.search).get('ocean') || '').toLowerCase();
+const show = id => ['stepEmail', 'stepBlocked', 'setup', 'stepDone'].forEach(x => $('#' + x).hidden = x !== id);
+let sb = null, user = null, taken = new Set(), locked = null;
+
+function blocked(html) { $('#stepBlocked').innerHTML = html; show('stepBlocked'); }
+
+async function boot() {
+  if (!cfg.url || !cfg.key || !window.supabase) { blocked('<p class="err">The planner database isn’t connected, so Oceans can’t be created right now.</p>'); return; }
+  sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, detectSessionInUrl: true } });
+  const { data } = await sb.auth.getSession(); user = data.session?.user || null;
+  if (location.hash.startsWith('#access_token') || location.hash.startsWith('#error')) history.replaceState(null, '', location.pathname + location.search);
+  const oc = await sb.from('oceans').select('id');
+  if (oc.error) { blocked('<p>The planner hasn’t been opened to other Oceans yet. Check back soon, or ask Chloe (cscoci@mit.edu).</p>'); return; }
+  taken = new Set(oc.data.map(r => r.id));
+  if (!user) { show('stepEmail'); if (want && taken.has(want)) $('#emailMsg').innerHTML = `${esc(NAMES[want])} already has a planner. <a href="/${want}">Open it →</a>`; return; }
+  const chk = await sb.rpc('cbc_check', { check_email: user.email });
+  if (chk.error || !chk.data) {
+    blocked(`<p>You’re signed in as <b>${esc(user.email)}</b>, which isn’t on the list of approved CBCs.</p><p class="muted">Ask Chloe (cscoci@mit.edu) to add your email, then reload this page. If you’re on a committee, ask your CBC to add you from the planner instead.</p><div><button class="btn small" id="signOut">Use a different email</button></div>`);
+    return;
+  }
+  locked = chk.data === 'any' ? null : chk.data;
+  const open = IDS.filter(id => !taken.has(id) && (!locked || id === locked));
+  if (!open.length) {
+    const where = locked || [...taken][0];
+    blocked(`<p>${locked ? `${esc(NAMES[locked])} already has a planner.` : 'Every Ocean already has a planner.'} Ask its CBC to add you to the committee.</p><div class="row"><a class="btn primary" href="/${esc(where)}">Open ${esc(NAMES[where])} →</a><a class="btn" href="/">All Oceans</a></div>`);
+    return;
+  }
+  buildForm(open.includes(want) ? want : open[0]);
+  show('setup');
+}
+
+function buildForm(pick) {
+  $('#oceanPick').innerHTML = IDS.map(id => {
+    const isTaken = taken.has(id); const off = isTaken || (locked && id !== locked);
+    return `<label class="oc ${off ? 'taken' : ''}" data-oc="${id}"><input type="radio" name="ocean" value="${id}" ${id === pick ? 'checked' : ''} ${off ? 'disabled' : ''}><span class="sw" aria-hidden="true"></span><span>${esc(NAMES[id])}${isTaken ? '<small>Already set up</small>' : off ? '<small>Not on your approval</small>' : ''}</span></label>`;
+  }).join('');
+  $('#oName').value = NAMES[pick];
+  $('#likes').innerHTML = LIKES.map(([k, l, d]) => `<div class="like"><span id="lk-${k}">${esc(l)}</span><span class="seg" role="radiogroup" aria-labelledby="lk-${k}">${[['must', 'Must'], ['maybe', 'Maybe'], ['skip', 'Skip']].map(([v, t]) => `<label><input type="radio" name="like-${k}" value="${v}" ${v === d ? 'checked' : ''}><span>${t}</span></label>`).join('')}</span></div>`).join('');
+  $('#weekdays').innerHTML = ['1st', '2nd', '3rd'].map((n, i) => `<label class="field" style="flex:1 1 140px">${n} choice<select id="wd${i}"><option value="">—</option>${DAYS.map(d => `<option ${d === ['Thursday', 'Wednesday', 'Tuesday'][i] ? 'selected' : ''}>${d}</option>`).join('')}</select></label>`).join('');
+  $('#people').innerHTML = ''; addPerson(); addPerson();
+}
+function addPerson() {
+  const i = document.querySelectorAll('.person').length;
+  const div = document.createElement('div'); div.className = 'person';
+  div.innerHTML = `<input type="text" aria-label="Name" placeholder="Name" data-f="name" maxlength="60"><input type="text" aria-label="Role" placeholder="Role, e.g. Treasurer" data-f="title" maxlength="60"><input type="email" aria-label="MIT email" placeholder="name@mit.edu" data-f="email"><label class="cb"><input type="checkbox" data-f="cbc"> co-CBC</label><button class="btn small ghost" type="button" data-rm aria-label="Remove this person">✕</button>`;
+  $('#people').appendChild(div); if (i > 1) div.querySelector('input').focus();
+}
+
+document.addEventListener('change', ev => {
+  if (ev.target.name === 'ocean') { const cur = $('#oName').value; if (!cur || Object.values(NAMES).includes(cur)) $('#oName').value = NAMES[ev.target.value]; }
+});
+document.addEventListener('click', async ev => {
+  if (ev.target.id === 'addPerson') addPerson();
+  if (ev.target.dataset.rm != null) ev.target.closest('.person').remove();
+  if (ev.target.id === 'signOut') { await sb.auth.signOut(); location.reload(); }
+});
+
+$('#emailForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const email = $('#email').value.trim().toLowerCase(); const msg = $('#emailMsg'); const btn = ev.target.querySelector('button');
+  btn.disabled = true; msg.className = 'muted'; msg.textContent = 'Checking the CBC list…';
+  const chk = await sb.rpc('cbc_check', { check_email: email });
+  if (chk.error) { btn.disabled = false; msg.className = 'err'; msg.textContent = 'Couldn’t check the list right now. Try again in a minute.'; return; }
+  if (!chk.data) { btn.disabled = false; msg.className = 'err'; msg.innerHTML = `<b>${esc(email)}</b> isn’t on the list of approved CBCs, so we didn’t send an email. Ask Chloe (cscoci@mit.edu) to add you.`; return; }
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + location.search } });
+  btn.disabled = false;
+  if (error) { msg.className = 'err'; msg.textContent = error.message; return; }
+  msg.className = 'ok'; msg.innerHTML = `Check your email. We sent a sign-in link to <b>${esc(email)}</b>. Open it on this device and you’ll come back here.`;
+});
+
+$('#setup').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const msg = $('#goMsg'); const btn = $('#go');
+  const ocean = document.querySelector('input[name=ocean]:checked')?.value;
+  if (!ocean) { msg.className = 'err'; msg.textContent = 'Pick your Ocean first.'; return; }
+  const committee = [...document.querySelectorAll('.person')].map(p => { const g = f => p.querySelector(`[data-f=${f}]`); return { name: g('name').value.trim(), title: g('title').value.trim(), email: g('email').value.trim().toLowerCase(), cbc: g('cbc').checked }; }).filter(p => p.email);
+  const bad = committee.find(p => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email));
+  if (bad) { msg.className = 'err'; msg.textContent = `“${bad.email}” doesn’t look like an email.`; return; }
+  const interest = Object.fromEntries(LIKES.map(([k]) => [k, document.querySelector(`input[name="like-${k}"]:checked`)?.value || 'maybe']));
+  const weekdays = [0, 1, 2].map(i => $('#wd' + i).value).filter((d, i, a) => d && a.indexOf(d) === i);
+  const num = id => { const v = Number($('#' + id).value); return Number.isFinite(v) && v > 0 ? v : null; };
+  const settings = { cohort: num('cohort'), interest, weekdays, budgetPP: num('budgetPP'), slo: num('slo') || 1500, retreatPlace: $('#retreatPlace').value.trim(), retreatBudget: num('retreatBudget'), themed: $('#themed').checked, startSem: $('#startSem').value, diet: $('#diet').value.trim(), ideas: $('#ideas').value.trim(), surveyAt: new Date().toISOString() };
+  btn.disabled = true; msg.className = 'muted'; msg.textContent = 'Creating your planner…';
+  const { data, error } = await sb.rpc('start_ocean', { p_ocean: ocean, p_name: $('#oName').value.trim(), p_settings: settings, p_share: $('#share').checked, p_my_name: $('#myName').value.trim(), p_my_title: $('#myTitle').value.trim() || 'CBC', p_committee: committee });
+  btn.disabled = false;
+  if (error) { msg.className = 'err'; msg.textContent = error.message || 'Something went wrong. Try again.'; return; }
+  try { localStorage.setItem('cbc-last-ocean', ocean); } catch {}
+  const n = data?.committee || committee.length + 1;
+  $('#stepDone').dataset.oc = ocean;
+  $('#stepDone').innerHTML = `<span class="eyebrow">All set</span><h2>${esc($('#oName').value.trim() || NAMES[ocean])}’s planner is ready</h2>
+    <p>${n} ${n === 1 ? 'person is' : 'people are'} on the committee. They sign in on your planner with their MIT email; there’s nothing else to set up.</p>
+    <p>Your first draft calendar is built when you open the planner. Share the link with your Ocean so everyone can see what’s coming up.</p>
+    <div class="row"><a class="btn primary" href="/${ocean}">Open ${esc(NAMES[ocean])}’s planner →</a><span class="muted">cbcplanning.vercel.app/${ocean}</span></div>`;
+  show('stepDone'); window.scrollTo({ top: 0 });
+});
+
+boot().catch(err => { console.error(err); blocked('<p class="err">Something went wrong loading this page. Reload to try again.</p>'); });
+</script>
+</body>
+</html>

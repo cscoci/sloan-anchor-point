@@ -1,4 +1,9 @@
 {
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/:ocean(atlantic|baltic|caribbean|indian|mediterranean|pacific)", "destination": "/planner.html" },
+    { "source": "/start", "destination": "/start.html" }
+  ],
   "crons": [
     { "path": "/api/keepalive", "schedule": "0 14 * * *" }
   ]

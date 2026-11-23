@@ -1,6 +1,6 @@
 # CBC Event Planner
 
-A shared planning tool for the Caribbean Ocean social committee at MIT Sloan. The committee plans a semester of events on one drag-and-drop calendar, budgets each event against the $1,500 SLO allowance (with the SLO rules built in), and publishes a viewer-safe calendar for Ocean members. Changes appear live for everyone.
+A shared planning tool for MIT Sloan Ocean social committees (started by the Caribbean). Each Ocean gets its own planner at `cbcplanning.vercel.app/<ocean>`, and Oceans can opt in to a shared All Oceans calendar. The committee plans a semester of events on one drag-and-drop calendar, budgets each event against the $1,500 SLO allowance (with the SLO rules built in), and publishes a viewer-safe calendar for Ocean members. Changes appear live for everyone.
 
 **Live site:** [cbcplanning.vercel.app](https://cbcplanning.vercel.app/)
 
@@ -52,7 +52,10 @@ On any event page, change **Type** (Event, Pre-event, Themed Thursday, Sloan-wid
 With Supabase connected (see `SUPABASE_SETUP.md`), everyone sees the same plan and changes appear live. Committee members sign in with their MIT email to edit; anyone else with the link can view. Each event shows who last edited it. Without Supabase settings in `config.js`, plans save in each person's browser.
 
 ## Files
-- `index.html`: the whole planner.
+- `planner.html`: the whole planner (served at `/caribbean`, `/atlantic`, … via `vercel.json`).
+- `index.html`: All Oceans home page and shared calendar. `start.html`: Start-your-Ocean survey for CBCs. `site.css`: their shared styles.
+- `OCEANS_SETUP.md`: how the multi-Ocean setup works and the go-live steps.
+- `supabase/oceans.sql`: Ocean tables, CBC allowlist, per-Ocean access rules, shared calendar.
 - `api/`: Vercel functions (`assistant.js`, `partiful.js`, `keepalive.js`).
 - `docs/screenshot.png`: the screenshot above.
 - `config.js`: Supabase project URL and anon key (placeholders = this-browser-only mode).
