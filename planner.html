@@ -1408,7 +1408,7 @@ function viewList() {
       <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
       <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div>${fu.f === 'sg' ? `<div style="font-size:12px;margin-top:3px">Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}</div>` : ''}${e.rsvpUrl ? `<div style="font-size:12px;margin-top:3px"><a href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Invite link ↗</a></div>` : ''}</td>
       <td class="r num">${e.kind === 'sloan' ? '' : e.costPP ? money(e.costPP) : 'Free'}</td><td class="r num">${e.headcount ?? ''}</td><td class="r num">${sloCost(e) ? money(sloCost(e)) : ''}</td>
-      <td>${e.kind === 'sloan' ? '' : `<button class="btn small" data-promo="${e.id}">Copy promo</button>`}</td></tr>`;
+      <td style="white-space:nowrap">${e.kind === 'sloan' ? '' : `<button class="btn small" data-promo="${e.id}">Copy promo</button> `}${ro() ? '' : `<button class="btn small danger" data-act="delRow" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">Delete</button>`}</td></tr>`;
   }).join('');
   const wkStart = app.digestFrom || (inRange(TODAY, p.start, p.end) ? addDays(TODAY, -dow(TODAY)) : addDays(p.start, -dow(p.start)));
   const digest = weeklyDigest(p, wkStart);
@@ -1763,7 +1763,8 @@ function viewDetails(e, semId) {
   const warn = w.length ? `<div class="row">${w.map(x => `<span class="warnchip">${esc(x)}</span>`).join('')}</div>` : '';
   const body = { overview: secOverview, location: secLocation, budget: secBudget, shopping: secShopping, promo: secPromo }[sec](e, p, fu);
   const bar = `<div class="save-bar" role="region" aria-label="Save"><span id="saveState" class="save-state"></span><span class="row"><button class="btn" data-act="saveEvent">Save</button><button class="btn primary" data-act="saveClose">Save & back to calendar</button></span></div>`;
-  return head + warn + body + bar;
+  const del = `<div class="row" style="justify-content:flex-end"><button class="btn small danger" data-act="delDetail">Delete this event</button></div>`;
+  return head + warn + body + del + bar;
 }
 
 function ownersField(e) {
@@ -2217,6 +2218,7 @@ document.addEventListener('click', async ev => {
     p.events.push(e); p.events.sort((a, b) => a.date.localeCompare(b.date) || kindOrder(a) - kindOrder(b)); save();
     openDetails(e.id); setTimeout(() => { const i = $('.d-title'); if (i) { i.focus(); i.select(); } }, 50); return;
   }
+  if (act === 'delRow') { deleteEvent(t.dataset.id); render(); return; }
   if (act === 'delSel') { const id = app.selected; deleteEvent(id); render(); return; }
   if (act === 'dup') {
     const e = p.events.find(x => x.id === app.selected); if (!e) return;
