@@ -392,6 +392,20 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .pub-card b { font-size: 18px }
 .pub-card a { color: var(--sg); font-weight: 600 }
 .signin-err { color: var(--brk); background: var(--brk-bg); border-radius: 8px; padding: 8px 10px }
+.signin-ok { color: var(--ink); background: var(--chip, #eef3f1); border-radius: 8px; padding: 8px 10px }
+.tbd { display: inline-block; font-size: 10.5px; font-weight: 700; border: 1px dashed currentColor; border-radius: 999px; padding: 0 6px; margin-left: 5px; white-space: nowrap; opacity: .85 }
+.firstedit { border: 1px solid var(--line, #d9dedc); border-left: 4px solid var(--accent, #1f6f8b); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; background: var(--panel, #fff) }
+.firstedit h2 { margin: 0 0 6px; font-size: 16px }
+.firstedit ol { margin: 6px 0 8px; padding-left: 20px }
+.firstedit li { margin: 3px 0 }
+.gaps { margin: 0 0 12px }
+.gaps table { width: 100%; border-collapse: collapse; font-size: 14px }
+.gaps td, .gaps th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line, #e3e6e5) }
+.gaps .gap-no { color: var(--warn); font-weight: 700 }
+.gaps .gap-ok { color: var(--ok, #2a7a4b); font-weight: 600 }
+.pricesrc { margin-top: 8px }
+.tile .quotesplit { display: block; font-size: 12.5px; margin-top: 6px; line-height: 1.4 }
+.tile .quotesplit b { display: inline; font: inherit; font-weight: 700 }
 .pop-head h2 { font-size: 24px; margin-top: 2px }
 .pop-rows { display: flex; flex-direction: column; gap: 12px }
 .pop-row { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: baseline }
@@ -719,6 +733,57 @@ const SPRING_SURVEY = { opens: '', url: '' };
 const INVITE_HELP = 'The Partiful link is posted in the cohort WhatsApp group. Can’t find it? Ask a committee member.';
 const PAY_DEFAULT = 'Pay by Venmo. The details are on the Partiful invite.';
 
+/* ---- Committee-side helpers ---- */
+const SITE_URL = () => location.origin + location.pathname;
+const FIRST_EDIT_STEPS = [
+  'Add one event: click the + on any day in the Calendar tab, give it a name, and close it.',
+  'Change one date: open any event and change its Date, or drag its chip to another day.',
+  'Find the budget: the Budget &amp; promos tab (tab 4) shows what is left of the SLO money. Each event has its own Budget tab inside it.'
+];
+const inviteText = name => `Hi${name ? ' ' + name : ''}! You’re on the ${OCEAN.name} committee for the event planner: ${SITE_URL()}
+1. Click “Committee sign in”, enter this MIT email, and we’ll email you a sign-in link.
+2. If the link says it expired (MIT email scanners sometimes click it first), type the 6-digit code from the same email instead.
+3. First edit, about 2 minutes: add one event with the + on a day, change one date, and look at the Budget & promos tab to see what’s left of the $1,500 SLO budget.`;
+const authErrMsg = err => {
+  const m = String((err && err.message) || ''), st = err && err.status;
+  const sec = m.match(/after (\d+) seconds?/i);
+  if (sec) return `Please wait ${sec[1]} seconds before asking for another email, then try again.`;
+  if (st === 429 || /rate limit|too many|over_email_send_rate/i.test(m + ' ' + (err && err.code))) return 'Too many sign-in emails have been sent this hour (the site’s email service has a low hourly limit). Wait about an hour, or ask a committee member who is already signed in to help. If this keeps happening, the committee can switch to its own email sender (see SUPABASE_SETUP.md).';
+  return m || 'Couldn’t send the email. Try again in a minute.';
+};
+async function sendSignIn(email) {
+  return SYNC.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: SITE_URL() } });
+}
+function checkAuthRedirectError() {
+  const raw = (location.hash || '').replace(/^#/, '') + '&' + (location.search || '').replace(/^\?/, '');
+  const q = new URLSearchParams(raw);
+  const code = q.get('error_code') || '', err = q.get('error') || '';
+  if (!code && !err) return;
+  try { history.replaceState(null, '', location.pathname + (app.detailId ? '#' + app.detailId : '')); } catch {}
+  if (!SYNC.on) return;
+  signInDialog(null, /otp_expired|expired|invalid/i.test(code + ' ' + (q.get('error_description') || '')) || err === 'access_denied'
+    ? 'That sign-in link expired or was already used. MIT’s email security can open links before you do. Enter your email to get a new email, then type the 6-digit code from it instead of clicking the link.'
+    : 'That sign-in link didn’t work. Enter your email to try again.');
+}
+window.addEventListener('load', () => setTimeout(checkAuthRedirectError, 900));
+const firstEditHidden = () => { try { return localStorage.getItem('cbc-first-edit') === '1'; } catch { return false; } };
+const firstEditHtml = () => ro() || firstEditHidden() ? '' : `<section class="firstedit" aria-label="First edit"><h2>Your first edit (2 minutes)</h2>
+  <ol>${FIRST_EDIT_STEPS.map(x => `<li>${x}</li>`).join('')}</ol>
+  <div class="row"><span class="muted" style="font-size:13px">Everyone on the committee sees your change.</span><button class="btn small" data-act="hideFirstEdit">Got it, hide this</button></div></section>`;
+
+/* Price source: every event starts as an estimate until someone enters a quote or the real bill */
+const PRICE_STATUS = [['estimate', 'Estimate (no quote yet)'], ['published', 'Published prices'], ['quote', 'Quote from the vendor'], ['actual', 'Final bill or receipt']];
+const priceStatus = e => e.priceStatus || 'estimate';
+const isEstimate = e => priceStatus(e) === 'estimate';
+const priceLabel = e => isEstimate(e) ? 'Estimate' : (e.priceNote || '').trim() || (PRICE_STATUS.find(x => x[0] === priceStatus(e)) || [0, ''])[1];
+const needsCost = e => e.kind !== 'sloan' && e.kind !== 'themed' && ((Number(e.costPP) || 0) > 0 || sloCost(e) > 0);
+
+/* Partner Oceans for mixers */
+const isOceanMixer = e => e.tpl === 'ocean_mix' || e.mixer === true;
+const partnerOf = e => String(e.partner || '').trim();
+const needsPartner = e => isOceanMixer(e) && e.kind === 'event' && !e.parked && !partnerOf(e) && (e.end || e.date) >= TODAY;
+const partnerNote = e => partnerOf(e) ? `With ${partnerOf(e)}` : 'Partner Ocean TBD';
+
 /* ---- Semester presets ---- */
 const SEMESTERS = {
   'fall-2026': {
@@ -1038,10 +1103,10 @@ function promo(e, plan) {
 }
 
 function toCSV(plan) {
-  const rows = [['Date', 'End', 'Start time', 'Event', 'Type', 'Status', 'Platform', 'Why', 'Alcohol', 'Cost per person', 'Headcount', 'SLO cost', 'Venue', 'Address', 'Open to-dos', 'Notes']];
+  const rows = [['Date', 'End', 'Start time', 'Event', 'Type', 'Status', 'Platform', 'Why', 'Alcohol', 'Cost per person', 'Headcount', 'SLO cost', 'Venue', 'Address', 'Open to-dos', 'Notes', 'Price source', 'Partner Ocean']];
   plan.events.filter(e => e.kind !== 'themed').forEach(e => {
     const fu = funding(e);
-    rows.push([e.parked ? 'No date yet' : e.date, e.parked ? '' : e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '']);
+    rows.push([e.parked ? 'No date yet' : e.date, e.parked ? '' : e.end || '', e.startTime || '', e.title, e.kind, e.status || 'idea', fu.f === 'sg' ? 'Sloan Groups' : fu.f === 'partiful' ? 'Partiful' : 'Sloan-wide', fu.why, e.alcohol ? 'Yes' : 'No', e.costPP ?? '', e.headcount ?? '', sloCost(e), e.venue || '', e.address || '', (e.tasks || []).filter(t => !t.done).map(t => t.text).join('; '), e.notes || '', needsCost(e) ? priceLabel(e) : '', isOceanMixer(e) ? (partnerOf(e) || 'TBD') : '']);
   });
   return rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
@@ -1290,7 +1355,10 @@ function stats(p) {
   const slo = ev.reduce((s, e) => s + sloCost(e), 0);
   const nSG = ev.filter(e => funding(e).f === 'sg').length, nP = ev.filter(e => funding(e).f === 'partiful').length;
   const nW = ev.filter(e => warnings(p, e).length).length;
-  return { slo, nSG, nP, nW, nPre: ev.filter(e => e.kind === 'pre').length };
+  const slos = ev.filter(e => sloCost(e) > 0);
+  const sloQ = slos.filter(e => !isEstimate(e)).reduce((s, e) => s + sloCost(e), 0);
+  const estEv = slos.filter(isEstimate);
+  return { slo, nSG, nP, nW, nPre: ev.filter(e => e.kind === 'pre').length, sloQ, sloE: slo - sloQ, nEst: estEv.length, estNames: estEv.map(e => e.title) };
 }
 
 function otherSem(p) {
@@ -1302,11 +1370,34 @@ function summary(p) {
   return `<div class="summary">
     <div class="tile budget"><span>${esc(p.label)} SLO budget used (Sloan Groups events)</span><b class="num">${money(s.slo)} <span style="font-size:15px;font-weight:600" class="muted">of ${money(p.sloBudget)}</span></b>
       <div class="meter ${over ? 'over' : ''}" role="img" aria-label="${Math.round(pct)}% used"><i style="width:${pct}%"></i></div>
-      <span>${over ? `<b style="color:var(--brk)">${money(s.slo - p.sloBudget)} over.</b> Trim headcount or move an event to Partiful.` : `${money(p.sloBudget - s.slo)} left this semester`}</span>${otherSem(p)}</div>
+      <span>${over ? `<b style="color:var(--brk)">${money(s.slo - p.sloBudget)} over.</b> Trim headcount or move an event to Partiful.` : `${money(p.sloBudget - s.slo)} left this semester`}</span>
+      ${s.slo > 0 ? `<span class="quotesplit"><b>${money(s.sloQ)}</b> backed by quotes or bills · <b style="color:var(--warn)">${money(s.sloE)}</b> still estimates${s.nEst ? ` (${s.nEst} event${s.nEst > 1 ? 's' : ''}: ${esc([...new Set(s.estNames)].slice(0, 3).join(', '))}${new Set(s.estNames).size > 3 ? '…' : ''})` : ''}</span>` : ''}${otherSem(p)}</div>
     <div class="tile"><b class="num">${s.nSG}</b><span><span class="plat sg">Sloan Groups</span> events</span></div>
     <div class="tile"><b class="num">${s.nP}</b><span><span class="plat partiful">Partiful</span> events, incl. ${s.nPre} pregames</span></div>
     <div class="tile"><b class="num">${s.nW}</b><span>${s.nW ? 'events need a look' : 'no warnings'}</span></div>
   </div>`;
+}
+
+function gapsHtml(p) {
+  if (ro()) return '';
+  const inP = e => e.kind === 'event' && !e.parked && inRange(e.date, p.start, p.end);
+  const rows = Object.keys(SURVEY.interest).map(k => ({ k, t: TPL[k], sc: score(k) }))
+    .filter(x => x.t && x.sc != null && x.sc >= 50 && x.t.seasons && x.t.seasons[p.season])
+    .sort((a, b) => b.sc - a.sc).slice(0, 7)
+    .map(x => {
+      const evs = p.events.filter(e => e.tpl === x.k && inP(e));
+      const idea = p.events.filter(e => e.tpl === x.k && e.parked).length;
+      const want = (x.t.fixedFn || x.t.retreat || x.t.fixed) && x.k !== 'boston_hh' ? 1 : x.sc >= 70 ? 2 : 1;
+      const tbd = x.k === 'ocean_mix' ? evs.filter(needsPartner).length : 0;
+      return { ...x, n: evs.length, idea, want, tbd };
+    });
+  if (!rows.length) return '';
+  const gaps = rows.filter(r => r.n < r.want || r.tbd).length;
+  const label = k => SURVEY.labels[k] || TPL[k].name;
+  return `<details class="panel gaps" ${gaps ? 'open' : ''}><summary><b>Planning gaps</b> <span class="muted">${gaps ? `${gaps} top ask${gaps > 1 ? 's' : ''} need attention in ${esc(p.label)}` : 'Top survey asks are covered'}</span></summary>
+    <table><thead><tr><th>Survey ask</th><th>Wanted</th><th>Planned in ${esc(p.label)}</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(label(r.k))}</td><td class="num">${r.sc}%</td><td class="num">${r.n}${r.idea ? ` <span class="muted">(+${r.idea} no date yet)</span>` : ''}</td>
+      <td>${r.n < r.want ? `<span class="gap-no">${r.n === 0 ? 'None planned' : `Only ${r.n}`}. Aim for ${r.want}.${r.tbd ? ' Partner TBD.' : ''}</span>` : r.tbd ? `<span class="gap-no">${r.tbd} partner Ocean${r.tbd > 1 ? 's' : ''} still TBD</span>` : '<span class="gap-ok">Covered</span>'}</td></tr>`).join('')}</tbody></table>
+    <p class="muted hint" style="margin:6px 0 0">Based on the cohort survey. Wanted = share who said must-have or maybe.</p></details>`;
 }
 
 function chip(e, p) {
@@ -1315,7 +1406,7 @@ function chip(e, p) {
   const label = e.kind === 'themed' ? `Themed Thursday: <b>${esc(e.theme)}</b>` : esc(e.title);
   const tag = f ? `<span class="tag ${f}">${f === 'sg' ? 'SG' : 'P'}</span>` : '';
   const st = e.status === 'confirmed' ? '<span class="st" aria-label="Confirmed">✓</span>' : e.status === 'done' ? '<span class="st" aria-label="Done">✓✓</span>' : isPlanned(e) ? '<span class="st dot" aria-label="Has a plan"></span>' : '';
-  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · ${ro() ? 'click or tap for details' : 'click to select, double-click for details'}">${tag}${st}${label}${e.end && !e.parked ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}</button>`;
+  return `<button class="chip ${e.kind} ${w ? 'warn' : ''}" data-ev="${e.id}" draggable="true" aria-pressed="${app.selected === e.id}" title="${esc(e.title)}${f ? ' · ' + PLAT[f] : ''}${w ? ' · needs a look' : ''} · ${ro() ? 'click or tap for details' : 'click to select, double-click for details'}">${tag}${st}${label}${e.end && !e.parked ? ` <span style="opacity:.75">→ ${fmtShort(e.end)}</span>` : ''}${needsPartner(e) ? '<span class="tbd">partner TBD</span>' : ''}</button>`;
 }
 
 function comingUpItems() {
@@ -1338,7 +1429,7 @@ function comingUpHtml() {
     if (it.k === 'per') return `<li><div class="up-per"><span class="up-d">${esc(upDate(it.x.start, it.x.end))}</span><span class="up-t">${esc(it.x.name)}</span><span class="up-m">${it.x.kind === 'break' ? 'School break' : 'Exam week'}</span><span class="up-k">Sloan calendar</span></div></li>`;
     const e = it.e; const v = e._pub ? e : pubOf(e);
     const cost = v.platform === undefined ? '' : v.split ? 'Drinks extra' : v.price ? `$${v.price} per person` : 'Free';
-    const meta = [v.startTime ? fmtTime(v.startTime) : '', v.venue || '', cost].filter(Boolean).map(esc).join(' · ');
+    const meta = [isOceanMixer(v) ? partnerNote(v) : '', v.startTime ? fmtTime(v.startTime) : '', v.venue || '', cost].filter(Boolean).map(esc).join(' · ');
     const school = e.kind === 'sloan';
     const tag = school ? '□ Sloan-wide' : e.kind === 'pre' ? `◆ ${OCEAN.short} pregame` : `● ${OCEAN.short}`;
     return `<li><button class="up-item ${school ? 'school' : 'ours'}" data-up="${e.id}"><span class="up-d">${esc(upDate(e.date, e.end))}</span><span class="up-t">${esc(e.title)}</span>${meta ? `<span class="up-m">${meta}</span>` : ''}<span class="up-k">${esc(tag)}</span></button></li>`;
@@ -1378,7 +1469,7 @@ function viewCalendar() {
       <div class="mgrid">${WD.map(w => `<div class="dh">${w}</div>`).join('')}${cells.join('')}</div>
       <div class="agenda">${agenda || '<p class="muted">Nothing planned this month yet.</p>'}</div></div>`;
   };
-  return `<div id="fbTop"></div>${comingUpHtml()}${ro() ? '' : summary(p)}
+  return `<div id="fbTop"></div>${comingUpHtml()}${ro() ? '' : firstEditHtml() + summary(p) + gapsHtml(p)}
   ${app.skipped.length ? `<div class="banner"><span>Couldn’t place: ${app.skipped.map(esc).join('; ')}</span></div>` : ''}
   <section class="panel">
     <div class="panel-head"><div class="cal-legend"><span class="chip themed lg">Themed Thursday</span><span class="chip pre lg">Pre-event</span><span class="chip event lg">Event</span><span class="chip sloan lg">Sloan-wide</span>${showBd() ? '<span class="chip bday lg">🎂 Birthday</span>' : ''}<span class="pchip">Break / Finals</span>
@@ -1411,7 +1502,7 @@ function viewList() {
   const rows = ev.map(e => {
     const fu = funding(e); const w = warnings(p, e);
     return `<tr><td class="num" style="white-space:nowrap">${e.parked ? '<span class="muted">No date yet</span>' : fmt(e.date)}${e.end && !e.parked ? `<br><span class="muted">to ${fmtShort(e.end)}</span>` : ''}</td>
-      <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
+      <td><button class="linkish" data-open="${e.id}">${esc(e.title)}</button>${e.venue ? `<div class="muted" style="font-size:13px">${esc(e.venue)}</div>` : ''}${isOceanMixer(e) && e.kind === 'event' ? `<div style="font-size:13px">${partnerOf(e) ? `Partner: ${esc(partnerOf(e))}` : '<span class="tbd" style="margin-left:0">partner TBD</span>'}</div>` : ''}${needsCost(e) ? `<div style="font-size:12px;margin-top:2px">${isEstimate(e) ? `<span class="${sloCost(e) ? 'warnchip' : 'muted'}">Price: estimate${sloCost(e) ? ', needs a quote' : ''}</span>` : `<span class="muted">Price: ${esc(priceLabel(e))}</span>`}</div>` : ''}${w.map(x => `<div style="margin-top:4px"><span class="warnchip">${esc(x)}</span></div>`).join('')}</td>
       <td>${platBadge(fu.f)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(fu.why)}</div>${fu.f === 'sg' ? `<div style="font-size:12px;margin-top:3px">Dawn ${(e.sloan || {}).dawn ? '✓' : '✗'} · Sloan Groups ${(e.sloan || {}).submitted ? '✓' : '✗'}</div>` : ''}${e.rsvpUrl ? `<div style="font-size:12px;margin-top:3px"><a href="${esc(e.rsvpUrl)}" target="_blank" rel="noopener">Invite link ↗</a></div>` : ''}</td>
       <td class="r num">${e.kind === 'sloan' ? '' : e.costPP ? money(e.costPP) : 'Free'}</td><td class="r num">${e.headcount ?? ''}</td><td class="r num">${sloCost(e) ? money(sloCost(e)) : ''}</td>
       <td style="white-space:nowrap">${e.kind === 'sloan' ? '' : `<button class="btn small" data-promo="${e.id}">Copy promo</button> `}${ro() ? '' : `<button class="btn small danger" data-act="delRow" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">Delete</button>`}</td></tr>`;
@@ -1509,7 +1600,7 @@ function applyQuote(e, v) {
   const q = v && v.quote; if (!q || !q.lines || !q.lines.length) return 0;
   e.builder = e.builder || initBuilder(e); let n = 0;
   q.lines.forEach(l => { if (l.k === 'alcohol' && !e.alcohol) return; const r = e.builder.rows[l.k]; if (!r) return; r.on = true; if (l.opt) r.opt = l.opt; r.cost = l.cost; n++; });
-  e.builder.quoteFrom = v.id; return n;
+  e.builder.quoteFrom = v.id; e.priceStatus = 'published'; e.priceNote = `${v.name} published prices (${q.asOf || 'checked'})`; return n;
 }
 function quoteBox(e) {
   const v = e.venueId && allVenues().find(x => x.id === e.venueId); const q = v && v.quote; if (!q) return '';
@@ -1722,6 +1813,7 @@ function publicPopup(id) {
   modal(`<div class="pop-head"><span class="eyebrow">${esc(p.label)}</span><h2>${esc(v.kind === 'themed' ? `Themed Thursday: ${v.theme || ''}` : v.title)}</h2></div>
     <div class="pop-rows">
       <div class="pop-row"><span class="eyebrow">When</span><div>${when}</div></div>
+      ${isEv && isOceanMixer(v) ? `<div class="pop-row"><span class="eyebrow">With</span><div>${partnerOf(v) ? esc(partnerOf(v)) : '<span class="muted">Partner Ocean to be announced</span>'}</div></div>` : ''}
       ${isEv ? `<div class="pop-row"><span class="eyebrow">Where</span><div class="pop-stack">${where}</div></div>
       <div class="pop-row"><span class="eyebrow">Cost</span><div class="pop-stack">${cost}${rsvp ? (v.rsvpUrl ? `<span style="margin-top:4px">${rsvp}</span>` : `<span class="muted">${rsvp}</span>`) : ''}</div></div>` : ''}
     </div>
@@ -1811,6 +1903,7 @@ function secOverview(e, p, fu) {
       <div class="row"><label class="field">Date<input type="date" data-d="date" value="${e.date}"></label><label class="field">Ends (multi-day)<input type="date" data-d="end" value="${e.end || ''}"></label></div>
       <div class="row"><label class="field">Start time<input type="time" data-d="startTime" value="${e.startTime || ''}"></label><label class="field">End time<input type="time" data-d="endTime" value="${e.endTime || ''}"></label><label class="field">Expected RSVPs<input type="number" min="0" data-d="headcount" value="${e.headcount ?? 0}"></label></div>
       ${typeFields(e)}
+      ${isOceanMixer(e) ? `<div class="row"><label class="field" style="flex:1 1 260px">Partner Ocean<input type="text" list="oceanList" data-d="partner" value="${esc(e.partner || '')}" placeholder="e.g. Pacific. Blank shows as “TBD”"></label><datalist id="oceanList">${Object.values(OCEAN_NAMES).filter(n => n !== OCEAN.name).map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>${partnerOf(e) ? '' : '<p class="hint warnchip">No partner Ocean yet. This shows as “partner TBD” on the calendar until you fill it in.</p>'}` : ''}
       <div class="row"><div class="field">Serve alcohol?<span class="seg"><button type="button" data-d="alcohol" data-v="true" aria-pressed="${!!e.alcohol}">Yes</button><button type="button" data-d="alcohol" data-v="false" aria-pressed="${!e.alcohol}">No</button></span></div></div>
       <div class="row"><label class="field">Who pays?<select data-d="payer">${optD(payerOpts(e), e.payer)}</select></label>${e.payer === 'split' ? `<label class="field">Alcohol paid by<select data-d="alcPayer">${opt([['attendees', 'Attendees'], ['social', 'Opt-in social fund']], e.alcPayer || 'attendees')}</select></label>` : ''}
         <label class="field">Platform<select data-d="fundingOverride">${optD([['', 'Decide for me'], ['partiful', 'Partiful'], ['sg', sloBlockReason(e) ? `Sloan Groups (not for ${sloBlockReason(e)})` : 'Sloan Groups', !!sloBlockReason(e)]], e.fundingOverride || '')}</select></label></div>
@@ -1950,6 +2043,9 @@ function secBudget(e, p, fu) {
     <section class="panel"><div class="panel-head"><h3>1. What will this event need?</h3><span class="muted">${c.hc} expected RSVPs</span></div>
       <p class="muted hint">Tick what you want, pick the style, and adjust the cost. Defaults are typical Cambridge prices. When the chosen venue has published prices, those are used instead.</p>
       ${quoteBox(e)}
+      <div class="row pricesrc"><label class="field" style="flex:0 1 230px">Where do these prices come from?<select data-d="priceStatus">${opt(PRICE_STATUS, priceStatus(e))}</select></label>
+        <label class="field" style="flex:1 1 240px">Source note<input type="text" data-d="priceNote" value="${esc(e.priceNote || '')}" placeholder="e.g. Quote from Walker, Nov 20"></label></div>
+      ${isEstimate(e) && sloCost(e) > 0 ? '<p class="hint warnchip">This event uses SLO money but the price is still an estimate. Get a quote and enter it here.</p>' : ''}
       <div class="slo-rule"><b>SLO rules:</b> SLO money only goes to Sloan Groups events, and never to alcohol or retreats. ${isSplit(e) ? `Split event: SLO pays food and other non-alcohol costs; ${alcBy(e)} cover the alcohol lines.` : fu.f === 'sg' ? 'This event can use SLO for everything except alcohol.' : sloBlockReason(e) ? `This event has ${sloBlockReason(e) === 'alcohol' ? 'alcohol' : 'a retreat format'}, so attendees or the social fund cover it.` : 'This is a Partiful event, so attendees or the social fund cover it.'}</div>
       <div class="bb">${rows}</div>
       <div class="row"><label class="field" style="flex:0 1 200px">Buffer for surprises<select data-bbset="buffer">${opt([['0', 'None'], ['5', '5%'], ['10', '10%'], ['15', '15%'], ['20', '20%']], String(b.buffer ?? 10))}</select></label>
@@ -2147,6 +2243,16 @@ document.addEventListener('click', async ev => {
     const nq = applyQuote(e, v); touched(e); render(); toastUndo(v.alcohol === false && e.alcohol ? `Using ${v.name}. Heads up: no alcohol allowed there.` : nq ? `Using ${v.name}. The budget now uses its published prices.` : `Using ${v.name}`); return;
   }
   const act = t.dataset.act;
+  if (act === 'resendSignIn') {
+    const email = t.dataset.email; if (!email) return; t.disabled = true;
+    const { error } = await sendSignIn(email);
+    if (error) { signInDialog(email, authErrMsg(error)); return; }
+    signInDialog(email); const cm = $('#codeMsg'); if (cm) { cm.textContent = 'Sent a new email. Use the newest one only.'; cm.className = 'hint signin-ok'; }
+    return;
+  }
+  if (act === 'hideFirstEdit') { try { localStorage.setItem('cbc-first-edit', '1'); } catch {} render(); return; }
+  if (act === 'showFirstEdit') { try { localStorage.removeItem('cbc-first-edit'); } catch {} modal(''); render(); return; }
+  if (act === 'copyInvite') { copy(inviteText(t.dataset.name || '')); return; }
   if (act === 'closeModal') { if (t.classList.contains('scrim') && (ev.target !== t || Date.now() - (app.modalAt || 0) < 450)) return; modal(''); return; }
   if (act === 'signIn') { signInDialog(); return; }
   if (act === 'signOut') { await SYNC.sb.auth.signOut(); location.reload(); return; }
@@ -2598,7 +2704,7 @@ function pubOf(e) {
   const split = isSplit(e) && !!e.alcohol;
   const price = e.chargePP != null ? Number(e.chargePP) : split ? Math.ceil(budgetTotals(e).att / Math.max(1, Number(e.headcount) || 1)) : (f === 'sg' ? 0 : Number(e.costPP) || 0);
   const priced = price > 0 || split;
-  return { ...base, platform: f, price, split, venue: e.venue || '', address: e.address || '', rsvpUrl: /^https?:\/\//.test(e.rsvpUrl || '') ? e.rsvpUrl : '', ...(priced ? { covers: coversOf(e), pay: (e.payHow || '').trim() || PAY_DEFAULT } : {}) };
+  return { ...base, platform: f, price, split, venue: e.venue || '', address: e.address || '', rsvpUrl: /^https?:\/\//.test(e.rsvpUrl || '') ? e.rsvpUrl : '', ...(isOceanMixer(e) ? { mixer: true, partner: partnerOf(e) } : {}), ...(priced ? { covers: coversOf(e), pay: (e.payHow || '').trim() || PAY_DEFAULT } : {}) };
 }
 
 /* ---- Masthead sign-in area and dialogs ---- */
@@ -2612,13 +2718,17 @@ function renderAuth() {
 }
 function modal(html) { app.modalAt = Date.now(); $('#modalHost').innerHTML = html ? `<div class="scrim" data-act="closeModal"><div class="dialog" role="dialog" aria-modal="true">${html}</div></div>` : ''; }
 const codeMode = () => String((window.CBC_CONFIG || {}).signInMethod || '').toLowerCase() === 'code';
-function signInDialog(sent) {
-  if (sent && codeMode()) modal(`<h2>Enter your code</h2><p>We emailed a sign-in code to <b>${esc(sent)}</b>. It can take a minute to arrive.</p>
-      <form id="codeForm" class="row" data-email="${esc(sent)}"><label class="field" style="flex:1 1 160px">Code<input type="text" id="signInCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required></label><button class="btn primary" type="submit">Sign in</button></form>
-      <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn" data-act="closeModal">Close</button></div>`);
-  else if (sent) modal(`<h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(sent)}</b>. Open the email on this device and click the link. You’ll come back here signed in.</p>
-      <div class="actions"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn primary" data-act="closeModal">OK</button></div>`);
-  else modal(`<h2>Committee sign in</h2><p class="muted" style="margin:0">Enter your MIT email and we’ll send you a one-time ${codeMode() ? 'code' : 'sign-in link'}. Only emails on the committee list can make changes; everyone else can view.</p>
+function signInDialog(sent, note) {
+  const noteHtml = note ? `<p class="hint signin-err" role="alert">${esc(note)}</p>` : '';
+  if (sent) modal(`<h2>${codeMode() ? 'Enter your code' : 'Check your email'}</h2>
+      <p>We emailed <b>${esc(sent)}</b>. It can take a minute to arrive. ${codeMode() ? '' : 'Open the link on this device, <b>or</b> type the 6-digit code from the same email below.'}</p>
+      ${noteHtml}
+      <form id="codeForm" class="row" data-email="${esc(sent)}"><label class="field" style="flex:1 1 160px">6-digit code<input type="text" id="signInCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required></label><button class="btn primary" type="submit">Sign in with code</button></form>
+      <p id="codeMsg" class="hint" role="alert"></p>
+      <p class="muted hint" style="margin:0">Link says expired? MIT email security can open it before you do. The code still works. Use only the newest email.</p>
+      <div class="actions"><span class="row"><button class="btn ghost small" data-act="signIn">Use a different email</button><button class="btn ghost small" data-act="resendSignIn" data-email="${esc(sent)}">Email me a new one</button></span><button class="btn" data-act="closeModal">Close</button></div>`);
+  else modal(`<h2>Committee sign in</h2><p class="muted" style="margin:0">Enter your MIT email and we’ll send you a one-time ${codeMode() ? 'code' : 'sign-in link (the same email also has a 6-digit code)'}. Only emails on the committee list can make changes; everyone else can view.</p>
+      ${noteHtml}
       <form id="signInForm" class="row"><label class="field" style="flex:1 1 240px">Email<input type="email" id="signInEmail" required placeholder="kerberos@mit.edu" autocomplete="email"></label><button class="btn primary" type="submit">${codeMode() ? 'Send code' : 'Send sign-in link'}</button></form>
       <p id="signInMsg" class="hint" role="alert"></p>
       <div class="actions"><span></span><button class="btn" data-act="closeModal">Cancel</button></div>`);
@@ -2639,7 +2749,8 @@ async function committeeDialog(msg) {
       </div>`; }).join('')}</div>`}
     <form id="addEditorForm" class="row"><label class="field" style="flex:1 1 120px">Name<input type="text" id="newEditorName" placeholder="First name" autocomplete="off"></label>${OCEAN.multi ? '<label class="field" style="flex:1 1 140px">Role<input type="text" id="newEditorTitle" placeholder="e.g. Treasurer" autocomplete="off"></label>' : ''}<label class="field" style="flex:1 1 200px">MIT email<input type="email" id="newEditor" required placeholder="name@mit.edu"></label><button class="btn primary" type="submit">Add</button></form>
     ${msg ? `<p class="hint">${esc(msg)}</p>` : ''}
-    <div class="actions"><span></span><button class="btn" data-act="closeModal">Done</button></div>`);
+    <p class="muted hint" style="margin:6px 0 0"><b>Inviting several people?</b> Sign-in emails have a low hourly limit for the whole site. Add and invite 3 or 4 people at a time, wait until they’re in, then add the next group.</p>
+    <div class="actions"><span class="row"><button class="btn small" data-act="copyInvite">Copy invite text</button><button class="btn small ghost" data-act="showFirstEdit">Show the first-edit guide</button></span><button class="btn" data-act="closeModal">Done</button></div>`);
 }
 document.addEventListener('change', async ev => {
   if (ev.target.id !== 'shareCal') return;
@@ -2659,14 +2770,16 @@ document.addEventListener('submit', async ev => {
     if (check.error) { msg.textContent = 'Couldn’t check the committee list right now. Try again in a minute.'; msg.className = 'hint signin-err'; return; }
     if (check.data !== true) { msg.innerHTML = `<b>${esc(email)}</b> isn’t on ${esc(OCEAN.name)}’s committee list, so we didn’t send an email. You can still view the calendar. If you should be an editor, ask a committee member to add you.`; msg.className = 'hint signin-err'; $('#signInEmail').focus(); return; }
     msg.textContent = '';
-    const { error } = await SYNC.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-    if (error) { toast(error.message); return; }
+    btn.disabled = true; msg.textContent = 'Sending…'; msg.className = 'hint muted';
+    const { error } = await sendSignIn(email);
+    btn.disabled = false;
+    if (error) { msg.textContent = authErrMsg(error); msg.className = 'hint signin-err'; return; }
     signInDialog(email);
   }
   if (ev.target.id === 'codeForm') {
     ev.preventDefault(); const email = ev.target.dataset.email; const token = $('#signInCode').value.trim();
     const { data, error } = await SYNC.sb.auth.verifyOtp({ email, token, type: 'email' });
-    if (error) { toast('That code didn’t work. Check it or request a new one.'); return; }
+    if (error) { const cm = $('#codeMsg'); const txt = /expired|invalid/i.test(error.message || '') ? 'That code expired, was already used, or has a typo. Only the newest email’s code works. Tap “Email me a new one”.' : authErrMsg(error); if (cm) { cm.textContent = txt; cm.className = 'hint signin-err'; } else toast(txt); return; }
     modal(''); location.reload();
     return;
   }
@@ -2677,7 +2790,7 @@ document.addEventListener('submit', async ev => {
     if (error && /duplicate|unique/i.test(error.message || '')) error = { message: `${email} is already on the committee.` };
     if (error && /name/.test(error.message || '')) ({ error } = await SYNC.sb.from('editors').insert({ email, added_by: SYNC.user.email })); // names column not added yet
     await loadCommittee(); if (app.detailId) render();
-    committeeDialog(error ? error.message : `Added ${name || email}. They can sign in to edit.`);
+    committeeDialog(error ? error.message : `Added ${name || email}. Send them the invite text now. If you’re adding more people, do 3 or 4 at a time.`);
   }
 });
 
