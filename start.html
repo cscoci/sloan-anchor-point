@@ -80,7 +80,10 @@ legend { padding: 0; font: 700 15px var(--body); margin-bottom: 8px }
         <fieldset><legend>Which Ocean?</legend><div class="oceans" id="oceanPick"></div></fieldset>
         <div class="row">
           <label class="field">Name shown at the top of the planner<input type="text" id="oName" maxlength="40" required></label>
-          <label class="field" style="flex:0 1 160px">People in your Ocean<input type="number" id="cohort" min="5" max="200" value="70"></label>
+          <div class="field logo-up"><span>Your Ocean’s logo <span class="muted">(optional)</span></span>
+            <div class="row" style="align-items:center;gap:12px"><img id="logoPrev" alt="" width="56" height="56" hidden style="border-radius:50%;object-fit:contain;background:var(--sunk)"><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-describedby="logoHelp"><button type="button" class="btn small ghost" id="logoClear" hidden>Remove</button></div>
+            <span class="muted" id="logoHelp">Shown beside your Ocean’s name. A square image works best; it’s shrunk automatically. Until you add one, your Ocean gets a colored wave.</span><span class="err" id="logoErr" role="alert"></span></div>
+                    <label class="field" style="flex:0 1 160px">People in your Ocean<input type="number" id="cohort" min="5" max="200" value="70"></label>
         </div>
       </section>
 
@@ -238,6 +241,7 @@ $('#setup').addEventListener('submit', async ev => {
   const weekdays = [0, 1, 2].map(i => $('#wd' + i).value).filter((d, i, a) => d && a.indexOf(d) === i);
   const num = id => { const v = Number($('#' + id).value); return Number.isFinite(v) && v > 0 ? v : null; };
   const settings = { cohort: num('cohort'), interest, weekdays, budgetPP: num('budgetPP'), slo: num('slo') || 1500, retreatPlace: $('#retreatPlace').value.trim(), retreatBudget: num('retreatBudget'), themed: $('#themed').checked, startSem: $('#startSem').value, diet: $('#diet').value.trim(), ideas: $('#ideas').value.trim(), surveyAt: new Date().toISOString() };
+  if (LOGO) settings.logo = LOGO;
   btn.disabled = true; msg.className = 'muted'; msg.textContent = 'Creating your planner…';
   const { data, error } = await sb.rpc('start_ocean', { p_ocean: ocean, p_name: $('#oName').value.trim(), p_settings: settings, p_share: $('#share').checked, p_my_name: $('#myName').value.trim(), p_my_title: $('#myTitle').value.trim() || 'CBC', p_committee: committee });
   btn.disabled = false;
@@ -253,6 +257,32 @@ $('#setup').addEventListener('submit', async ev => {
 });
 
 boot().catch(err => { console.error(err); blocked('<p class="err">Something went wrong loading this page. Reload to try again.</p>'); });
+
+/* Logo upload: shrink to 128px in the browser so it fits in the Ocean's settings. */
+let LOGO = '';
+(() => {
+  const f = document.getElementById('logoFile'), prev = document.getElementById('logoPrev'), clr = document.getElementById('logoClear'), err = document.getElementById('logoErr');
+  const set = url => { LOGO = url; prev.hidden = clr.hidden = !url; if (url) prev.src = url; else f.value = ''; };
+  clr.addEventListener('click', () => { err.textContent = ''; set(''); });
+  f.addEventListener('change', () => {
+    err.textContent = ''; const file = f.files[0]; if (!file) return set('');
+    if (file.size > 8 * 1024 * 1024) { err.textContent = 'That file is over 8 MB. Pick a smaller image.'; return set(''); }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); err.textContent = 'Couldn’t read that image. Try a PNG or JPG.'; set(''); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; if (!w || !h) { err.textContent = 'Couldn’t read that image.'; return set(''); }
+      for (const size of [128, 96, 64]) {
+        const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+        const k = Math.min(size / w, size / h); g.drawImage(img, (size - w * k) / 2, (size - h * k) / 2, w * k, h * k);
+        let out = c.toDataURL('image/png'); if (out.length > 12000) out = c.toDataURL('image/webp', 0.8);
+        if (out.length <= 12000 && /^data:image\/(png|webp)/.test(out)) return set(out);
+      }
+      err.textContent = 'That logo is too detailed to shrink. Try a simpler image.'; set('');
+    };
+    img.src = url;
+  });
+})();
 </script>
 </body>
 </html>

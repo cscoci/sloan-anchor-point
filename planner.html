@@ -78,9 +78,8 @@ button, input, select, textarea { font: inherit; color: inherit }
 .brand { display: flex; align-items: center; gap: 14px; min-width: 0 }
 .mascot { width: 52px; height: 52px; flex: none; object-fit: contain }
 .mascot-sm { width: 56px; height: 56px; flex: none }
-.ocean-badge { order: 3; flex: none; align-self: center }
-.ocean-badge .mascot { border-radius: 50%; display: block }
-@media (prefers-reduced-motion: no-preference) { .ocean-badge .mascot { animation: badgePop .6s cubic-bezier(.2,.9,.3,1.3) .15s both } }
+.mast .mascot { border-radius: 50% }
+@media (prefers-reduced-motion: no-preference) { .mast .mascot { animation: badgePop .6s cubic-bezier(.2,.9,.3,1.3) .15s both } }
 @keyframes badgePop { from { opacity: 0; transform: scale(.4) rotate(-12deg) } to { opacity: 1; transform: none } }
 .brand small { display: block; font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); margin-bottom: 2px }
 .brand h1 { margin: 0; font: 400 clamp(26px, 3.2vw, 34px)/1.05 var(--display); color: #fff; letter-spacing: 0 }
@@ -661,9 +660,8 @@ main:has(#fbHost:not(:empty)) #view { padding-bottom: 0 }
 </head>
 <body>
 <header class="mast"><div class="mast-in">
-  <div class="brand"><div><small>Sloan Anchor Point · Social committee planner</small><h1 id="oceanName">Caribbean</h1></div></div>
+  <div class="brand"><img class="mascot" id="oceanLogo" src="logo.png" alt="" width="52" height="52"><div><small>Sloan Anchor Point · Social committee planner</small><h1 id="oceanName">Caribbean</h1></div></div>
   <div class="mast-r"><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
-  <div class="ocean-badge"><img class="mascot" id="oceanLogo" src="logo.png" alt="" width="52" height="52"></div>
 </div></header>
 <div class="rename-note" id="renameNote" role="note" hidden><span><b>CBC Event Planner is now Sloan Anchor Point.</b> New name, same site: your plans, links and sign-in all work as before.</span><button type="button" class="btn small" id="renameOk">Got it</button></div>
 <script>
@@ -3283,7 +3281,7 @@ function applyOcean() {
     const logo = $('#oceanLogo'); const css = getComputedStyle(document.documentElement);
     const fill = css.getPropertyValue('--oc-fill').trim() || '#2AB3B1';
     if (logo) { logo.alt = ''; logo.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" fill="${fill}"/><path d="M8 30c4-5 8-5 12 0s8 5 12 0 8-5 12 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M8 38c4-5 8-5 12 0s8 5 12 0 8-5 12 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></svg>`); }
-    if (logo) { const t = new Image(); t.onload = () => { logo.src = t.src; }; t.src = `logos/${OCEAN.id}.png`; }
+    if (logo) { const own = /^data:image\/(png|jpeg|webp);base64,/.test(st.logo || '') ? st.logo : `logos/${OCEAN.id}.png`; const t = new Image(); t.onload = () => { logo.src = t.src; }; t.src = own; }
     const fav = document.getElementById('favicon'); if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#212326"/><path d="M10 28c5-7 10-7 15 0s10 7 15 0 10-7 14 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M10 42c5-7 10-7 15 0s10 7 15 0 10-7 14 0" fill="none" stroke="${fill}" stroke-width="5" stroke-linecap="round"/></svg>`);
     const tab = document.querySelector('[data-tab="survey"]'); if (tab) tab.innerHTML = '<span>1</span>Setup answers';
     SURVEY.fallWeekends = {};
