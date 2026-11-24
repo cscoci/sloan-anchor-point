@@ -26,8 +26,9 @@ const OCEAN = (() => {
 document.documentElement.dataset.ocean = OCEAN.id;
 try { localStorage.setItem('cbc-last-ocean', OCEAN.id); } catch {}
 </script>
-<link rel="icon" id="favicon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;600;700&display=swap">
@@ -3284,7 +3285,6 @@ function applyOcean() {
     const fill = css.getPropertyValue('--oc-fill').trim() || '#2AB3B1';
     if (logo) { logo.alt = ''; logo.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" fill="${fill}"/><path d="M8 30c4-5 8-5 12 0s8 5 12 0 8-5 12 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M8 38c4-5 8-5 12 0s8 5 12 0 8-5 12 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></svg>`); }
     if (logo) { const own = /^data:image\/(png|jpeg|webp);base64,/.test(st.logo || '') ? st.logo : `logos/${OCEAN.id}.png`; const t = new Image(); t.onload = () => { logo.src = t.src; }; t.src = own; }
-    const fav = document.getElementById('favicon'); if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#212326"/><path d="M10 28c5-7 10-7 15 0s10 7 15 0 10-7 14 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M10 42c5-7 10-7 15 0s10 7 15 0 10-7 14 0" fill="none" stroke="${fill}" stroke-width="5" stroke-linecap="round"/></svg>`);
     const tab = document.querySelector('[data-tab="survey"]'); if (tab) tab.innerHTML = '<span>1</span>Setup answers';
     SURVEY.fallWeekends = {};
     if (Number(st.slo) > 0) SLO_PER_SEMESTER = Number(st.slo);
