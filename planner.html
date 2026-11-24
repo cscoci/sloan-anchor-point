@@ -2266,6 +2266,7 @@ document.addEventListener('click', async ev => {
   if (act === 'closeModal') { if (t.classList.contains('scrim') && (ev.target !== t || Date.now() - (app.modalAt || 0) < 450)) return; modal(''); return; }
   if (act === 'signIn') { signInDialog(); return; }
   if (act === 'signOut') { await SYNC.sb.auth.signOut(); location.reload(); return; }
+  if (act === 'viewAs' || act === 'editMode') { if (!SYNC.editor) return; SYNC.viewAs = act === 'viewAs'; app.detailId = null; app.selected = null; modal(''); render(); window.scrollTo(0, 0); toast(SYNC.viewAs ? 'Regular view: this is what people without a login see.' : 'Back to editing.'); return; }
   if (act === 'committee') { committeeDialog(); return; }
   if (act === 'seed') { seedShared(); return; }
   if (t.dataset.saveeditor) {
@@ -2497,7 +2498,7 @@ window.addEventListener('beforeunload', ev => { if (typeof SYNC !== 'undefined' 
 const SYNC = { connecting: (() => { const c = window.CBC_CONFIG || {}; return !!(c.supabaseUrl && c.supabaseAnonKey && !/YOUR-|PASTE/.test(String(c.supabaseUrl) + c.supabaseAnonKey) && window.supabase); })(), on: false, sb: null, user: null, editor: false, seeded: false, ready: false, synced: { plans: {}, events: {}, eventPlan: {}, venues: {} }, meta: {}, timer: null, busy: false, again: false, pendingRender: false, status: '' };
 const stripEvents = p => { const { events, updatedAt, ...rest } = p; return rest; };
 const venueKey = v => JSON.stringify(v);
-const ro = () => (SYNC.on || SYNC.connecting) && !SYNC.editor;
+const ro = () => (SYNC.on || SYNC.connecting) && (!SYNC.editor || !!SYNC.viewAs); // viewAs = a signed-in editor previewing the public view (still signed in)
 /* Multi-Ocean: the database stores plan ids as '<ocean>:<semester>' and tags rows with ocean_id.
    Inside the app a plan id stays 'spring-2027'. OCEAN.multi is false until supabase/oceans.sql has been run. */
 const semOf = id => String(id || '').includes(':') ? String(id).split(':').pop() : id;
@@ -2722,7 +2723,7 @@ function renderAuth() {
   const host = $('#auth'); if (!host) return;
   if (!SYNC.on) { host.innerHTML = ''; return; }
   const html = SYNC.user
-    ? `<span class="who">${esc(SYNC.user.email)} · ${SYNC.cbc ? 'CBC' : SYNC.editor ? 'Editor' : 'View only'}</span>${SYNC.editor ? '<button data-act="committee">Committee</button>' : ''}<button data-act="signOut">Sign out</button>`
+    ? `<span class="who">${esc(SYNC.user.email)} · ${SYNC.viewAs ? 'Regular view' : SYNC.cbc ? 'CBC' : SYNC.editor ? 'Editor' : 'View only'}</span>${SYNC.editor && SYNC.viewAs ? '<button data-act="editMode">Back to editing</button>' : SYNC.editor ? '<button data-act="committee">Committee</button><button data-act="viewAs">Regular view</button>' : ''}<button data-act="signOut">Sign out</button>`
     : `<button data-act="signIn">Committee sign in</button>`;
   if (host.innerHTML !== html) host.innerHTML = html;
 }
@@ -2815,6 +2816,7 @@ const timeAgo = iso => { if (!iso) return ''; const m = Math.round((Date.now() -
 const editedBy = id => { const m = SYNC.meta[id]; return SYNC.on && m?.by ? `<span class="muted edited">Last edited by ${esc(m.by)}, ${timeAgo(m.at)}</span>` : ''; };
 function syncBanner() {
   if (!SYNC.on || !SYNC.ready) return '';
+  if (SYNC.editor && SYNC.viewAs) return `<div class="banner"><span><b>Regular view.</b> This is what people without a login see. You’re still signed in.</span><button class="btn small primary" data-act="editMode">Back to editing</button></div>`;
   if (!SYNC.seeded && SYNC.editor) return `<div class="banner"><span><b>The shared plan is empty.</b> Upload the plan from this browser so the committee can work on it together.</span><button class="btn primary" data-act="seed">Upload this plan</button></div>`;
   if (!SYNC.seeded) return `<div class="banner"><span>The committee hasn’t shared a plan yet. Committee members: sign in to set it up.</span>${SYNC.user ? '' : '<button class="btn small" data-act="signIn">Committee sign in</button>'}</div>`;
   if (!SYNC.user) return `<div class="banner"><span>You’re viewing the shared plan. Committee members: sign in to edit.</span><button class="btn small" data-act="signIn">Committee sign in</button></div>`;
@@ -3187,7 +3189,7 @@ function fbHtml() {
         ${FB.err ? `<p class="hint signin-err" role="alert">${esc(FB.err)}</p>` : ''}
       </form>`;
   return `<section class="fb" aria-label="Feedback">
-    ${SYNC.editor ? fbStatsHtml() : ''}
+    ${SYNC.editor && !SYNC.viewAs ? fbStatsHtml() : ''}
     <details class="fb-more" id="fbMore" ${FB.open ? 'open' : ''}><summary>${down ? 'What went wrong? (optional)' : 'Tell us more (optional)'}</summary>${form}</details>
     <p class="muted fb-priv">Anonymous. We count visits with a random ID kept only in your browser. Votes and notes are saved without your name or email.</p>
   </section>`;
