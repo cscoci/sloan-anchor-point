@@ -1,10 +1,12 @@
-# CBC Event Planner
+# Sloan Anchor Point
 
-A shared planning tool for MIT Sloan Ocean social committees (started by the Caribbean). Each Ocean gets its own planner at `cbcplanning.vercel.app/<ocean>`, and Oceans can opt in to a shared All Oceans calendar. The committee plans a semester of events on one drag-and-drop calendar, budgets each event against the $1,500 SLO allowance (with the SLO rules built in), and publishes a viewer-safe calendar for Ocean members. Changes appear live for everyone.
+_Formerly the CBC Event Planner._
 
-**Live site:** [cbcplanning.vercel.app](https://cbcplanning.vercel.app/)
+A shared planning tool for MIT Sloan Ocean social committees (started by the Caribbean). Each Ocean gets its own planner at `sloananchorpoint.vercel.app/<ocean>`, and Oceans can opt in to a shared All Oceans calendar. The committee plans a semester of events on one drag-and-drop calendar, budgets each event against the $1,500 SLO allowance (with the SLO rules built in), and publishes a viewer-safe calendar for Ocean members. Changes appear live for everyone.
 
-![CBC Event Planner calendar view](docs/screenshot.png)
+**Live site:** [sloananchorpoint.vercel.app](https://sloananchorpoint.vercel.app/)
+
+![Sloan Anchor Point calendar view](docs/screenshot.png)
 
 ## Features
 - **Calendar**: drag-and-drop semester calendar with C-Functions, pregames, themed Thursdays and Sloan-wide events, plus a "No date yet" tray for parked ideas.

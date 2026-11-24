@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>All Oceans · CBC Event Planner</title>
-<meta name="description" content="Social calendars for every MIT Sloan Ocean.">
+<title>All Oceans · Sloan Anchor Point</title>
+<meta name="description" content="Sloan Anchor Point (formerly CBC Event Planner): social calendars for every MIT Sloan Ocean.">
 <script>
 /* Old links (sign-in links, shared event links) pointed at the home page. Send them to the Ocean they belong to. */
 (() => {
@@ -15,11 +15,13 @@
   }
 })();
 </script>
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="site.css">
 <style>
+.rename-note { background: var(--sunk); border-left: 3px solid var(--mit-red); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto }
+.rename-note[hidden] { display: none }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 24px }
 .card { border-top: 1px solid var(--line); padding: 14px 0 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
 .card .name { display: flex; align-items: center; gap: 10px; font: 400 22px/1.15 var(--display) }
@@ -59,9 +61,10 @@
 </head>
 <body>
 <header class="mast"><div class="mast-in">
-  <div><small>MIT Sloan · Social committee planner</small><h1>All Oceans</h1></div>
+  <div><small>Sloan Anchor Point · formerly CBC Event Planner</small><h1>All Oceans</h1></div>
   <nav aria-label="Site"><a href="/" aria-current="page">All Oceans</a><a href="/start">Start your Ocean</a></nav>
 </div></header>
+<div class="rename-note" id="renameNote" role="note" hidden><span><b>CBC Event Planner is now Sloan Anchor Point.</b> New name, same site: your plans, links and sign-in all work as before.</span><button type="button" class="btn small" id="renameOk">Got it</button></div>
 
 <main class="wrap">
   <div class="banner" id="continue" hidden></div>
@@ -82,6 +85,10 @@
   </section>
 </main>
 
+<script>
+/* One-time notice about the rename; "Got it" hides it on this browser. */
+(() => { const n = document.getElementById('renameNote'); if (!n) return; let seen = false; try { seen = localStorage.getItem('sap-rename-seen') === '1'; } catch {} n.hidden = seen; document.getElementById('renameOk').addEventListener('click', () => { n.hidden = true; try { localStorage.setItem('sap-rename-seen', '1'); } catch {} }); })();
+</script>
 <script src="config.js"></script>
 <script>
 const IDS = ['atlantic', 'baltic', 'caribbean', 'indian', 'mediterranean', 'pacific'];

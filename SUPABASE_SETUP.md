@@ -1,6 +1,6 @@
 # Turning on the shared plan (Supabase)
 
-About 15 minutes, one time. After this, everyone who opens https://cbcplanning.vercel.app sees the same plan. Committee members sign in with their MIT email to edit; everyone else can only view.
+About 15 minutes, one time. After this, everyone who opens https://sloananchorpoint.vercel.app sees the same plan. Committee members sign in with their MIT email to edit; everyone else can only view.
 
 ## 1. Create the Supabase project
 1. Go to https://supabase.com and sign in (the "Continue with GitHub" option is easiest).
@@ -20,8 +20,8 @@ If you ran `schema.sql` before this step was added, also open `supabase/viewer-p
 
 ## 3. Let sign-in links come back to the website
 1. Go to **Authentication → URL Configuration**.
-2. **Site URL:** `https://cbcplanning.vercel.app`
-3. **Redirect URLs:** click **Add URL** and enter `https://cbcplanning.vercel.app/**`
+2. **Site URL:** `https://sloananchorpoint.vercel.app`
+3. **Redirect URLs:** click **Add URL** and enter `https://sloananchorpoint.vercel.app/**`
 4. Click **Save**.
 
 ## 4. (Optional) Email a 6-digit code instead of a link
@@ -76,7 +76,7 @@ git push
 Vercel redeploys in about a minute.
 
 ## 7. Upload your plan and invite the committee
-1. Open https://cbcplanning.vercel.app and click **Committee sign in**.
+1. Open https://sloananchorpoint.vercel.app and click **Committee sign in**.
 2. Enter `cscoci@mit.edu`, then click the link in the email or type the code.
 3. You'll see "The shared plan is empty". Click **Upload this plan**. Whatever this browser has becomes the shared plan.
 4. Click **Committee** (top right) and add each committee member's email. They sign in the same way.

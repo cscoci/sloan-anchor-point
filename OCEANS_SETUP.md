@@ -4,9 +4,9 @@ The planner now has one page per Ocean, a shared All Oceans calendar, and a setu
 
 | Address | What it is |
 |---|---|
-| `cbcplanning.vercel.app/` | All Oceans: an Ocean picker and the shared calendar (dates and titles only, from Oceans that opt in) |
-| `cbcplanning.vercel.app/caribbean` (or `/atlantic`, `/baltic`, `/indian`, `/mediterranean`, `/pacific`) | That Ocean's planner |
-| `cbcplanning.vercel.app/start` | Start your Ocean: the setup survey for pre-approved CBCs |
+| `sloananchorpoint.vercel.app/` | All Oceans: an Ocean picker and the shared calendar (dates and titles only, from Oceans that opt in) |
+| `sloananchorpoint.vercel.app/caribbean` (or `/atlantic`, `/baltic`, `/indian`, `/mediterranean`, `/pacific`) | That Ocean's planner |
+| `sloananchorpoint.vercel.app/start` | Start your Ocean: the setup survey for pre-approved CBCs |
 
 Old links to the home page that carried an event (`/#event-…`) or a sign-in link are forwarded to the Caribbean planner automatically.
 
@@ -14,7 +14,7 @@ Old links to the home page that carried an event (`/#event-…`) or a sign-in li
 
 1. **Push the code.** In Terminal: `cd ~/CBC-Planning-Website && git add . && git commit -m "Open the planner to every Ocean" && git push`. Until step 2, the site keeps working exactly as before for the Caribbean (other Oceans show "not set up yet").
 2. **Run `supabase/oceans.sql`** in Supabase → SQL Editor → New query → Run. It tags all current data as the Caribbean's and turns on per-Ocean access rules. Safe to run more than once.
-3. **Allow sign-in links on the new addresses.** Supabase → Authentication → URL Configuration → Redirect URLs → add `https://cbcplanning.vercel.app/**`.
+3. **Allow sign-in links on the new addresses.** Supabase → Authentication → URL Configuration → Redirect URLs → add `https://sloananchorpoint.vercel.app/**`.
 4. **Pre-approve CBCs.** In the SQL Editor (fill in real emails):
    ```sql
    insert into public.cbc_allowlist (email, ocean_id, note) values
@@ -24,7 +24,7 @@ Old links to the home page that carried an event (`/#event-…`) or a sign-in li
    ```
    Leave `ocean_id` as `null` to let that person pick any Ocean that isn't set up yet. You can also add rows in Table Editor → `cbc_allowlist`.
 5. **Share the Caribbean calendar (optional).** In the Caribbean planner: Committee → tick "Share our calendar with other Oceans".
-6. Send each approved CBC the link `cbcplanning.vercel.app/start`.
+6. Send each approved CBC the link `sloananchorpoint.vercel.app/start`.
 
 ## How it works
 

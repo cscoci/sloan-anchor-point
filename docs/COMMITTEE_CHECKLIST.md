@@ -23,6 +23,6 @@ Editors see a **Your first edit** box on the Calendar tab (add one event, change
 ## 5. Keep the free Supabase project from pausing
 - `api/keepalive.js` runs daily at 14:00 UTC (see `vercel.json`) and reads one row from Supabase.
 - Check once before Nov 29:
-  1. Open https://cbcplanning.vercel.app/api/keepalive. You should see `{"ok":true,"status":200,...}`.
+  1. Open https://sloananchorpoint.vercel.app/api/keepalive. You should see `{"ok":true,"status":200,...}`.
   2. Vercel → your project → **Settings → Cron Jobs** (or **Logs**, filter `/api/keepalive`): a recent run with status 200.
   3. Supabase dashboard → the project shows **Active**, not "Paused". If it says paused, click **Restore project**.

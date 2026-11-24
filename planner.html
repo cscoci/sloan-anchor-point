@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-<title>CBC Event Planner</title>
+<title>Sloan Anchor Point</title>
 <script>
-/* Which Ocean is this? cbcplanning.vercel.app/atlantic → 'atlantic'. Local files fall back to ?ocean=… or the Caribbean. */
+/* Which Ocean is this? sloananchorpoint.vercel.app/atlantic → 'atlantic'. Local files fall back to ?ocean=… or the Caribbean. */
 const OCEAN_IDS = ['atlantic', 'baltic', 'caribbean', 'indian', 'mediterranean', 'pacific'];
 const OCEAN_NAMES = { atlantic: 'Atlantic', baltic: 'Baltic', caribbean: 'Caribbean', indian: 'Indian Ocean', mediterranean: 'Mediterranean', pacific: 'Pacific' };
 const noThe = n => String(n || '').replace(/^the\s+/i, ''); // titles read "Caribbean", not "The Caribbean"
@@ -26,7 +26,7 @@ const OCEAN = (() => {
 document.documentElement.dataset.ocean = OCEAN.id;
 try { localStorage.setItem('cbc-last-ocean', OCEAN.id); } catch {}
 </script>
-<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="icon" id="favicon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,6 +78,10 @@ button, input, select, textarea { font: inherit; color: inherit }
 .brand { display: flex; align-items: center; gap: 14px; min-width: 0 }
 .mascot { width: 52px; height: 52px; flex: none; object-fit: contain }
 .mascot-sm { width: 56px; height: 56px; flex: none }
+.ocean-badge { order: 3; flex: none; align-self: center }
+.ocean-badge .mascot { border-radius: 50%; display: block }
+@media (prefers-reduced-motion: no-preference) { .ocean-badge .mascot { animation: badgePop .6s cubic-bezier(.2,.9,.3,1.3) .15s both } }
+@keyframes badgePop { from { opacity: 0; transform: scale(.4) rotate(-12deg) } to { opacity: 1; transform: none } }
 .brand small { display: block; font: 700 10.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--silver); margin-bottom: 2px }
 .brand h1 { margin: 0; font: 400 clamp(26px, 3.2vw, 34px)/1.05 var(--display); color: #fff; letter-spacing: 0 }
 .mast-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px }
@@ -649,15 +653,23 @@ main:has(#fbHost:not(:empty)) #view { padding-bottom: 0 }
 .setup-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px }
 .setup-list li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 6px 0 }
 .setup-list .must { color: var(--oc-text); font-weight: 700 }
+.rename-note { background: var(--sunk); border-left: 3px solid var(--mit-red); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.rename-note[hidden] { display: none }
 </style>
 
 
 </head>
 <body>
 <header class="mast"><div class="mast-in">
-  <div class="brand"><img class="mascot" id="oceanLogo" src="logo.png" alt="CBC logo" width="52" height="52"><div><small>Social committee planner</small><h1 id="oceanName">Caribbean</h1></div></div>
+  <div class="brand"><div><small>Sloan Anchor Point · Social committee planner</small><h1 id="oceanName">Caribbean</h1></div></div>
   <div class="mast-r"><div class="sem" role="group" aria-label="Semester"><button data-sem="fall-2026">Fall 2026</button><button data-sem="spring-2027">Spring 2027</button></div><span class="save" id="save" role="status"></span><div class="auth" id="auth"></div></div>
+  <div class="ocean-badge"><img class="mascot" id="oceanLogo" src="logo.png" alt="" width="52" height="52"></div>
 </div></header>
+<div class="rename-note" id="renameNote" role="note" hidden><span><b>CBC Event Planner is now Sloan Anchor Point.</b> New name, same site: your plans, links and sign-in all work as before.</span><button type="button" class="btn small" id="renameOk">Got it</button></div>
+<script>
+/* One-time notice about the rename; "Got it" hides it on this browser. */
+(() => { const n = document.getElementById('renameNote'); if (!n) return; let seen = false; try { seen = localStorage.getItem('sap-rename-seen') === '1'; } catch {} n.hidden = seen; document.getElementById('renameOk').addEventListener('click', () => { n.hidden = true; try { localStorage.setItem('sap-rename-seen', '1'); } catch {} }); })();
+</script>
 <div class="shell">
   <aside class="side" aria-label="Planner sections">
     <div class="side-lbl">Plan</div>
@@ -1112,7 +1124,7 @@ function toCSV(plan) {
 }
 
 function toICS(plan) {
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CBC Event Planner//EN'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sloan Anchor Point//EN'];
   plan.events.filter(e => !e.parked).forEach(e => {
     const fu = funding(e).f;
     L.push('BEGIN:VEVENT', `UID:${e.id}@cbc-planner`, `DTSTAMP:20261020T000000Z`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(e.end || e.date, 1).replace(/-/g, '')}`,
@@ -2361,7 +2373,7 @@ document.addEventListener('click', async ev => {
   if (act === 'copyDigest') { copy($('#digestText').textContent, $('#digestText')); return; }
   if (act === 'csv' || act === 'ics') {
     const data = act === 'csv' ? toCSV(p) : toICS(p);
-    const filename = `CBC_${p.label.replace(' ', '_')}_${act === 'csv' ? 'events.csv' : 'calendar.ics'}`;
+    const filename = `SloanAnchorPoint_${p.label.replace(' ', '_')}_${act === 'csv' ? 'events.csv' : 'calendar.ics'}`;
     const dl = await Promise.resolve(window.claude?.use?.('downloads')).catch(() => null);
     if (dl) { try { await dl.save({ filename, data }); return; } catch (err) { if (err?.code === 'declined') return; } }
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: act === 'csv' ? 'text/csv' : 'text/calendar' })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return; } catch {}
@@ -3265,12 +3277,14 @@ async function loadOcean() {
 }
 function applyOcean() {
   const st = OCEAN.settings || {};
-  document.title = `${OCEAN.name} · CBC Event Planner`;
+  document.title = `${OCEAN.name} · Sloan Anchor Point`;
   const h = $('#oceanName'); if (h) h.textContent = OCEAN.name;
   if (!OCEAN.census) {
     const logo = $('#oceanLogo'); const css = getComputedStyle(document.documentElement);
     const fill = css.getPropertyValue('--oc-fill').trim() || '#2AB3B1';
     if (logo) { logo.alt = ''; logo.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" fill="${fill}"/><path d="M8 30c4-5 8-5 12 0s8 5 12 0 8-5 12 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M8 38c4-5 8-5 12 0s8 5 12 0 8-5 12 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></svg>`); }
+    if (logo) { const t = new Image(); t.onload = () => { logo.src = t.src; }; t.src = `logos/${OCEAN.id}.png`; }
+    const fav = document.getElementById('favicon'); if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#212326"/><path d="M10 28c5-7 10-7 15 0s10 7 15 0 10-7 14 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M10 42c5-7 10-7 15 0s10 7 15 0 10-7 14 0" fill="none" stroke="${fill}" stroke-width="5" stroke-linecap="round"/></svg>`);
     const tab = document.querySelector('[data-tab="survey"]'); if (tab) tab.innerHTML = '<span>1</span>Setup answers';
     SURVEY.fallWeekends = {};
     if (Number(st.slo) > 0) SLO_PER_SEMESTER = Number(st.slo);

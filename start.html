@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Start your Ocean · CBC Event Planner</title>
-<link rel="icon" type="image/png" href="logo.png">
+<title>Start your Ocean · Sloan Anchor Point</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="site.css">
@@ -40,13 +40,20 @@ legend { padding: 0; font: 700 15px var(--body); margin-bottom: 8px }
 .share input { width: 18px; height: 18px; margin-top: 3px; flex: none }
 .submit { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; bottom: 0; background: #fff; padding: 12px 0; border-top: 1px solid var(--line) }
 .done h2 { margin-bottom: 8px }
+.rename-note { background: var(--sunk); border-left: 3px solid var(--mit-red); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto }
+.rename-note[hidden] { display: none }
 </style>
 </head>
 <body>
 <header class="mast"><div class="mast-in">
-  <div><small>MIT Sloan · Social committee planner</small><h1>Start your Ocean</h1></div>
+  <div><small>Sloan Anchor Point · formerly CBC Event Planner</small><h1>Start your Ocean</h1></div>
   <nav aria-label="Site"><a href="/">All Oceans</a><a href="/start" aria-current="page">Start your Ocean</a></nav>
 </div></header>
+<div class="rename-note" id="renameNote" role="note" hidden><span><b>CBC Event Planner is now Sloan Anchor Point.</b> New name, same site: your plans, links and sign-in all work as before.</span><button type="button" class="btn small" id="renameOk">Got it</button></div>
+<script>
+/* One-time notice about the rename; "Got it" hides it on this browser. */
+(() => { const n = document.getElementById('renameNote'); if (!n) return; let seen = false; try { seen = localStorage.getItem('sap-rename-seen') === '1'; } catch {} n.hidden = seen; document.getElementById('renameOk').addEventListener('click', () => { n.hidden = true; try { localStorage.setItem('sap-rename-seen', '1'); } catch {} }); })();
+</script>
 
 <main class="wrap">
   <div class="intro">
@@ -241,7 +248,7 @@ $('#setup').addEventListener('submit', async ev => {
   $('#stepDone').innerHTML = `<span class="eyebrow">All set</span><h2>${esc($('#oName').value.trim() || NAMES[ocean])}’s planner is ready</h2>
     <p>${n} ${n === 1 ? 'person is' : 'people are'} on the committee. They sign in on your planner with their MIT email; there’s nothing else to set up.</p>
     <p>Your first draft calendar is built when you open the planner. Share the link with your Ocean so everyone can see what’s coming up.</p>
-    <div class="row"><a class="btn primary" href="/${ocean}">Open ${esc(NAMES[ocean])}’s planner →</a><span class="muted">cbcplanning.vercel.app/${ocean}</span></div>`;
+    <div class="row"><a class="btn primary" href="/${ocean}">Open ${esc(NAMES[ocean])}’s planner →</a><span class="muted">sloananchorpoint.vercel.app/${ocean}</span></div>`;
   show('stepDone'); window.scrollTo({ top: 0 });
 });
 
