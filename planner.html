@@ -1681,15 +1681,17 @@ function initBuilder(e) {
   const d = { ...BB_DEFAULT[suggestKey(e)] };
   if (!e.alcohol) delete d.alcohol; else if (!d.alcohol) d.alcohol = 'beerwine';
   const rows = {};
+  // Nothing is counted automatically: the budget starts at $0. Only a few categories are flagged as ideas.
+  const ideas = new Set(BB.filter(c => d[c.k]).slice(0, 4).map(c => c.k));
   BB.forEach(c => {
-    const on = !!d[c.k];
+    const on = false;
     const opt = c.opts ? (typeof d[c.k] === 'string' ? d[c.k] : c.opts[0][0]) : null;
     let cost = c.opts ? c.opts.find(o => o[0] === opt)[2] : c.cost;
     if (c.k === 'activity' && e.costPP && suggestKey(e) !== 'retreat') cost = e.costPP;
     if (c.k === 'venue' && suggestKey(e) === 'retreat') cost = 6000;
-    rows[c.k] = { on, opt, cost };
+    rows[c.k] = { on, opt, cost, idea: ideas.has(c.k) };
   });
-  return { rows, buffer: 10 };
+  return { rows, buffer: 0 };
 }
 function builderCalc(e, p) {
   const b = e.builder; const hc = Math.max(1, Number(e.headcount) || 1);
@@ -1797,8 +1799,8 @@ function addTasks(e) {
 }
 function applySuggestions(e) {
   e.builder = initBuilder(e);
-  if (!(e.budget && e.budget.length)) builderToBudget(e);
-  shoppingFromBuilder(e); addTasks(e);
+  // Budget stays at $0 until the committee ticks what they need (no auto-built budget lines)
+  addTasks(e);
   if (!e.status || e.status === 'idea') e.status = 'planning';
 }
 
@@ -2038,7 +2040,7 @@ function secBudget(e, p, fu) {
     const r = b.rows[cc.k] || (b.rows[cc.k] = { on: false, opt: cc.opts ? cc.opts[0][0] : null, cost: cc.opts ? cc.opts[0][2] : cc.cost });
     const amt = cc.mode === 'pp' ? r.cost * c.hc : r.cost;
     return `<div class="bb-row ${r.on ? 'on' : ''}">
-      <label class="check"><input type="checkbox" data-bb="${cc.k}" data-f="on" ${r.on ? 'checked' : ''}> ${esc(cc.label)}${cc.alc ? ' <span class="pill wi">never SLO</span>' : ''}</label>
+      <label class="check"><input type="checkbox" data-bb="${cc.k}" data-f="on" ${r.on ? 'checked' : ''}> ${esc(cc.label)}${r.idea && !r.on ? ' <span class="pill rec">idea</span>' : ''}${cc.alc ? ' <span class="pill wi">never SLO</span>' : ''}</label>
       ${cc.opts ? `<select aria-label="${esc(cc.label)} type" data-bb="${cc.k}" data-f="opt" ${r.on ? '' : 'disabled'}>${opt(cc.opts.map(o => [o[0], o[1]]), r.opt)}</select>` : '<span></span>'}
       <label class="bb-cost"><span class="muted">$</span><input type="number" min="0" step="0.5" aria-label="${esc(cc.label)} cost" data-bb="${cc.k}" data-f="cost" value="${r.cost}" ${r.on ? '' : 'disabled'}><span class="muted">${cc.mode === 'pp' ? '/person' : 'total'}</span></label>
       <span class="num r ${r.on ? '' : 'muted'}">${r.on ? money(amt) : '—'}</span></div>`;
@@ -2052,7 +2054,7 @@ function secBudget(e, p, fu) {
       <button class="btn ghost small x" data-act="delItem" data-list="budget" data-i="${i}" aria-label="Remove ${esc(x.item)}">✕</button></div>`).join('');
   return `<div class="d-grid">
     <section class="panel"><div class="panel-head"><h3>1. What will this event need?</h3><span class="muted">${c.hc} expected RSVPs</span></div>
-      <p class="muted hint">Tick what you want, pick the style, and adjust the cost. Defaults are typical Cambridge prices. When the chosen venue has published prices, those are used instead.</p>
+      <p class="muted hint">The budget starts at $0. A few ideas are marked for this kind of event. Tick what you actually need, pick the style, and adjust the cost. Prices shown are typical Cambridge prices. When the chosen venue has published prices, those are used instead.</p>
       ${quoteBox(e)}
       <div class="row pricesrc"><label class="field" style="flex:0 1 230px">Where do these prices come from?<select data-d="priceStatus">${opt(PRICE_STATUS, priceStatus(e))}</select></label>
         <label class="field" style="flex:1 1 240px">Source note<input type="text" data-d="priceNote" value="${esc(e.priceNote || '')}" placeholder="e.g. Quote from Walker, Nov 20"></label></div>
@@ -2533,10 +2535,10 @@ async function initSync() {
 
 async function setUser(u) {
   SYNC.user = u; SYNC.editor = false;
-  SYNC.cbc = false;
+  SYNC.cbc = false; SYNC.admin = false;
   if (u && OCEAN.multi) {
-    const [ed, cb] = await Promise.all([SYNC.sb.rpc('is_ocean_editor', { p_ocean: OCEAN.id }), SYNC.sb.rpc('is_cbc', { p_ocean: OCEAN.id })]);
-    SYNC.editor = !ed.error && ed.data === true; SYNC.cbc = !cb.error && cb.data === true;
+    const [ed, cb, ad] = await Promise.all([SYNC.sb.rpc('is_ocean_editor', { p_ocean: OCEAN.id }), SYNC.sb.rpc('is_cbc', { p_ocean: OCEAN.id }), SYNC.sb.rpc('is_site_admin')]);
+    SYNC.editor = !ed.error && ed.data === true; SYNC.cbc = !cb.error && cb.data === true; SYNC.admin = !ad.error && ad.data === true;
   } else if (u) { const { data, error } = await SYNC.sb.rpc('is_editor'); SYNC.editor = !error && data === true; }
   document.body.classList.toggle('ro', ro());
   renderAuth();
@@ -2749,7 +2751,8 @@ function signInDialog(sent, note) {
 async function committeeDialog(msg) {
   const { data, error } = await oq(SYNC.sb.from('editors').select('*')).order('added_at');
   const canCbc = r => !OCEAN.multi || r.role !== 'cbc' || SYNC.cbc; // only a CBC can change or remove a CBC
-  const share = OCEAN.multi ? `<label class="share-row"><input type="checkbox" id="shareCal" ${OCEAN.share ? 'checked' : ''}><span><b>Share our calendar with other Oceans</b><br><span class="muted">Shows only the date and title of each event on the <a href="/" target="_blank" rel="noopener">All Oceans calendar</a>. Prices, places, budgets and notes stay private.</span></span></label>` : '';
+  const shareNote = `<p class="share-row"><span><b>Sharing with other Oceans:</b> ${OCEAN.share ? 'on' : 'off'}<br><span class="muted">Only the site admin (Chloe, cscoci@mit.edu) can publish a calendar to the All Oceans page. Ask her if you’d like yours shared.</span></span></p>`;
+  const share = OCEAN.multi ? (!SYNC.admin ? shareNote : `<label class="share-row"><input type="checkbox" id="shareCal" ${OCEAN.share ? 'checked' : ''}><span><b>Share our calendar with other Oceans</b><br><span class="muted">Shows only the date and title of each event on the <a href="/" target="_blank" rel="noopener">All Oceans calendar</a>. Prices, places, budgets and notes stay private.</span></span></label>`) : '';
   modal(`<h2>${esc(OCEAN.name)} committee</h2><p class="muted" style="margin:0">These emails can edit ${esc(OCEAN.name)}’s plan. Anyone else with the link can view it.${OCEAN.multi ? ' Add everyone you need: co-chairs, a treasurer, people who help with one-off events.' : ''}</p>
     ${share}
     ${error ? `<p class="warnchip">${esc(error.message)}</p>` : `<div class="edlist">${data.map((r, i) => { const me = r.email.toLowerCase() === SYNC.user.email.toLowerCase(); const lock = !canCbc(r); return `<div class="ed-row${OCEAN.multi ? ' mo' : ''}" data-row="${i}">

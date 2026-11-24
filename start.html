@@ -133,7 +133,7 @@ legend { padding: 0; font: 700 15px var(--body); margin-bottom: 8px }
 
       <section class="block">
         <h3>Sharing with other Oceans</h3>
-        <label class="share"><input type="checkbox" id="share"><span><b>Show our event dates and titles on the All Oceans calendar</b><br><span class="muted">Off by default. Other Oceans see only the date and name of each event, never prices, places, budgets or notes. You can change this any time.</span></span></label>
+        <p class="share"><span><b>Your calendar starts private to your Ocean.</b><br><span class="muted">Publishing to the All Oceans calendar is done by the site admin (Chloe, cscoci@mit.edu). Other Oceans would see only dates and titles, never prices, places, budgets or notes.</span></span></p>
       </section>
 
       <div class="submit"><button class="btn primary" type="submit" id="go">Create our planner</button><span id="goMsg" role="alert"></span></div>
@@ -245,7 +245,7 @@ $('#setup').addEventListener('submit', async ev => {
   const settings = { cohort: num('cohort'), interest, weekdays, budgetPP: num('budgetPP'), slo: num('slo') || 1500, retreatPlace: $('#retreatPlace').value.trim(), retreatBudget: num('retreatBudget'), themed: $('#themed').checked, startSem: $('#startSem').value, diet: $('#diet').value.trim(), ideas: $('#ideas').value.trim(), surveyAt: new Date().toISOString() };
   if (LOGO) settings.logo = LOGO;
   btn.disabled = true; msg.className = 'muted'; msg.textContent = 'Creating your planner…';
-  const { data, error } = await sb.rpc('start_ocean', { p_ocean: ocean, p_name: $('#oName').value.trim(), p_settings: settings, p_share: $('#share').checked, p_my_name: $('#myName').value.trim(), p_my_title: $('#myTitle').value.trim() || 'CBC', p_committee: committee });
+  const { data, error } = await sb.rpc('start_ocean', { p_ocean: ocean, p_name: $('#oName').value.trim(), p_settings: settings, p_share: false, p_my_name: $('#myName').value.trim(), p_my_title: $('#myTitle').value.trim() || 'CBC', p_committee: committee });
   btn.disabled = false;
   if (error) { msg.className = 'err'; msg.textContent = error.message || 'Something went wrong. Try again.'; return; }
   try { localStorage.setItem('cbc-last-ocean', ocean); } catch {}
